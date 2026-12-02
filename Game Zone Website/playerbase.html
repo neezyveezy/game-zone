@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="gz-lock.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLAYERBASE — The Game Stock Exchange</title>
+<style>
+:root{
+  --bg:#0a0e13;--panel:#111821;--panel2:#16202b;--line:#1f2b39;--text:#e6edf3;--muted:#8796aa;
+  --up:#2ecc71;--down:#ff5c5c;--accent:#8b6cff;--accent2:#22d3ee;--warn:#f5a524;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--muted)}
+/* top bar */
+.top{display:flex;align-items:center;gap:18px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121a25,#0d131b);flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.08em;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand .logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0e13;font-size:14px}
+.brand small{font-weight:500;letter-spacing:0;color:var(--muted);font-size:12px}
+.clock{padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.speed{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.speed button{background:var(--panel);border:0;padding:5px 11px;border-right:1px solid var(--line)}
+.speed button:last-child{border-right:0}
+.speed button.on{background:var(--accent);color:#fff}
+.stats{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;line-height:1.15}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat b{font-size:16px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.iconbtn:hover{border-color:var(--accent)}
+/* layout */
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr) 380px;gap:10px;padding:10px;height:calc(100vh - 58px)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700}
+.ph select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12px}
+.scroll{overflow:auto;min-height:0}
+/* market list */
+.mrow{display:grid;grid-template-columns:1fr 76px 82px;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow:hover{background:var(--panel2)}
+.mrow.sel{background:#1b1f3a;box-shadow:inset 3px 0 0 var(--accent)}
+.tk b{display:block;font-size:13px}
+.tk>span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:150px}
+.px{text-align:right}.px b{display:block}.px span{font-size:12px}
+.badge{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:5px;vertical-align:1px}
+.b-new{background:var(--accent2);color:#06202a}.b-div{background:#2a3b22;color:#9be27a}.b-hot{background:#4a2410;color:#ffb36b}
+.upc{padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.upc .stars{color:var(--warn)}
+.sect{padding:8px 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel2);border-bottom:1px solid var(--line)}
+/* detail */
+.dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px 6px;flex-wrap:wrap}
+.dhead h2{margin:0;font-size:22px}
+.dhead .sub{color:var(--muted);font-size:13px}
+.bigpx{text-align:right}.bigpx b{font-size:28px;display:block}
+.toolbar{display:flex;gap:6px;padding:4px 16px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:4px 10px;font-size:12px;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--text)}
+.chartwrap{position:relative;flex:1;min-height:220px;margin:4px 10px}
+#chart{width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;background:#0b1118ee;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;white-space:nowrap}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dstats div{background:var(--panel);padding:8px 12px}
+.dstats span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.events{padding:6px 16px;display:flex;gap:6px;flex-wrap:wrap;min-height:10px}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.trade{padding:12px 16px;display:grid;gap:9px}
+.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.trade input,.offerform input,.offerform select{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;width:110px;font:inherit}
+.qbtn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px}
+.act{flex:1;min-width:80px;border:0;border-radius:9px;padding:11px;font-weight:800;letter-spacing:.03em}
+.act:disabled{opacity:.3;cursor:not-allowed}
+.a-buy{background:var(--up);color:#062612}.a-sell{background:var(--down);color:#2a0606}
+.a-short{background:#3b2a12;color:var(--warn);border:1px solid #5a3f18}.a-cover{background:#12303b;color:var(--accent2);border:1px solid #18495a}
+/* side */
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:transparent;border:0;padding:10px 4px;color:var(--muted);font-weight:600;font-size:13px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.tabs .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent2);margin-left:4px;vertical-align:2px}
+.news{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.news .when{font-size:11px;color:var(--muted)}
+.news.up{box-shadow:inset 3px 0 0 var(--up)}.news.down{box-shadow:inset 3px 0 0 var(--down)}.news.rumor{box-shadow:inset 3px 0 0 var(--warn)}.news.neutral{box-shadow:inset 3px 0 0 var(--accent2)}
+.news a{color:var(--accent2);cursor:pointer;text-decoration:none;font-weight:700}
+.lb{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+.lb.me{background:#1b1f3a}
+.lb .rk{font-weight:800;color:var(--muted);text-align:center}
+.lb .nm small{display:block;color:var(--muted);font-size:11px}
+.lb .nw{text-align:right}.lb .nw small{display:block;font-size:12px}
+.offer{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.offer small{color:var(--muted);display:block}
+.offer button{border:0;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12px}
+.ob-acc{background:var(--up);color:#062612}.ob-can{background:var(--panel2);border:1px solid var(--line)!important}
+.deal{color:var(--up);font-weight:700;font-size:11px}
+.offerform{padding:12px;display:grid;gap:8px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.offerform .trow input,.offerform .trow select{width:auto;flex:1;min-width:70px}
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;font-weight:600;padding:7px 10px;border-bottom:1px solid var(--line)}
+.ptable th:first-child,.ptable td:first-child{text-align:left}
+.ptable td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}
+.ptable tr.click{cursor:pointer}.ptable tr.click:hover{background:var(--panel2)}
+.nwchart{height:120px;margin:8px 10px}
+.nwchart canvas{width:100%;height:100%;display:block}
+.empty{padding:24px 14px;color:var(--muted);text-align:center;font-size:13px}
+/* toast + modal */
+#toasts{position:fixed;top:64px;right:16px;display:grid;gap:6px;z-index:50}
+.toast{background:#18202b;border:1px solid var(--line);padding:9px 14px;border-radius:10px;box-shadow:0 8px 30px #0008;font-size:13px;animation:pop .2s ease}
+.toast.bad{border-color:var(--down)}.toast.good{border-color:var(--up)}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:60;padding:16px}
+.modal.hidden{display:none}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.mcard h2{margin:0 0 6px}
+.mcard ul{padding-left:18px;margin:8px 0}.mcard li{margin:5px 0}
+.primary{background:linear-gradient(135deg,var(--accent),#6a4ff0);border:0;color:#fff;font-weight:800;padding:11px 18px;border-radius:10px;margin-top:12px}
+@media (max-width:1150px){
+  .grid{grid-template-columns:1fr;height:auto}
+  .panel.market .scroll{max-height:360px}
+  .chartwrap{height:280px;flex:none}
+  .panel.side .scroll{max-height:520px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">▲</span>PLAYERBASE <small>Game Stock Exchange</small></div>
+  <div class="clock num" id="clock"></div>
+  <div class="speed" id="speed">
+    <button data-s="0" title="Pause (Space)">⏸</button><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="5">5×</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>Cash</span><b class="num" id="sCash"></b></div>
+    <div class="stat"><span>Net worth</span><b class="num" id="sNW"></b></div>
+    <div class="stat"><span>Return</span><b class="num" id="sRet"></b></div>
+    <div class="stat"><span>Rank</span><b class="num" id="sRank"></b></div>
+  </div>
+  <button class="iconbtn" id="helpBtn" title="How to play">?</button>
+  <button class="iconbtn" id="resetBtn" title="Restart season">↺</button>
+</header>
+
+<main class="grid">
+  <section class="panel market">
+    <div class="ph">Market
+      <select id="sort">
+        <option value="chg">Sort: 24h change</option>
+        <option value="price">Sort: Price</option>
+        <option value="players">Sort: Players</option>
+        <option value="name">Sort: Name</option>
+      </select>
+    </div>
+    <div class="scroll" id="mkt"></div>
+    <div class="sect">Upcoming IPOs</div>
+    <div id="upc"></div>
+  </section>
+
+  <section class="panel detail">
+    <div class="dhead">
+      <div><h2 id="dName"></h2><div class="sub" id="dSub"></div></div>
+      <div class="bigpx"><b class="num" id="dPx"></b><span class="num" id="dChg"></span></div>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="mode"><button data-m="p" class="on">Price</button><button data-m="n">Players</button></div>
+      <div class="seg" id="range"><button data-r="24">1D</button><button data-r="168" class="on">7D</button><button data-r="720">30D</button><button data-r="0">All</button></div>
+    </div>
+    <div class="events" id="dEvents"></div>
+    <div class="chartwrap"><canvas id="chart"></canvas><div class="tip num" id="tip"></div></div>
+    <div class="dstats" id="dStats"></div>
+    <div class="trade">
+      <div id="posInfo" class="muted"></div>
+      <div class="trow">
+        <input id="qty" class="num" type="number" min="1" step="1" value="10" aria-label="Quantity">
+        <button class="qbtn" data-q="10">10</button><button class="qbtn" data-q="100">100</button><button class="qbtn" data-q="1000">1K</button>
+        <button class="qbtn" id="halfBtn">½ Max</button><button class="qbtn" id="maxBtn">Max</button>
+        <span id="est" class="muted num" style="margin-left:auto;font-size:12px"></span>
+      </div>
+      <div class="trow">
+        <button class="act a-buy" data-a="buy">BUY</button>
+        <button class="act a-sell" data-a="sell">SELL</button>
+        <button class="act a-short" data-a="short">SHORT</button>
+        <button class="act a-cover" data-a="cover">COVER</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel side">
+    <div class="tabs" id="tabs">
+      <button data-tab="news" class="on">News</button>
+      <button data-tab="rivals">Rivals</button>
+      <button data-tab="offers">Trades</button>
+      <button data-tab="port">Portfolio</button>
+      <button data-tab="feed">Activity</button>
+    </div>
+    <div class="scroll" id="side"></div>
+  </section>
+</main>
+
+<div id="toasts"></div>
+<div class="modal hidden" id="modal"><div class="mcard" id="mcard"></div></div>
+
+<script>
+"use strict";
+/* ============ constants ============ */
+const SAVE_KEY='playerbase_v1', FEE=0.0025, START_CASH=10000, SEASON_DAYS=60, PRE_DAYS=14;
+const UP='#2ecc71', DOWN='#ff5c5c', ACC='#8b6cff', CYAN='#22d3ee';
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const CATALOG=[
+  ['Goblin Farm Simulator','GOBF','Cozy',42000,38,0.7,0.002],
+  ['Turbo Tax Royale','TTAX','Battle Royale',185000,92,1.0,0],
+  ['Neon Drift Legends','NEON','Racing',23000,24,0.9,0],
+  ['Crypt of the Lost Sock','SOCK','Roguelike',16000,17,1.1,0],
+  ['Starfall Frontier','STAR','MMO',96000,140,0.5,0.003],
+  ['Barnyard Brawlers','BRWL','Fighting',31000,29,1.0,0],
+  ['Deep Hollow','HOLW','Horror',12000,14,1.3,0],
+  ['Pixel Kingdoms','PIXK','Strategy',54000,61,0.6,0.0025],
+  ['Raft of Theseus','RAFT','Survival',38000,33,0.9,0],
+  ['Mech Mayhem 2049','MECH','Shooter',128000,118,0.8,0.001],
+  ['Cozy Cauldron','CAUL','Cozy',9000,9.5,1.0,0],
+  ['Skyward Couriers','SKYC','Indie',6500,7.2,1.4,0],
+  ['Gridiron Galaxy','GRID','Sports',47000,44,0.7,0.002],
+  ['Dungeon Dentist','DENT','Roguelike',8800,11,1.4,0],
+  ['Iron Tide Tactics','IRON','Strategy',21000,26,0.6,0.003],
+  ['Lunar Lumberjack','LUNR','Survival',14500,15,1.1,0],
+];
+const IPO_POOL=[
+  ['Void Pirates','VOID','Shooter'],['Snail Kart Ultra','SNAL','Racing'],['Hex Hollow','HEXH','Roguelike'],
+  ['Pancake Paladin','PANC','Indie'],['Station Zero','STZO','Horror'],['Ghost Office','GHST','Cozy'],
+  ['Wizard Tennis','WIZT','Sports'],['Quantum Pizza','QPZA','Strategy'],['Feral Frontier','FRAL','Survival'],
+  ['Moonbase Mayhem','MOON','Battle Royale'],
+];
+const BOT_DEFS=[
+  {id:'hank', name:'Hype Chaser Hank', short:'Hank', emo:'🚀', style:'momentum', act:0.3, tag:'Buys whatever is pumping'},
+  {id:'ivy',  name:'Indie Ivy',        short:'Ivy',  emo:'🌱', style:'value',    act:0.15,tag:'Small games, big dreams'},
+  {id:'steve',name:'Steady Steve',     short:'Steve',emo:'🧱', style:'dividend', act:0.1, tag:'Dividends only, thanks'},
+  {id:'pete', name:'Panic Pete',       short:'Pete', emo:'😱', style:'panic',    act:0.35,tag:'Sells at the first dip'},
+  {id:'sasha',name:'Short-Seller Sasha',short:'Sasha',emo:'🦈',style:'short',    act:0.25,tag:'Bets against the hype'},
+  {id:'dana', name:'Diamond Hands Dana',short:'Dana', emo:'💎',style:'hodl',     act:0.12,tag:'Buys dips, never sells'},
+  {id:'al',   name:'Algo Al',          short:'Al',   emo:'🤖', style:'news',     act:1,   tag:'Trades the headlines'},
+];
+const EVENTS=[
+  {w:3,  tone:'up',  m:1.7, d:0.985,home:1.12, chip:'🛠️ Update hype', txt:g=>`🛠️ <a>${g.name}</a> drops a massive content update`},
+  {w:3,  tone:'up',  m:2.2, d:0.95,            chip:'📺 Streamer boost', txt:g=>`📺 A mega-streamer is playing <a>${g.name}</a> live right now`},
+  {w:1.2,tone:'up',  m:3.2, d:0.975,home:1.2,  chip:'🔥 Viral', txt:g=>`🔥 <a>${g.name}</a> is going VIRAL on social media`},
+  {w:2,  tone:'up',  m:1.9, d:0.975,           chip:'🎁 Free weekend', txt:g=>`🎁 <a>${g.name}</a> announces a free weekend`},
+  {w:1.5,tone:'up',  m:1.45,d:0.98, home:1.03, chip:'🏆 Esports', txt:g=>`🏆 Huge esports tournament for <a>${g.name}</a> kicks off`},
+  {w:2,  tone:'up',  m:1.25,d:0.99, home:1.08, mod:[0.01,5], chip:'💎 DLC buzz', txt:g=>`💎 New DLC announced for <a>${g.name}</a>`},
+  {w:0.6,tone:'up',  m:2.5, d:0.99, home:1.6,  chip:'🆓 Free-to-play', txt:g=>`🆓 <a>${g.name}</a> is going free-to-play!`},
+  {w:2,  tone:'up',  m:1.2, d:0.99, home:1.05, chip:'🩹 Fix patch', txt:g=>`🩹 Big bug-fix patch wins players back to <a>${g.name}</a>`},
+  {w:2.5,tone:'down',m:0.35,d:0.85,            chip:'💥 Servers down', txt:g=>`💥 <a>${g.name}</a> servers are DOWN`},
+  {w:2,  tone:'down',m:0.75,d:0.99, home:0.88, mod:[-0.01,5], chip:'👎 Review-bombed', txt:g=>`👎 <a>${g.name}</a> review-bombed after a controversial patch`},
+  {w:1.5,tone:'down',m:0.8, d:0.99, home:0.95, chip:'🕵️ Cheaters', txt:g=>`🕵️ Cheater epidemic hits <a>${g.name}</a>`},
+  {w:1,  tone:'down',m:0.9, d:0.995,home:0.85, mod:[-0.015,6], chip:'📉 Layoffs', txt:g=>`📉 Studio behind <a>${g.name}</a> announces layoffs`},
+  {w:0.8,tone:'down',m:1.15,d:0.98, home:0.8,  mod:[-0.01,8], chip:'🎬 Sequel coming', txt:g=>`🎬 Sequel to <a>${g.name}</a> announced — players may move on`},
+];
+const RUMORS={up:['may have something BIG planned this week','is reportedly about to get a surprise update','has a famous streamer “very interested”'],
+              down:['dev team is reportedly in trouble','servers are said to be held together with tape','is rumored to be getting a very unpopular patch']};
+
+/* ============ state + rng ============ */
+let S=null;
+function rand(){S.seed=(S.seed+0x6D2B79F5)|0;let t=Math.imul(S.seed^(S.seed>>>15),1|S.seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}
+const rr=(a,b)=>a+rand()*(b-a);
+const pick=a=>a[Math.floor(rand()*a.length)];
+function gauss(){let u=0,v=0;while(!u)u=rand();while(!v)v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mod=(a,n)=>((a%n)+n)%n;
+function weighted(list){let tot=list.reduce((a,e)=>a+e.w,0),r=rand()*tot;for(const e of list){r-=e.w;if(r<=0)return e;}return list[list.length-1];}
+
+/* ============ formatting ============ */
+const fm=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fm0=v=>(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+const fn=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n));
+const pct=v=>(v>=0?'+':'')+(v*100).toFixed(2)+'%';
+const cls=v=>v>=0?'up':'down';
+function when(h){const d=Math.floor(h/24);return `Day ${d+1} · ${String(mod(h,24)).padStart(2,'0')}:00`;}
+
+/* ============ game model ============ */
+function mkGame(name,t,genre,base,startPrice,vol,div){
+  return {name,t,genre,base,home:base,mr:0.03,players:base,ema:base,k:base/startPrice,vol,div,ev:[],mods:[],hist:[],h0:S.hour+1,ipo:false,launch:null};
+}
+const G=t=>S.games.find(g=>g.t===t);
+const price=g=>Math.max(0.05,g.ema/g.k);
+const cyc=h=>0.72+0.28*Math.sin((h-14)/24*2*Math.PI);
+function chgN(g,n){const H=g.hist;if(H.length<2)return 0;const i=Math.max(0,H.length-1-n);return H[H.length-1][0]/H[i][0]-1;}
+const chg24=g=>chgN(g,24);
+
+function stepGame(g,h,day){
+  const wk=mod(day,7)>=5?1.06:1;
+  let evm=1;
+  for(const e of g.ev){evm*=e.m;e.m=1+(e.m-1)*e.d;}
+  g.ev=g.ev.filter(e=>Math.abs(e.m-1)>0.01);
+  if(g.core==null)g.core=g.players;
+  g.core+=(g.base*wk*evm-g.core)*0.3+g.core*gauss()*0.01*g.vol;
+  g.core=Math.max(25,g.core);
+  g.players=g.core*cyc(h);
+  g.ema+=(g.core-g.ema)*0.12;
+  g.hist.push([Math.round(price(g)*100)/100,Math.round(g.players)]);
+}
+function dailyGame(g,day){
+  const md=g.mods.reduce((a,m)=>a+m.d,0);
+  g.mods.forEach(m=>m.n--);g.mods=g.mods.filter(m=>m.n>0);
+  if(g.ipo&&g.launch!=null&&S.hour-g.launch>15*24)g.mr=0.04;
+  g.base*=Math.exp(g.mr*Math.log(g.home/g.base)+md+gauss()*0.03*g.vol);
+  g.home*=Math.exp(gauss()*0.01*g.vol);
+}
+function fireEvent(g,ev){
+  g.ev.push({m:ev.m,d:ev.d,chip:ev.chip});
+  if(ev.home)g.home*=ev.home;
+  if(ev.mod)g.mods.push({d:ev.mod[0],n:ev.mod[1]});
+  addNews(ev.txt(g),ev.tone,g.t);
+}
+
+/* ============ news / feed ============ */
+function addNews(txt,tone,t){S.news.unshift({id:S.nid++,h:S.hour,txt,tone,t:t||null});if(S.news.length>120)S.news.pop();dirty.news=true;}
+function addFeed(txt,tone){S.feed.unshift({h:S.hour,txt,tone:tone||'neutral'});if(S.feed.length>80)S.feed.pop();dirty.feed=true;}
+
+/* ============ accounts ============ */
+const acct=id=>id==='you'?S.me:S.bots.find(b=>b.id===id);
+function escrowVal(a){let v=0;for(const o of S.offers){if(o.from!==a.id)continue;v+=o.side==='sell'?o.qty*price(G(o.t)):o.qty*o.px;}return v;}
+function netWorth(a){let v=a.cash;for(const t in a.pos)v+=a.pos[t].q*price(G(t));return v+escrowVal(a);}
+function shortExp(a){let v=0;for(const t in a.pos)if(a.pos[t].q<0)v+=-a.pos[t].q*price(G(t));return v;}
+function fillPrice(g,side,qty){const p=price(g);const slip=Math.min(0.12,qty*p/(g.ema*50));return(side==='buy'||side==='cover')?p*(1+slip):p*(1-slip);}
+
+function trade(a,side,t,qty,dry){
+  const g=G(t);if(!g)return{ok:false,msg:'Unknown game'};
+  qty=Math.floor(qty);if(!(qty>0))return{ok:false,msg:'Enter a quantity'};
+  const cur=a.pos[t]||{q:0,avg:0};
+  const px=fillPrice(g,side,qty),gross=px*qty,fee=gross*FEE;
+  if(side==='buy'){
+    if(cur.q<0)return{ok:false,msg:'Cover your short first'};
+    if(gross+fee>a.cash+1e-9)return{ok:false,msg:'Not enough cash'};
+    if(dry)return{ok:true,px,gross,fee};
+    a.cash-=gross+fee;cur.avg=(cur.avg*cur.q+gross)/(cur.q+qty);cur.q+=qty;
+  }else if(side==='sell'){
+    if(cur.q<=0||qty>cur.q)return{ok:false,msg:`You only own ${Math.max(0,cur.q)} shares`};
+    if(dry)return{ok:true,px,gross,fee};
+    a.cash+=gross-fee;cur.q-=qty;
+  }else if(side==='short'){
+    if(cur.q>0)return{ok:false,msg:'Sell your shares first'};
+    const nw=netWorth(a);
+    if(shortExp(a)+gross>2*nw)return{ok:false,msg:'Short limit: shorts can’t exceed 2× your net worth'};
+    if(dry)return{ok:true,px,gross,fee};
+    a.cash+=gross-fee;cur.avg=(cur.avg*(-cur.q)+gross)/(-cur.q+qty);cur.q-=qty;
+  }else if(side==='cover'){
+    if(cur.q>=0||qty>-cur.q)return{ok:false,msg:`You’re only short ${Math.max(0,-cur.q)} shares`};
+    if(gross+fee>a.cash+1e-9)return{ok:false,msg:'Not enough cash to cover'};
+    if(dry)return{ok:true,px,gross,fee};
+    a.cash-=gross+fee;cur.q+=qty;
+  }
+  if(cur.q===0)delete a.pos[t];else a.pos[t]=cur;
+  dirty.all=true;
+  return{ok:true,px,gross,fee};
+}
+function maxQty(a,side,t){
+  const g=G(t),cur=a.pos[t]||{q:0},p=price(g);
+  let hi=side==='sell'?cur.q:side==='cover'?-cur.q:side==='buy'?Math.floor(a.cash/p):Math.floor(2*netWorth(a)/p);
+  if(hi<=0)return 0;let lo=0;
+  while(lo<hi){const m=Math.ceil((lo+hi)/2);if(trade(a,side,t,m,true).ok)lo=m;else hi=m-1;}
+  return lo;
+}
+function addLong(a,t,n,px){
+  const cur=a.pos[t]||{q:0,avg:0};
+  if(cur.q>=0){cur.avg=(cur.avg*cur.q+px*n)/(cur.q+n);cur.q+=n;}
+  else{cur.q+=n;if(cur.q>0)cur.avg=px;}
+  if(cur.q===0)delete a.pos[t];else a.pos[t]=cur;
+}
+
+/* ============ P2P offers ============ */
+function postOffer(a,side,t,qty,px){
+  const g=G(t);qty=Math.floor(qty);px=Math.round(px*100)/100;
+  if(!g||!(qty>0)||!(px>0))return{ok:false,msg:'Enter a quantity and price'};
+  const cur=a.pos[t]||{q:0,avg:0};
+  if(side==='sell'){
+    if(cur.q<qty)return{ok:false,msg:`You only own ${Math.max(0,cur.q)} shares to offer`};
+    cur.q-=qty;if(cur.q===0)delete a.pos[t];else a.pos[t]=cur;
+  }else{
+    if(cur.q<0)return{ok:false,msg:'Cover your short first'};
+    if(qty*px>a.cash)return{ok:false,msg:'Not enough cash to back this offer'};
+    a.cash-=qty*px;
+  }
+  const o={id:S.oid++,from:a.id,side,t,qty,px,avg:cur.avg||px,exp:S.hour+(a.id==='you'?48:Math.round(rr(18,36)))};
+  S.offers.push(o);dirty.offers=dirty.all=true;
+  return{ok:true,o};
+}
+function refundOffer(o){
+  const a=acct(o.from);
+  if(o.side==='sell')addLong(a,o.t,o.qty,o.avg);else a.cash+=o.qty*o.px;
+  S.offers=S.offers.filter(x=>x!==o);dirty.offers=dirty.all=true;
+}
+function acceptOffer(a,o){
+  const poster=acct(o.from),cost=o.qty*o.px,cur=a.pos[o.t]||{q:0};
+  if(o.side==='sell'){
+    if(cur.q<0)return{ok:false,msg:'Cover your short first'};
+    if(a.cash<cost)return{ok:false,msg:'Not enough cash'};
+    a.cash-=cost;addLong(a,o.t,o.qty,o.px);poster.cash+=cost;
+  }else{
+    if(cur.q<o.qty)return{ok:false,msg:`You need ${o.qty} shares of ${o.t}`};
+    cur.q-=o.qty;if(cur.q===0)delete a.pos[o.t];
+    a.cash+=cost;addLong(poster,o.t,o.qty,o.px);
+  }
+  S.offers=S.offers.filter(x=>x!==o);dirty.offers=dirty.all=true;
+  const seller=o.side==='sell'?poster:a,buyer=o.side==='sell'?a:poster;
+  addFeed(`🤝 ${nameOf(seller)} sold ${o.qty} ${o.t} to ${nameOf(buyer)} @ ${fm(o.px)}`,'neutral');
+  return{ok:true};
+}
+const nameOf=a=>a.id==='you'?'You':`${a.emo} ${a.short}`;
+
+/* ============ bots ============ */
+function botDo(b,side,g,qty){
+  if(!(qty>=1))return;
+  const r=trade(b,side,g.t,qty);
+  if(r.ok){const verb={buy:'bought',sell:'sold',short:'shorted',cover:'covered'}[side];
+    addFeed(`${b.emo} ${b.short} ${verb} ${Math.floor(qty)} ${g.t} @ ${fm(r.px)}`,side==='buy'||side==='cover'?'up':'down');}
+}
+function botBuy(b,g,frac){if(b.cash<60)return;const p=fillPrice(g,'buy',1);botDo(b,'buy',g,Math.floor(b.cash*frac/(p*1.03)));}
+const topMover=()=>[...S.games].sort((x,y)=>chg24(y)-chg24(x))[0];
+const STRATS={
+  momentum(b){for(const t in b.pos){const g=G(t);if(b.pos[t].q>0&&chg24(g)<-0.02)botDo(b,'sell',g,b.pos[t].q);}
+    const top=topMover();if(chg24(top)>0.03)botBuy(b,top,0.3);},
+  value(b){for(const t in b.pos){const g=G(t),p=b.pos[t];if(p.q>0&&price(g)>p.avg*1.35)botDo(b,'sell',g,p.q);}
+    const c=S.games.filter(g=>['Indie','Roguelike','Cozy','Horror'].includes(g.genre)||price(g)<15);if(c.length)botBuy(b,pick(c),0.2);},
+  dividend(b){const c=S.games.filter(g=>g.div>0);if(c.length&&b.cash>800)botBuy(b,pick(c),0.25);
+    for(const t in b.pos){const g=G(t);if(b.pos[t].q>0&&chg24(g)<-0.15)botDo(b,'sell',g,Math.ceil(b.pos[t].q/2));}},
+  panic(b){let sold=false;
+    for(const t in b.pos){const g=G(t),p=b.pos[t];
+      if(p.q>0&&(price(g)<p.avg*0.95||chg24(g)<-0.04)){sold=true;
+        if(rand()<0.4&&S.offers.filter(o=>o.from!=='you').length<10){const q=p.q;const r=postOffer(b,'sell',t,q,price(g)*rr(0.86,0.95));if(r.ok)addFeed(`😱 Pete is dumping ${q} ${t} on the trade board — cheap!`,'down');}
+        else botDo(b,'sell',g,p.q);}}
+    if(!sold&&rand()<0.5)botBuy(b,pick(S.games),0.3);},
+  short(b){for(const t in b.pos){const g=G(t),p=b.pos[t];if(p.q<0){const pnl=(p.avg-price(g))/p.avg;if(pnl>0.1||pnl<-0.15)botDo(b,'cover',g,-p.q);}}
+    const top=topMover();if(chg24(top)>0.08&&!((b.pos[top.t]||{}).q>0))botDo(b,'short',top,Math.floor(netWorth(b)*0.3/price(top)));},
+  hodl(b){const c=S.games.filter(g=>chg24(g)<-0.03);if(c.length)botBuy(b,pick(c),0.2);},
+  news(b){const fresh=S.news.filter(n=>n.id>b.seen&&n.t&&(n.tone==='up'||n.tone==='down'));
+    if(S.news.length)b.seen=Math.max(b.seen,S.news[0].id);
+    for(const n of fresh){const g=G(n.t);if(!g)continue;const p=b.pos[g.t];
+      if(n.tone==='up')botBuy(b,g,0.3);else if(p&&p.q>0)botDo(b,'sell',g,p.q);}},
+};
+function botsAct(){for(const b of S.bots)if(rand()<b.act)STRATS[b.style](b);}
+
+function processOffers(){
+  // expire
+  for(const o of [...S.offers])if(o.exp<=S.hour){refundOffer(o);if(o.from==='you')toast(`Your ${o.side} offer for ${o.qty} ${o.t} expired — refunded`);}
+  // bots respond to YOUR offers
+  for(const o of S.offers.filter(o=>o.from==='you')){
+    const g=G(o.t),p=price(g);
+    for(const b of [...S.bots].sort(()=>rand()-0.5)){
+      if(rand()>0.12)continue;
+      if(o.side==='sell'){
+        const tol=rr(-0.025,0.015)+(b.style==='momentum'&&chg24(g)>0?0.03:0)+(b.style==='hodl'?0.01:0);
+        if(o.px<=p*(1+tol)&&b.cash>=o.qty*o.px&&!((b.pos[o.t]||{}).q<0)){acceptOffer(b,o);toast(`🤝 ${b.short} bought your ${o.qty} ${o.t} @ ${fm(o.px)}`,'good');break;}
+      }else{
+        const bq=(b.pos[o.t]||{}).q||0,tol=rr(-0.015,0.025)+(b.style==='panic'&&chg24(g)<0?-0.04:0);
+        if(bq>=o.qty&&o.px>=p*(1+tol)){acceptOffer(b,o);toast(`🤝 ${b.short} sold you ${o.qty} ${o.t} @ ${fm(o.px)}`,'good');break;}
+      }
+    }
+  }
+  // bots post offers
+  if(rand()<0.15&&S.offers.filter(o=>o.from!=='you').length<8){
+    const b=pick(S.bots),longs=Object.keys(b.pos).filter(t=>b.pos[t].q>0);
+    if(longs.length&&rand()<0.6){const t=pick(longs),g=G(t);
+      postOffer(b,'sell',t,Math.max(1,Math.floor(b.pos[t].q*rr(0.2,0.6))),price(g)*(b.style==='panic'?rr(0.88,0.97):rr(0.93,1.03)));}
+    else{const g=pick(S.games);if(!((b.pos[g.t]||{}).q<0)){const px=price(g)*rr(0.99,1.07),q=Math.floor(b.cash*rr(0.1,0.25)/px);if(q>=1)postOffer(b,'buy',g.t,q,px);}}
+  }
+}
+
+/* ============ IPOs, rumors, margin ============ */
+function scheduleIPO(launchHour){
+  if(!S.pool.length||launchHour>(SEASON_DAYS-3)*24)return;
+  const [name,t,genre]=S.pool.splice(Math.floor(rand()*S.pool.length),1)[0];
+  const r=rand();let q,home,peak;
+  if(r<0.3){q='hit';home=rr(60e3,150e3);peak=home*rr(1.3,2);}
+  else if(r<0.7){q='mid';home=rr(15e3,40e3);peak=home*rr(2,3.5);}
+  else{q='flop';home=rr(1.5e3,6e3);peak=home*rr(4,8);}
+  const est=peak*Math.exp(gauss()*0.45),stars=clamp(Math.round((Math.log10(est)-3.8)*2.2),1,5),ipoPrice=Math.round(rr(12,45));
+  S.upcoming.push({name,t,genre,launch:launchHour,q,home,peak,est,stars,ipoPrice});
+  addNews(`📅 <b>${name}</b> (${t}) announced — IPO on Day ${Math.floor(launchHour/24)+1} at ${fm(ipoPrice)}. Hype ${'★'.repeat(stars)}${'☆'.repeat(5-stars)}`,'neutral',null);
+  dirty.all=true;
+}
+function launchIPO(u){
+  const g=mkGame(u.name,u.t,u.genre,u.peak,u.ipoPrice,1.2,0);
+  g.home=u.home;g.mr=0.15;g.k=u.est/u.ipoPrice;g.ema=u.est;g.core=g.players=u.peak*0.3;g.ipo=true;g.launch=S.hour;
+  if(u.q==='hit')g.mods.push({d:0.02,n:20});
+  S.games.push(g);S.upcoming=S.upcoming.filter(x=>x!==u);
+  addNews(`🔔 <a>${u.name}</a> (${u.t}) is LIVE! Trading opens at ${fm(u.ipoPrice)}`,'up',u.t);
+  const dana=acct('dana');if(dana)botBuy(dana,g,0.15);
+  const hank=acct('hank');if(hank&&u.stars>=3)botBuy(hank,g,0.2);
+  scheduleIPO((Math.floor(S.hour/24)+Math.round(rr(7,11)))*24+12);
+}
+function marginCheck(a){
+  const se=shortExp(a);if(se<=0)return;
+  if(netWorth(a)<se*0.25){
+    for(const t in a.pos){const p=a.pos[t];if(p.q<0){a.cash-=-p.q*price(G(t))*(1+FEE);delete a.pos[t];}}
+    if(a.id==='you'){addNews('🚨 MARGIN CALL! Your short positions were force-covered.','down');toast('🚨 Margin call! Your shorts were force-covered','bad');}
+    else addFeed(`🚨 ${a.emo} ${a.short} got margin-called!`,'down');
+    dirty.all=true;
+  }
+}
+
+/* ============ the clock ============ */
+function tick(){
+  S.hour++;
+  const h=mod(S.hour,24),day=Math.floor(S.hour/24),live=S.hour>0;
+  if(h===0){
+    for(const g of S.games)dailyGame(g,day);
+    if(live){let paid=0;
+      for(const a of [S.me,...S.bots])for(const t in a.pos){const g=G(t);if(g.div>0){const amt=a.pos[t].q*price(g)*g.div;a.cash+=amt;if(a===S.me)paid+=amt;}}
+      if(Math.abs(paid)>=0.01)toast(`💰 Dividends ${paid>=0?'received':'paid on shorts'}: ${fm(paid)}`,paid>=0?'good':'bad');
+    }
+  }
+  for(const g of S.games)stepGame(g,h,day);
+  if(live&&h===10&&(day===20||day===45)){
+    addNews('🛒 MEGA SALE WEEK begins — players flood into every game!','up');
+    for(const g of S.games)g.ev.push({m:rr(1.15,1.35),d:0.993,chip:'🛒 Sale week'});
+  }
+  if(rand()<0.055){const g=pick(S.games);fireEvent(g,weighted(EVENTS));}
+  if(rand()<0.015){const g=pick(S.games),tone=rand()<0.5?'up':'down';
+    S.rumors.push({at:S.hour+Math.round(rr(10,30)),t:g.t,tone,real:rand()<0.6});
+    addNews(`🤫 Rumor: <a>${g.name}</a> ${pick(RUMORS[tone])}`,'rumor',g.t);}
+  for(const r of [...S.rumors])if(r.at<=S.hour){S.rumors=S.rumors.filter(x=>x!==r);const g=G(r.t);if(!g)continue;
+    if(r.real)fireEvent(g,weighted(EVENTS.filter(e=>e.tone===r.tone)));
+    else if(rand()<0.5)addNews(`🧯 That rumor about <a>${g.name}</a>? Turned out to be nothing.`,'neutral',g.t);}
+  if(live){
+    for(const u of [...S.upcoming])if(u.launch<=S.hour)launchIPO(u);
+    botsAct();processOffers();
+    for(const a of [S.me,...S.bots])marginCheck(a);
+    S.nwHist.push(Math.round(netWorth(S.me)*100)/100);
+    if(S.hour>=SEASON_DAYS*24)endSeason();
+  }
+  dirty.all=true;
+}
+
+/* ============ setup / save ============ */
+function newState(season,stats){
+  S={v:1,seed:(Math.random()*2**32)>>>0,hour:-PRE_DAYS*24,season,stats:stats||{seasons:0,best:0,wins:0},
+     me:{id:'you',cash:START_CASH,pos:{}},bots:[],games:[],news:[],feed:[],offers:[],upcoming:[],rumors:[],
+     pool:IPO_POOL.map(x=>x.slice()),nid:1,oid:1,nwHist:[],sel:'TTAX',over:false,seenHelp:false};
+  for(const c of CATALOG)S.games.push(mkGame(...c));
+  for(const g of S.games){g.base*=Math.exp(gauss()*0.15);g.home=g.base;g.core=g.players=g.ema=g.base;}
+  for(const d of BOT_DEFS)S.bots.push({...d,cash:START_CASH,pos:{},seen:0});
+  while(S.hour<0)tick();
+  S.news=S.news.slice(0,15);
+  addNews(`🏁 Season ${season} begins! Everyone starts with ${fm0(START_CASH)}. Most money after ${SEASON_DAYS} days wins.`,'neutral');
+  scheduleIPO(3*24+12);scheduleIPO(9*24+12);
+  for(const b of S.bots)b.seen=S.nid;
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1)return s;}catch(e){}return null;}
+function endSeason(){
+  S.over=true;speed=0;
+  const rows=standings(),rank=rows.findIndex(r=>r.a.id==='you')+1,nw=netWorth(S.me);
+  S.stats.seasons++;S.stats.best=Math.max(S.stats.best,nw);if(rank===1)S.stats.wins++;
+  save();showEnd();
+}
+function showEnd(){
+  const rows=standings(),rank=rows.findIndex(r=>r.a.id==='you')+1,nw=netWorth(S.me);
+  showModal(`<h2>${rank===1?'🏆 You won the season!':`Season over — you finished #${rank}`}</h2>
+   <p class="muted">Final net worth <b class="num" style="color:var(--text)">${fm(nw)}</b> (${pct(nw/START_CASH-1)})</p>
+   ${rows.map((r,i)=>`<div class="lb ${r.a.id==='you'?'me':''}"><div class="rk">${i+1}</div><div class="nm">${r.a.id==='you'?'🧑 You':r.a.emo+' '+r.a.name}</div><div class="nw num">${fm0(r.nw)}</div></div>`).join('')}
+   <p class="muted">Seasons played: ${S.stats.seasons} · Wins: ${S.stats.wins} · Best net worth: ${fm0(S.stats.best)}</p>
+   <button class="primary" id="nextSeason">Start Season ${S.season+1}</button>`);
+  document.getElementById('nextSeason').onclick=()=>{newState(S.season+1,S.stats);hideModal();speed=1;save();renderAll();};
+}
+function standings(){return [S.me,...S.bots].map(a=>({a,nw:netWorth(a)})).sort((x,y)=>y.nw-x.nw);}
+
+/* ============ UI ============ */
+const $=id=>document.getElementById(id);
+let speed=1,acc=0,tab='news',chartMode='p',chartRange=168,hoverX=null;
+const dirty={all:true,news:true,feed:true,offers:true};
+
+function toast(msg,kind){const d=document.createElement('div');d.className='toast '+(kind||'');d.innerHTML=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3200);while($('toasts').children.length>4)$('toasts').firstChild.remove();}
+function showModal(html){$('mcard').innerHTML=html;$('modal').classList.remove('hidden');}
+function hideModal(){$('modal').classList.add('hidden');}
+
+function renderTop(){
+  const day=Math.floor(S.hour/24),h=mod(S.hour,24);
+  $('clock').textContent=`S${S.season} · Day ${Math.min(day+1,SEASON_DAYS)}/${SEASON_DAYS} · ${DOW[mod(day,7)]} ${String(h).padStart(2,'0')}:00`;
+  const nw=netWorth(S.me),ret=nw/START_CASH-1;
+  $('sCash').textContent=fm(S.me.cash);$('sNW').textContent=fm(nw);
+  $('sRet').textContent=pct(ret);$('sRet').className='num '+cls(ret);
+  $('sRank').textContent='#'+(standings().findIndex(r=>r.a.id==='you')+1)+' / 8';
+  document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===speed));
+}
+function spark(g){
+  const H=g.hist.slice(-72);if(H.length<2)return'<svg width="76" height="26"></svg>';
+  let mn=Infinity,mx=-Infinity;for(const x of H){mn=Math.min(mn,x[0]);mx=Math.max(mx,x[0]);}if(mx-mn<1e-9)mx=mn+1;
+  const pts=H.map((x,i)=>`${(i/(H.length-1)*74+1).toFixed(1)},${(24-(x[0]-mn)/(mx-mn)*22).toFixed(1)}`).join(' ');
+  return `<svg width="76" height="26"><polyline fill="none" stroke="${H[H.length-1][0]>=H[0][0]?UP:DOWN}" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+function renderMarket(){
+  const s=$('sort').value,L=[...S.games];
+  if(s==='chg')L.sort((a,b)=>chg24(b)-chg24(a));else if(s==='price')L.sort((a,b)=>price(b)-price(a));
+  else if(s==='players')L.sort((a,b)=>b.players-a.players);else L.sort((a,b)=>a.name.localeCompare(b.name));
+  $('mkt').innerHTML=L.map(g=>{const c=chg24(g),hot=g.ev.some(e=>e.m>1.4);
+    return `<div class="mrow ${g.t===S.sel?'sel':''}" data-t="${g.t}"><div class="tk"><b>${g.t}${g.ipo&&S.hour-g.launch<5*24?'<span class="badge b-new">NEW</span>':''}${g.div>0?'<span class="badge b-div">DIV</span>':''}${hot?'<span class="badge b-hot">HOT</span>':''}</b><span>${g.name}</span></div>${spark(g)}<div class="px num"><b>${fm(price(g))}</b><span class="${cls(c)}">${pct(c)}</span></div></div>`;}).join('');
+  $('upc').innerHTML=S.upcoming.length?S.upcoming.map(u=>{const hrs=u.launch-S.hour;
+    return `<div class="upc"><b>${u.name}</b> <span class="muted">${u.t} · ${u.genre}</span><br><span class="stars">${'★'.repeat(u.stars)}${'☆'.repeat(5-u.stars)}</span> <span class="muted num">IPO ${fm(u.ipoPrice)} · in ${hrs>=24?Math.ceil(hrs/24)+'d':hrs+'h'}</span></div>`;}).join(''):'<div class="upc muted">No launches announced</div>';
+}
+function rangeSlice(g){const H=g.hist,n=chartRange||H.length,st=Math.max(0,H.length-n);return{st,H:H.slice(st)};}
+function renderDetail(){
+  const g=G(S.sel)||S.games[0];S.sel=g.t;
+  const p=price(g),c=chg24(g),cur=S.me.pos[g.t];
+  $('dName').textContent=g.name;
+  $('dSub').innerHTML=`<b>${g.t}</b> · ${g.genre}${g.ipo?' · IPO '+when(g.launch):''}`;
+  $('dPx').textContent=fm(p);$('dChg').textContent=pct(c)+' today';$('dChg').className='num '+cls(c);
+  const H=g.hist,last24=H.slice(-24).map(x=>x[1]),allPeak=H.reduce((m,x)=>Math.max(m,x[1]),0);
+  $('dStats').innerHTML=[
+    ['Players now',fn(g.players)],['24h peak',fn(Math.max(...last24))],['All-time peak',fn(allPeak)],
+    ['7d change',`<span class="${cls(chgN(g,168))}">${pct(chgN(g,168))}</span>`],
+    ['Dividend',g.div>0?(g.div*100).toFixed(2)+'%/day':'—'],['Market cap',fm0(p*g.k*20)],
+  ].map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join('');
+  $('dEvents').innerHTML=g.ev.filter(e=>e.chip).map(e=>`<span class="chip">${e.chip} ${e.m>=1?'×':'×'}${e.m.toFixed(2)}</span>`).join('');
+  if(cur){const pnl=cur.q>0?(p-cur.avg)*cur.q:(cur.avg-p)*-cur.q;
+    $('posInfo').innerHTML=`Your position: <b style="color:var(--text)">${cur.q>0?cur.q+' shares':'SHORT '+(-cur.q)+' shares'}</b> · avg ${fm(cur.avg)} · value ${fm(Math.abs(cur.q)*p)} · P/L <b class="${cls(pnl)}">${fm(pnl)}</b>`;}
+  else $('posInfo').textContent=`You have no position in ${g.t}. Buy if you think players will grow — short if you think they’ll drop.`;
+  const q=cur?cur.q:0;
+  document.querySelectorAll('.act').forEach(b=>{const a=b.dataset.a;b.disabled=S.over||(a==='buy'&&q<0)||(a==='sell'&&q<=0)||(a==='short'&&q>0)||(a==='cover'&&q>=0);});
+  const qty=Math.floor(+$('qty').value||0);
+  if(qty>0){const side=q<0?'cover':'buy',fp=fillPrice(g,side,qty);$('est').textContent=`≈ ${fm(fp*qty*(1+FEE))} incl. fee`;}else $('est').textContent='';
+  drawMain();
+}
+function drawSeries(cv,vals,o){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  if(vals.length<2)return null;
+  const pl=6,pr=o.axis?64:6,pt=10,pb=o.axis?22:6;
+  let mn=Math.min(...vals),mx=Math.max(...vals);if(mx-mn<1e-9){mx+=1;mn-=1;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+  const X=i=>pl+i/(vals.length-1)*(W-pl-pr),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
+  const col=o.color||(vals[vals.length-1]>=vals[0]?UP:DOWN);
+  if(o.axis){c.font='11px ui-monospace,Consolas,monospace';c.lineWidth=1;
+    for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v);c.strokeStyle='#1c2734';c.beginPath();c.moveTo(pl,y);c.lineTo(W-pr,y);c.stroke();c.fillStyle='#7d8ca0';c.fillText(o.fmt(v),W-pr+6,y+4);}
+    if(o.xlab){c.fillStyle='#7d8ca0';c.fillText(o.xlab(0),pl,H-6);const t=o.xlab(vals.length-1);c.fillText(t,W-pr-c.measureText(t).width,H-6);}}
+  if(o.base!=null&&o.base>mn&&o.base<mx){c.setLineDash([4,4]);c.strokeStyle='#3a4a5e';c.beginPath();c.moveTo(pl,Y(o.base));c.lineTo(W-pr,Y(o.base));c.stroke();c.setLineDash([]);}
+  const gr=c.createLinearGradient(0,pt,0,H-pb);gr.addColorStop(0,col+'40');gr.addColorStop(1,col+'00');
+  c.beginPath();vals.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.lineTo(X(vals.length-1),H-pb);c.lineTo(X(0),H-pb);c.closePath();c.fillStyle=gr;c.fill();
+  c.beginPath();vals.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.strokeStyle=col;c.lineWidth=1.8;c.lineJoin='round';c.stroke();
+  let hi=null;
+  if(o.hover!=null){hi=clamp(Math.round((o.hover-pl)/(W-pl-pr)*(vals.length-1)),0,vals.length-1);
+    const x=X(hi),y=Y(vals[hi]);c.strokeStyle='#4a5a70';c.lineWidth=1;c.beginPath();c.moveTo(x,pt);c.lineTo(x,H-pb);c.stroke();
+    c.fillStyle=col;c.beginPath();c.arc(x,y,4,0,7);c.fill();}
+  return{hi,X,Y};
+}
+function drawMain(){
+  const g=G(S.sel);if(!g)return;const{st,H}=rangeSlice(g),idx=chartMode==='p'?0:1;
+  const r=drawSeries($('chart'),H.map(x=>x[idx]),{axis:true,fmt:v=>idx?fn(v):fm(v),hover:hoverX,xlab:i=>when(g.h0+st+i)});
+  const tip=$('tip');
+  if(r&&r.hi!=null){const e=H[r.hi];tip.style.display='block';tip.innerHTML=`${when(g.h0+st+r.hi)}<br><b>${fm(e[0])}</b> · ${fn(e[1])} players`;
+    const x=r.X(r.hi),w=tip.offsetWidth;tip.style.left=(x+12+w>$('chart').clientWidth?x-w-12:x+12)+'px';tip.style.top='8px';}
+  else tip.style.display='none';
+}
+
+function renderSide(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const el=$('side');
+  if(tab==='news'){
+    el.innerHTML=S.news.map(n=>`<div class="news ${n.tone}" ${n.t?`data-t="${n.t}"`:''}><div class="when">${when(n.h)}</div>${n.txt}</div>`).join('')||'<div class="empty">No news yet</div>';
+  }else if(tab==='feed'){
+    el.innerHTML=S.feed.map(n=>`<div class="news ${n.tone}"><div class="when">${when(n.h)}</div>${n.txt}</div>`).join('')||'<div class="empty">Rivals haven’t traded yet. Unpause the clock!</div>';
+  }else if(tab==='rivals'){
+    el.innerHTML=standings().map((r,i)=>{const ret=r.nw/START_CASH-1,a=r.a;
+      const top=Object.keys(a.pos).sort((x,y)=>Math.abs(a.pos[y].q*price(G(y)))-Math.abs(a.pos[x].q*price(G(x))))[0];
+      return `<div class="lb ${a.id==='you'?'me':''}"><div class="rk">${i===0?'👑':i+1}</div><div class="nm">${a.id==='you'?'🧑 <b>You</b>':a.emo+' <b>'+a.name+'</b>'}<small>${a.id==='you'?'That’s you!':a.tag}${top?' · biggest: '+(a.pos[top].q<0?'short ':'')+top:''}</small></div><div class="nw num"><b>${fm0(r.nw)}</b><small class="${cls(ret)}">${pct(ret)}</small></div></div>`;}).join('')
+      +`<div class="empty">Season ends on Day ${SEASON_DAYS}. Highest net worth wins.<br>Seasons played: ${S.stats.seasons} · Wins: ${S.stats.wins}</div>`;
+  }else if(tab==='offers'){
+    if(!el.querySelector('.offerform')){
+      el.innerHTML=`<div class="offerform"><b>Post an offer to rivals</b>
+        <div class="trow"><select id="oSide"><option value="sell">Sell</option><option value="buy">Buy</option></select>
+        <input id="oQty" class="num" type="number" min="1" value="10" placeholder="Qty">
+        <input id="oPx" class="num" type="number" min="0.01" step="0.01" placeholder="Price"></div>
+        <div class="trow"><span class="muted" id="oInfo" style="flex:1;font-size:12px"></span><button class="act a-buy" id="oPost" style="flex:none;padding:8px 14px">Post</button></div>
+        <div class="muted" style="font-size:12px">No trading fee. Shares or cash are held until someone accepts or the offer expires (48h). Offers below market sell fast.</div></div><div id="olist"></div>`;
+      $('oPx').value=price(G(S.sel)).toFixed(2);
+      $('oPost').onclick=()=>{const r=postOffer(S.me,$('oSide').value,S.sel,+$('oQty').value,+$('oPx').value);
+        if(r.ok){toast(`📋 Offer posted: ${r.o.side} ${r.o.qty} ${r.o.t} @ ${fm(r.o.px)}`);save();renderAll();}else toast(r.msg,'bad');};
+    }
+    $('oInfo').textContent=`For ${S.sel} · market ${fm(price(G(S.sel)))}`;
+    const mine=S.offers.filter(o=>o.from==='you'),theirs=S.offers.filter(o=>o.from!=='you');
+    const row=o=>{const a=acct(o.from),p=price(G(o.t)),d=o.px/p-1,good=(o.side==='sell'&&d<-0.02)||(o.side==='buy'&&d>0.02);
+      const left=o.exp-S.hour;
+      return `<div class="offer"><div>${o.from==='you'?'You':a.emo+' '+a.short} want${o.from==='you'?'':'s'} to <b class="${o.side==='sell'?'down':'up'}">${o.side.toUpperCase()}</b> <b>${o.qty} <a data-t="${o.t}" style="color:var(--accent2);cursor:pointer">${o.t}</a></b> @ <b class="num">${fm(o.px)}</b>
+        <small class="num">${pct(d)} vs market · total ${fm(o.qty*o.px)} · ${left}h left ${good&&o.from!=='you'?'<span class="deal">· GOOD DEAL</span>':''}</small></div>
+        ${o.from==='you'?`<button class="ob-can" data-cancel="${o.id}">Cancel</button>`:`<button class="ob-acc" data-accept="${o.id}">${o.side==='sell'?'Buy':'Sell'}</button>`}</div>`;};
+    $('olist').innerHTML=(mine.length?`<div class="sect">Your offers</div>${mine.map(row).join('')}`:'')
+      +`<div class="sect">Rival offers</div>`+(theirs.map(row).join('')||'<div class="empty">No offers on the board right now.</div>');
+  }else if(tab==='port'){
+    const keys=Object.keys(S.me.pos);
+    el.innerHTML=`<div class="nwchart"><canvas id="nwc"></canvas></div>
+      <table class="ptable num"><tr><th>Game</th><th>Qty</th><th>Avg</th><th>Price</th><th>P/L</th></tr>
+      ${keys.map(t=>{const p=S.me.pos[t],px=price(G(t)),pnl=p.q>0?(px-p.avg)*p.q:(p.avg-px)*-p.q;
+        return `<tr class="click" data-t="${t}"><td><b>${t}</b></td><td>${p.q}</td><td>${fm(p.avg)}</td><td>${fm(px)}</td><td class="${cls(pnl)}">${fm(pnl)}</td></tr>`;}).join('')}
+      </table>${keys.length?'':'<div class="empty">No positions yet. Pick a game and hit BUY.</div>'}
+      <div class="empty" style="text-align:left">Cash <b class="num">${fm(S.me.cash)}</b> · In offers <b class="num">${fm(escrowVal(S.me))}</b> · Shorts <b class="num">${fm(shortExp(S.me))}</b></div>`;
+    const v=S.nwHist.length>1?S.nwHist:[START_CASH,netWorth(S.me)];
+    drawSeries($('nwc'),v,{base:START_CASH});
+  }
+}
+function renderAll(){renderTop();renderMarket();renderDetail();renderSide();}
+
+/* ============ events ============ */
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b||S.over)return;speed=+b.dataset.s;renderTop();};
+$('sort').onchange=renderMarket;
+function select(t){if(!G(t))return;S.sel=t;if($('oPx'))$('oPx').value=price(G(t)).toFixed(2);renderAll();}
+$('mkt').onclick=e=>{const r=e.target.closest('.mrow');if(r)select(r.dataset.t);};
+$('side').onclick=e=>{
+  const acc=e.target.closest('[data-accept]'),can=e.target.closest('[data-cancel]');
+  if(acc){const o=S.offers.find(x=>x.id===+acc.dataset.accept);if(!o)return;const r=acceptOffer(S.me,o);
+    if(r.ok){toast(`🤝 Deal! You ${o.side==='sell'?'bought':'sold'} ${o.qty} ${o.t} @ ${fm(o.px)}`,'good');save();}else toast(r.msg,'bad');renderAll();return;}
+  if(can){const o=S.offers.find(x=>x.id===+can.dataset.cancel);if(o){refundOffer(o);toast('Offer cancelled — refunded');save();renderAll();}return;}
+  const t=e.target.closest('[data-t]');if(t)select(t.dataset.t);
+};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;renderSide();};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;chartMode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));drawMain();};
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;chartRange=+b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));drawMain();};
+$('chart').onmousemove=e=>{hoverX=e.offsetX;drawMain();};
+$('chart').onmouseleave=()=>{hoverX=null;drawMain();};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('qty').value=b.dataset.q;renderDetail();});
+function bestSide(){const q=(S.me.pos[S.sel]||{q:0}).q;return q>0?'sell':q<0?'cover':'buy';}
+$('maxBtn').onclick=()=>{$('qty').value=maxQty(S.me,bestSide(),S.sel)||0;renderDetail();};
+$('halfBtn').onclick=()=>{$('qty').value=Math.floor(maxQty(S.me,bestSide(),S.sel)/2)||0;renderDetail();};
+$('qty').oninput=renderDetail;
+document.querySelectorAll('.act[data-a]').forEach(b=>b.onclick=()=>{
+  const side=b.dataset.a,qty=+$('qty').value,r=trade(S.me,side,S.sel,qty);
+  if(r.ok){const verb={buy:'Bought',sell:'Sold',short:'Shorted',cover:'Covered'}[side];
+    toast(`${verb} ${Math.floor(qty)} ${S.sel} @ ${fm(r.px)} (fee ${fm(r.fee)})`,'good');
+    addFeed(`🧑 You ${verb.toLowerCase()} ${Math.floor(qty)} ${S.sel} @ ${fm(r.px)}`,side==='buy'||side==='cover'?'up':'down');save();}
+  else toast(r.msg,'bad');
+  renderAll();
+});
+$('helpBtn').onclick=showHelp;
+$('resetBtn').onclick=()=>{if(confirm('Restart this season? Your current progress will be lost.')){newState(S.season,S.stats);speed=1;save();renderAll();}};
+$('modal').onclick=e=>{if(e.target.id==='modal'&&!S.over)hideModal();};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!S.over){e.preventDefault();speed=speed?0:1;renderTop();}});
+window.addEventListener('resize',()=>{drawMain();if(tab==='port')renderSide();});
+window.addEventListener('beforeunload',save);
+
+function showHelp(){
+  showModal(`<h2>📈 Welcome to PLAYERBASE</h2>
+  <p class="muted">A stock market where every stock is a video game. A game’s price follows how many people are playing it.</p>
+  <ul>
+   <li><b>Buy</b> games you think will grow. <b>Sell</b> when they peak.</li>
+   <li><b>Short</b> games you think will crash, then <b>Cover</b> to cash in. Shorts are capped at 2× your net worth, so watch out for margin calls.</li>
+   <li>Read the <b>News</b>. Viral moments, streamers and updates pump games. Outages and review-bombs dump them. 🤫 Rumors are only true sometimes.</li>
+   <li><b>IPOs</b>: new games launch with hype stars. Some are hits, some flop hard after launch.</li>
+   <li>Weekends bring more players. <b>DIV</b> games pay daily dividends. Big orders in small games move the price against you.</li>
+   <li><b>Trades</b> tab: buy or sell directly with rival traders, with no fee. Panicking rivals sometimes dump shares cheap!</li>
+   <li>Beat 7 AI rivals. The highest net worth after <b>${SEASON_DAYS} days</b> wins the season.</li>
+  </ul>
+  <p class="muted">Space = pause. Progress saves automatically in this browser.</p>
+  <button class="primary" id="goBtn">Start trading</button>`);
+  $('goBtn').onclick=()=>{hideModal();S.seenHelp=true;save();};
+}
+
+/* ============ loop ============ */
+S=load();
+if(!S){newState(1);}
+renderAll();
+if(!S.seenHelp)showHelp();
+if(S.over){speed=0;showEnd();}
+let lastSave=Date.now();
+setInterval(()=>{
+  if(!speed||S.over||!$('modal').classList.contains('hidden'))return;
+  acc+=speed*0.1;let n=0;
+  while(acc>=1&&!S.over){tick();acc-=1;n++;}
+  if(n){renderAll();if(Date.now()-lastSave>5000){save();lastSave=Date.now();}}
+},100);
+</script>
+</body>
+</html>

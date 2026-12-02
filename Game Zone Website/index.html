@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Game Zone">
 <script src="gz-app.js"></script>
 <!-- Each card uses its game's own fonts. Without internet they fall back to normal fonts. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Semi+Condensed:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Semi+Condensed:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&family=Grenze+Gotisch:wght@800&family=Figtree:wght@600;700&display=swap">
 <style>
   :root {
     --bg: #07040f;
@@ -693,6 +693,65 @@
     text-shadow: 0 3px 0 #b33f00, 0 0 18px rgba(255,122,26,.6); opacity: 0; white-space: nowrap; }
   .ts-pop.go { animation: ff-big 2s ease-out forwards; }
 
+  /* ================= MOW MONEY: a mower cutting stripes into a field ================= */
+  .t-mow {
+    --c: #7be05a; --card-bg: linear-gradient(180deg, #1d3a14, #10210b); --card-fg: #f3ffe9; --card-muted: #a9c99a;
+    --font-title: "Bungee", "Fredoka", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif;
+    --btn-bg: linear-gradient(180deg, #ffe066, #ffbf1f); --btn-fg: #2b2100; --btn-r: 14px; --btn-shadow: 0 5px 0 #a87800;
+  }
+  .t-mow h2 { font-size: 1.85rem; font-weight: 400; letter-spacing: .01em; }
+  .t-mow h2 b { font-weight: 400; color: #ffcf3f; text-shadow: 0 0 16px rgba(255,207,63,.45); }
+  .t-mow .tag { color: #ffcf3f; }
+  .t-mow .play { font-family: "Fredoka", sans-serif; font-weight: 700; }
+  .art-mow { background: #2f8a2f; }
+  .art-mow canvas { width: 100%; height: 100%; display: block; }
+  .mm-coins, .mm-field { position: absolute; top: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(10,20,8,.7); pointer-events: none;
+    font: 600 12px "Fredoka", sans-serif; color: #fff; white-space: nowrap; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+  .mm-coins { left: 8px; } .mm-coins b { color: #ffcf3f; font-variant-numeric: tabular-nums; }
+  .mm-field { right: 8px; color: #d8ffc8; }
+  .mm-bag { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 7px; border-radius: 6px; background: rgba(10,20,8,.65); overflow: hidden; pointer-events: none;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+  .mm-bag i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7be05a, #ffcf3f); border-radius: 6px; }
+  .mm-pop { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); pointer-events: none; font: 400 22px "Bungee", "Fredoka", sans-serif; color: #ffcf3f;
+    text-shadow: 0 3px 0 #5a3a00, 0 0 18px rgba(255,207,63,.6); opacity: 0; white-space: nowrap; }
+  .mm-pop.go { animation: ff-big 2.2s ease-out forwards; }
+
+  /* ================= PLAYERBASE: a game stock exchange terminal ================= */
+  .t-pbase {
+    --c: #2ecc71; --card-bg: linear-gradient(180deg, #111821, #0a0e13); --card-fg: #e6edf3; --card-muted: #8796aa;
+    --font-title: "Saira Condensed", "Rajdhani", system-ui, sans-serif; --font-body: "IBM Plex Sans", system-ui, sans-serif;
+    --btn-bg: linear-gradient(180deg, #3fe08a, #1fae5c); --btn-fg: #04170b; --btn-r: 8px; --btn-shadow: 0 4px 0 #0d6b36;
+  }
+  .t-pbase h2 { font-size: 2.1rem; font-weight: 800; letter-spacing: .04em; line-height: 1; }
+  .t-pbase h2 b { color: #2ecc71; text-shadow: 0 0 16px rgba(46,204,113,.45); }
+  .t-pbase h2 small { color: #2ecc71; font-size: .55em; vertical-align: .55em; margin-right: 4px; }
+  .t-pbase .tag { color: #22d3ee; font-family: "JetBrains Mono", monospace; }
+  .t-pbase .play { font-family: "JetBrains Mono", monospace; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .art-pbase { background: #0a0e13; }
+  .art-pbase canvas { width: 100%; height: 100%; display: block; }
+  .pb-nw { position: absolute; right: 8px; bottom: 8px; padding: 4px 9px; border-radius: 6px; background: rgba(17,24,33,.92); pointer-events: none; text-align: right;
+    font: 500 10px/1.25 "JetBrains Mono", monospace; color: #8796aa; box-shadow: 0 0 0 1px #1f2b39; }
+  .pb-nw b { display: block; font-size: 13px; color: #e6edf3; font-variant-numeric: tabular-nums; }
+  .pb-nw b.up { color: #2ecc71; } .pb-nw b.down { color: #ff5c5c; }
+  .pb-news { position: absolute; left: 8px; bottom: 8px; max-width: 58%; padding: 4px 8px; border-radius: 6px; background: rgba(17,24,33,.92); pointer-events: none;
+    font: 500 10px/1.3 "IBM Plex Sans", sans-serif; color: #e6edf3; box-shadow: 0 0 0 1px #1f2b39; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+  .pb-news.on { opacity: 1; transform: none; }
+
+  /* ================= HEXFALL: four wizards duel with element cards ================= */
+  .t-hex {
+    --c: #e3b75c; --card-bg: radial-gradient(ellipse at 50% 30%, #2f2142, #140d1f); --card-fg: #efe5d3; --card-muted: #a898b8;
+    --font-title: "Grenze Gotisch", "Palatino Linotype", Georgia, serif; --font-body: "Figtree", "Nunito", system-ui, sans-serif;
+    --btn-bg: linear-gradient(180deg, #f0c870, #d39c3a); --btn-fg: #2a1c33; --btn-r: 999px; --btn-shadow: 0 4px 0 #8a5f1a;
+  }
+  .t-hex h2 { font-size: 2.4rem; font-weight: 800; line-height: 1; color: #e3b75c; text-shadow: 0 0 18px rgba(227,183,92,.35); }
+  .t-hex .tag { color: #c9a8ff; }
+  .t-hex .play { font-family: "Figtree", sans-serif; font-weight: 700; }
+  .art-hex { background: #140d1f; }
+  .art-hex canvas { width: 100%; height: 100%; display: block; }
+  .hx-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; font: 800 32px "Grenze Gotisch", Georgia, serif; color: #e3b75c;
+    text-shadow: 0 3px 0 #2a1c33, 0 0 22px rgba(227,183,92,.7); opacity: 0; white-space: nowrap; }
+  .hx-pop.go { animation: ff-big 1.8s ease-out forwards; }
+
   /* ================= AFTER HOURS: a dark office corridor, and something in it ================= */
   .t-hours {
     --c: #ff3b2c; --card-bg: linear-gradient(180deg, #0d0c0b, #040405); --card-fg: #e6e1d3; --card-muted: #8c897d;
@@ -1265,7 +1324,7 @@ const GAMES = [
   { title: "Burnout Skies", file: "burnout-skies.html", theme: "burnout", tag: "Flight Combat",
     description: "Pick an aircraft, fly it with your cursor and crash it spectacularly. Guns, missiles, flares and thunderstorms." },
   { title: "Tumble Lab", file: "tumble-lab.html", theme: "tumble", tag: "Physics Sandbox",
-    description: "Ropes, springs, ragdolls, cars, black holes and wrecking balls. Build it, then knock it all down." },
+    description: "Puzzles, a sandbox and destruction mode. Humans, dogs, robots and zombies, guns and explosives, fire, water and lava, slow-mo x-ray replays and online rooms. Contains blood." },
   { title: "Pixel Front", file: "pixel-front.html", theme: "pixel", tag: "World Conquest",
     description: "Every pixel of land can be taken. Pick a country and conquer the world." },
   { title: "Hangar Workshop", file: "hangar-workshop.html", theme: "hangar", tag: "Aircraft Builder",
@@ -1292,6 +1351,12 @@ const GAMES = [
     description: "Floppy ragdoll cage fighting in 3D. Jab, uppercut, kick and grab your way to a knockout. Beat the bot, a friend on one keyboard, or anyone online with a room code." },
   { title: "Type or Sink", file: "type-or-sink.html", theme: "sink", tag: "Word Party · Online",
     description: "Name a car brand, an animal, a country… Every letter is a block in your tower. Type long words before the lava rises, or sink! Play bots or friends online, in English or Dutch." },
+  { title: "Mow Money", file: "mow-money.html", theme: "mow", tag: "Mowing Tycoon",
+    description: "Drive a mower, cut the grass and sell it at the barn. Upgrade your saws, bag and engine, unlock new mowers and mow your way from a meadow to Galaxy Grass." },
+  { title: "PLAYERBASE", file: "playerbase.html", theme: "pbase", tag: "Stock Market Sim",
+    description: "A stock exchange for video games. Buy games you think will blow up, short the ones about to flop, catch hot IPOs and beat 7 rival traders before the season ends." },
+  { title: "Hexfall", file: "hexfall.html", theme: "hex", tag: "Card Duel",
+    description: "Pick a wizard and shed your hand before three rivals do. Match elements, chain cards for mana, cast your spell, and don't forget to call \"Hex!\" on your last card." },
   // Example of adding another game later:
   // { title: "My New Game", file: "my-new-game.html", emoji: "🚀", color: "#22e4ff", tag: "Action", description: "..." },
 ];
@@ -1493,6 +1558,27 @@ const THEMES = {
       <div class="ts-q">Name a <b>CAR BRAND</b><i><u></u></i></div>
       <div class="ts-pop"></div>
     </div>`, init: typeSink },
+
+  mow: { color: "#7be05a", titleHTML: "Mow <b>Money</b>", art: () => `
+    <div class="art art-mow">
+      <canvas width="320" height="200"></canvas>
+      <div class="mm-coins">🪙 <b>0</b></div><div class="mm-field">🌿 Meadow</div>
+      <div class="mm-bag"><i></i></div>
+      <div class="mm-pop"></div>
+    </div>`, init: mowField },
+
+  pbase: { color: "#2ecc71", titleHTML: "<small>▲</small>PLAYER<b>BASE</b>", art: () => `
+    <div class="art art-pbase">
+      <canvas width="320" height="200"></canvas>
+      <div class="pb-news"></div>
+      <div class="pb-nw">NET WORTH<b>$10,000</b></div>
+    </div>`, init: playerbaseChart },
+
+  hex: { color: "#e3b75c", art: () => `
+    <div class="art art-hex">
+      <canvas width="320" height="200"></canvas>
+      <div class="hx-pop"></div>
+    </div>`, init: hexDuel },
 };
 
 const $ = s => document.querySelector(s);
@@ -2501,6 +2587,278 @@ function typeSink(card) {
     if (!cv.getBoundingClientRect().width || now - last < 15) return;
     last = now; step(); draw();
   })(0);
+}
+
+// shared: run a card animation at about 60 fps while the card is on screen
+function cardLoop(cv, frame) {
+  let last = 0;
+  (function loop(now) {
+    if (!cv.isConnected) return;
+    requestAnimationFrame(loop);
+    if (!cv.getBoundingClientRect().width || now - last < 15) return;
+    last = now; frame();
+  })(0);
+}
+
+/* ---------- Mow Money: a mower cuts stripes, fills its bag and sells ---------- */
+function mowField(card) {
+  const art = card.querySelector(".art-mow"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const coinEl = art.querySelector(".mm-coins b"), fieldEl = art.querySelector(".mm-field"), bagEl = art.querySelector(".mm-bag i"), popEl = art.querySelector(".mm-pop");
+  const FIELDS = [
+    { name: "🌿 Meadow", tall: "#2f8a2f", blade: "#45a83c", cut: ["#86d86c", "#74c95c"], dirt: "#6b4a2a" },
+    { name: "💜 Lavender Hills", tall: "#5e3f92", blade: "#8462c2", cut: ["#c9adf2", "#b79be8"], dirt: "#4a3a2a" },
+    { name: "❄️ Frost Tundra", tall: "#5f8fa6", blade: "#8fbccf", cut: ["#eef9fd", "#dbeef6"], dirt: "#5a6a74" },
+    { name: "🍬 Candy Land", tall: "#d4488e", blade: "#ff74b6", cut: ["#ffd6ea", "#ffc2df"], dirt: "#7a3f1e" },
+    { name: "🌌 Galaxy Grass", tall: "#24165a", blade: "#4f34a8", cut: ["#8c70ea", "#7a5ddc"], dirt: "#140c30", stars: true },
+  ];
+  const ROW = 17, TOP = 30, BOT = H - 18, ROWS = Math.floor((BOT - TOP) / ROW);
+  const field = document.createElement("canvas"); field.width = W; field.height = H;
+  const f = field.getContext("2d");
+  const pop = t => { popEl.textContent = t; popEl.className = "mm-pop"; void popEl.offsetWidth; popEl.className = "mm-pop go"; };
+  let fi = -1, F, coins = 0, shown = 0, bag = 0, row, x, dir, turning, wait, ft = 0, spin = 0, bits = [], floats = [];
+  function newField() {
+    fi = (fi + 1) % FIELDS.length; F = FIELDS[fi]; fieldEl.textContent = F.name;
+    // tall grass with little blades drawn once into the field canvas
+    f.fillStyle = F.tall; f.fillRect(0, 0, W, H);
+    for (let k = 0; k < 900; k++) {
+      const gx = Math.random() * W, gy = Math.random() * H;
+      f.strokeStyle = Math.random() < .5 ? F.blade : F.tall; f.lineWidth = 1.2;
+      f.beginPath(); f.moveTo(gx, gy + 4); f.lineTo(gx + (Math.random() - .5) * 3, gy - 2); f.stroke();
+    }
+    if (F.stars) for (let k = 0; k < 40; k++) { f.fillStyle = "rgba(255,255,255,.7)"; f.fillRect(Math.random() * W, Math.random() * H, 1.3, 1.3); }
+    // the barn's sell pad in the corner
+    f.fillStyle = F.dirt; f.fillRect(0, BOT + 2, W, H - BOT);
+    row = 0; x = -14; dir = 1; turning = 0; wait = 0;
+  }
+  function step() {
+    ft++; spin += .5;
+    if (wait > 0) { if (--wait === 0) newField(); }
+    else if (turning > 0) {
+      turning--;
+      if (turning === 0) { row++; dir *= -1; if (row >= ROWS) { pop("FIELD CLEAR! 🌾"); wait = 110; } }
+    } else {
+      x += 2.4 * dir;
+      const y = TOP + row * ROW + ROW / 2;
+      // paint the cut stripe under the mower
+      f.fillStyle = F.cut[row % 2]; f.fillRect(x - 7, y - ROW / 2, 14, ROW);
+      if (Math.random() < .7) bits.push({ x: x - dir * 6, y: y + (Math.random() - .5) * 8, vx: -dir * (1 + Math.random() * 2), vy: (Math.random() - .5) * 2, t: 0, col: Math.random() < .5 ? F.blade : F.cut[0] });
+      coins += 1 + fi; bag = Math.min(1, bag + .0045);
+      if ((dir > 0 && x > W + 14) || (dir < 0 && x < -14)) turning = 18;
+      if (bag >= 1) { const sold = 120 + fi * 60 + Math.floor(Math.random() * 40); coins += sold; floats.push({ x: Math.max(40, Math.min(W - 40, x)), y, t: 0, txt: `+🪙${sold}` }); bag = 0; }
+    }
+    for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .05; b.t++; }
+    bits = bits.filter(b => b.t < 24);
+    for (const fl of floats) { fl.t++; fl.y -= .5; }
+    floats = floats.filter(fl => fl.t < 70);
+    shown += (coins - shown) * .15;
+    coinEl.textContent = Math.round(shown).toLocaleString("en-US");
+    bagEl.style.width = (bag * 100).toFixed(1) + "%";
+  }
+  function draw() {
+    c.drawImage(field, 0, 0);
+    for (const b of bits) { c.fillStyle = b.col; c.globalAlpha = 1 - b.t / 24; c.fillRect(b.x, b.y, 2, 2); }
+    c.globalAlpha = 1;
+    // the mower (seen from above)
+    if (wait === 0) {
+      const ty = TOP + row * ROW + ROW / 2 + (turning ? (18 - turning) / 18 * ROW : 0), tx = x, d = turning ? (turning > 9 ? dir : -dir) : dir;
+      c.save(); c.translate(tx, ty); if (d < 0) c.scale(-1, 1);
+      c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(-10, -6, 22, 14);
+      c.fillStyle = "#d62d20"; c.beginPath(); c.roundRect(-12, -7, 18, 14, 3); c.fill();          // body
+      c.fillStyle = "#222"; c.fillRect(-11, -9, 6, 3); c.fillRect(-11, 6, 6, 3); c.fillRect(1, -9, 5, 3); c.fillRect(1, 6, 5, 3);   // wheels
+      c.fillStyle = "#ffcf3f"; c.fillRect(-9, -3, 7, 6);                                             // seat
+      c.save(); c.translate(9, 0); c.rotate(spin);                                                     // the spinning saw
+      c.fillStyle = "#cfd6dc"; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; c.lineTo(Math.cos(a) * 7, Math.sin(a) * 7); c.lineTo(Math.cos(a + .2) * 4.5, Math.sin(a + .2) * 4.5); } c.fill();
+      c.fillStyle = "#555"; c.beginPath(); c.arc(0, 0, 2, 0, 7); c.fill(); c.restore();
+      c.restore();
+    }
+    c.font = "400 12px Bungee, Fredoka, sans-serif"; c.textAlign = "center";
+    for (const fl of floats) { c.globalAlpha = Math.min(1, (70 - fl.t) / 20); c.fillStyle = "#3a2600"; c.fillText(fl.txt, fl.x + 1, fl.y - 9); c.fillStyle = "#ffcf3f"; c.fillText(fl.txt, fl.x, fl.y - 10); }
+    c.globalAlpha = 1; c.textAlign = "left";
+  }
+  newField();
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- PLAYERBASE: a live chart of game stocks, rivals trading ---------- */
+function playerbaseChart(card) {
+  const art = card.querySelector(".art-pbase"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const nwEl = art.querySelector(".pb-nw b"), newsEl = art.querySelector(".pb-news");
+  const STOCKS = [
+    { t: "GOBF", name: "Goblin Farm Simulator", p: 38 }, { t: "TTAX", name: "Turbo Tax Royale", p: 92 }, { t: "NEON", name: "Neon Drift Legends", p: 24 },
+    { t: "SOCK", name: "Crypt of the Lost Sock", p: 17 }, { t: "STAR", name: "Starfall Frontier", p: 140 }, { t: "BRWL", name: "Barnyard Brawlers", p: 29 },
+  ];
+  for (const s of STOCKS) { s.open = s.p; s.drift = 0; }
+  const NEWS = [
+    ["📈", "hits a new player record!", 1], ["🔥", "goes viral with streamers", 1], ["🛠️", "drops a huge free update", 1], ["🏆", "wins Game of the Year", 1],
+    ["📉", "players leave after a buggy patch", -1], ["😬", "servers crash all weekend", -1], ["💸", "adds pay-to-win loot boxes", -1],
+  ];
+  const N = 44, CW = 6.2, CH_TOP = 30, CH_BOT = 150;
+  let sel = 0, candles = [], ft = 0, cash = 10000, pos = null, nw = 10000, marks = [], newsT = 0, tape = 0;
+  const fm = v => "$" + v.toFixed(2);
+  function pick(i) {
+    sel = i; const s = STOCKS[sel]; candles = [];
+    let p = s.p;
+    for (let k = 0; k < N; k++) { const o = p; p = Math.max(1, p * (1 + (Math.random() - .5) * .06)); candles.push({ o, c: p, h: Math.max(o, p) * (1 + Math.random() * .015), l: Math.min(o, p) * (1 - Math.random() * .015) }); }
+    s.p = p; marks = [];
+  }
+  function tick() {
+    for (const s of STOCKS) s.p = Math.max(1, s.p * (1 + (Math.random() - .5) * .012 + s.drift * .004));
+    const s = STOCKS[sel], o = candles[candles.length - 1].c;
+    const cl = Math.max(1, o * (1 + (Math.random() - .5) * .05 + s.drift * .025)); s.p = cl;
+    candles.push({ o, c: cl, h: Math.max(o, cl) * (1 + Math.random() * .012), l: Math.min(o, cl) * (1 - Math.random() * .012) });
+    if (candles.length > N) { candles.shift(); for (const m of marks) m.i--; marks = marks.filter(m => m.i >= 0); }
+    s.drift *= .85;
+    // you trade now and then: buy low after a dip, sell after a run up, or short a flop
+    const idx = candles.length - 1;
+    if (!pos && Math.random() < .09) { const short = s.drift < -.3; const q = Math.floor(cash * .6 / cl); pos = { q: short ? -q : q, at: cl }; marks.push({ i: idx, buy: !short, txt: short ? "SHORT" : "BUY" }); }
+    else if (pos && Math.random() < .07) { cash += pos.q * (cl - pos.at); marks.push({ i: idx, buy: pos.q < 0, txt: pos.q < 0 ? "COVER" : "SELL" }); pos = null; }
+    nw = cash + (pos ? pos.q * (cl - pos.at) : 0);
+    nwEl.textContent = "$" + Math.round(nw).toLocaleString("en-US"); nwEl.className = nw >= 10000 ? "up" : "down";
+  }
+  function news() {
+    const s = STOCKS[sel], n = NEWS[Math.floor(Math.random() * NEWS.length)];
+    s.drift = n[2] * (1.2 + Math.random());
+    newsEl.innerHTML = `${n[0]} <b>${s.name}</b> ${n[1]}`; newsEl.classList.add("on");
+    setTimeout(() => newsEl.classList.remove("on"), 2600);
+  }
+  function draw() {
+    c.fillStyle = "#0a0e13"; c.fillRect(0, 0, W, H);
+    // the ticker tape along the top
+    c.fillStyle = "#111821"; c.fillRect(0, 0, W, 18); c.fillStyle = "#1f2b39"; c.fillRect(0, 18, W, 1);
+    c.font = "500 10px 'JetBrains Mono', monospace"; c.textBaseline = "middle";
+    let tx = -tape;
+    for (let rep = 0; rep < 3; rep++) for (const s of STOCKS) {
+      const ch = (s.p / s.open - 1) * 100, up = ch >= 0, txt = `${s.t} ${s.p.toFixed(2)} ${up ? "▲" : "▼"}${Math.abs(ch).toFixed(1)}%`;
+      c.fillStyle = up ? "#2ecc71" : "#ff5c5c"; c.fillText(txt, tx, 9.5); tx += c.measureText(txt).width + 16;
+    }
+    // chart
+    const s = STOCKS[sel];
+    let lo = Infinity, hi = -Infinity; for (const k of candles) { lo = Math.min(lo, k.l); hi = Math.max(hi, k.h); }
+    const pad = (hi - lo) * .1 || 1; lo -= pad; hi += pad;
+    const Y = v => CH_BOT - (v - lo) / (hi - lo) * (CH_BOT - CH_TOP);
+    c.strokeStyle = "#16202b"; c.lineWidth = 1;
+    for (let k = 0; k < 4; k++) { const gy = CH_TOP + k * (CH_BOT - CH_TOP) / 3; c.beginPath(); c.moveTo(8, gy + .5); c.lineTo(W - 46, gy + .5); c.stroke(); }
+    const X = i => 10 + i * CW;
+    // a soft area under the closes
+    const g = c.createLinearGradient(0, CH_TOP, 0, CH_BOT); const upAll = candles[candles.length - 1].c >= candles[0].o;
+    g.addColorStop(0, upAll ? "rgba(46,204,113,.22)" : "rgba(255,92,92,.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g; c.beginPath(); c.moveTo(X(0), CH_BOT); candles.forEach((k, i) => c.lineTo(X(i), Y(k.c))); c.lineTo(X(candles.length - 1), CH_BOT); c.fill();
+    candles.forEach((k, i) => {
+      const up = k.c >= k.o; c.fillStyle = c.strokeStyle = up ? "#2ecc71" : "#ff5c5c";
+      c.beginPath(); c.moveTo(X(i) + .5, Y(k.h)); c.lineTo(X(i) + .5, Y(k.l)); c.stroke();
+      const top = Y(Math.max(k.o, k.c)), bh = Math.max(1, Math.abs(Y(k.o) - Y(k.c))); c.fillRect(X(i) - 2, top, 5, bh);
+    });
+    // your trades
+    c.font = "700 8px 'JetBrains Mono', monospace"; c.textAlign = "center";
+    for (const m of marks) {
+      const k = candles[m.i]; if (!k) continue; const mx = X(m.i) + .5;
+      if (m.buy) { const my = Y(k.l) + 6; c.fillStyle = "#2ecc71"; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx - 4, my + 6); c.lineTo(mx + 4, my + 6); c.fill(); c.fillText(m.txt, mx, my + 13); }
+      else { const my = Y(k.h) - 6; c.fillStyle = "#ff5c5c"; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx - 4, my - 6); c.lineTo(mx + 4, my - 6); c.fill(); c.fillText(m.txt, mx, my - 12); }
+    }
+    // the price label on the right
+    const last = candles[candles.length - 1], ly = Y(last.c), up = last.c >= last.o;
+    c.setLineDash([2, 3]); c.strokeStyle = up ? "#2ecc71" : "#ff5c5c"; c.beginPath(); c.moveTo(X(candles.length - 1), ly); c.lineTo(W - 44, ly); c.stroke(); c.setLineDash([]);
+    c.fillStyle = up ? "#2ecc71" : "#ff5c5c"; c.beginPath(); c.roundRect(W - 44, ly - 7, 40, 14, 3); c.fill();
+    c.fillStyle = "#04170b"; c.font = "700 9px 'JetBrains Mono', monospace"; c.fillText(last.c.toFixed(2), W - 24, ly + .5);
+    // name of the selected game
+    c.textAlign = "left"; c.fillStyle = "#e6edf3"; c.font = "800 15px 'Saira Condensed', sans-serif"; c.fillText(s.t, 10, CH_TOP - 2);
+    c.fillStyle = "#8796aa"; c.font = "500 9px 'IBM Plex Sans', sans-serif"; c.fillText(s.name, 10 + c.measureText(s.t).width * 1.65 + 6, CH_TOP - 2);
+    c.textBaseline = "alphabetic";
+  }
+  pick(0);
+  cardLoop(cv, () => {
+    ft++; tape = (tape + .45) % 600;
+    if (ft % 9 === 0) tick();
+    if (++newsT > 240) { newsT = 0; news(); }
+    if (ft % 620 === 0) pick((sel + 1) % STOCKS.length);
+    draw();
+  });
+}
+
+/* ---------- Hexfall: four wizards throw element cards onto the altar ---------- */
+function hexDuel(card) {
+  const art = card.querySelector(".art-hex"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const popEl = art.querySelector(".hx-pop");
+  const EL = { fire: "#e4573d", water: "#2f8fd6", earth: "#4e9e4f", air: "#9b7fe0" }, ELS = Object.keys(EL);
+  const SEATS = [
+    { name: "You", el: "fire", x: 160, y: 214 }, { name: "Brine", el: "water", x: 40, y: 22 },
+    { name: "Moss", el: "earth", x: 160, y: 14 }, { name: "Gale", el: "air", x: 280, y: 22 },
+  ];
+  const CX = 160, CY = 104, CWD = 34, CHT = 50;
+  const pop = t => { popEl.textContent = t; popEl.className = "hx-pop"; void popEl.offsetWidth; popEl.className = "hx-pop go"; };
+  let pile, flying, turn, wait, hands, el, ft = 0, glow = 0;
+  function newDuel() { pile = [{ el: "fire", n: 5, x: 0, y: 0, r: -.1 }]; el = "fire"; flying = null; turn = 0; wait = 40; hands = [5, 5, 5, 5]; }
+  function nextCard() {
+    const top = pile[pile.length - 1], r = Math.random();
+    // match the element, the number, or play a wild Prism now and then
+    if (r < .1) return { wild: true, el: ELS[Math.floor(Math.random() * 4)] };
+    if (r < .55) return { el: top.el, n: Math.floor(Math.random() * 10) };
+    return { el: ELS[Math.floor(Math.random() * 4)], n: top.n ?? Math.floor(Math.random() * 10) };
+  }
+  function step() {
+    ft++; glow += .05;
+    if (flying) {
+      flying.t += 1 / 26;
+      if (flying.t >= 1) {
+        const f = flying; flying = null;
+        pile.push({ ...f.card, x: (Math.random() - .5) * 10, y: (Math.random() - .5) * 8, r: (Math.random() - .5) * .6 });
+        if (pile.length > 7) pile.shift();
+        el = f.card.el; hands[f.seat]--;
+        if (hands[f.seat] === 1) pop(`${SEATS[f.seat].name === "You" ? "You call" : SEATS[f.seat].name + " calls"} “Hex!”`);
+        if (hands[f.seat] === 0) { pop(SEATS[f.seat].name === "You" ? "You win the duel!" : `${SEATS[f.seat].name} wins!`); wait = 150; turn = -1; return; }
+        turn = (turn + 1) % 4; wait = 22;
+      }
+    } else if (wait > 0) { if (--wait === 0) { if (turn < 0) newDuel(); else if (Math.random() < .15) { turn = (turn + 1) % 4; wait = 18; } else flying = { seat: turn, card: nextCard(), t: 0, spin: (Math.random() - .5) * 3 }; } }
+  }
+  function drawCard(cd, x, y, r, s = 1) {
+    c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s);
+    const w = CWD, h = CHT;
+    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.roundRect(-w / 2 + 2, -h / 2 + 3, w, h, 4); c.fill();
+    if (cd.wild) {
+      c.fillStyle = "#2a1c3d"; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 4); c.fill(); c.strokeStyle = "#e3b75c"; c.lineWidth = 2; c.stroke();
+      ELS.forEach((e, i) => { c.fillStyle = EL[e]; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 11, i * Math.PI / 2 - Math.PI / 4, (i + 1) * Math.PI / 2 - Math.PI / 4); c.fill(); });
+    } else {
+      c.fillStyle = "#f4ead6"; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 4); c.fill(); c.strokeStyle = EL[cd.el]; c.lineWidth = 2; c.stroke();
+      c.save(); c.rotate(-.25); c.fillStyle = EL[cd.el]; c.beginPath(); c.ellipse(0, 0, 11, 17, 0, 0, 7); c.fill(); c.restore();
+      c.fillStyle = "#f4ead6"; c.font = "800 22px 'Grenze Gotisch', Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(cd.n, 0, 1);
+      c.fillStyle = EL[cd.el]; c.font = "800 9px 'Grenze Gotisch', Georgia, serif"; c.fillText(cd.n, -w / 2 + 6, -h / 2 + 7);
+    }
+    c.restore();
+  }
+  function draw() {
+    const bg = c.createRadialGradient(CX, CY, 10, CX, CY, 200); bg.addColorStop(0, "#2f2142"); bg.addColorStop(.6, "#22172f"); bg.addColorStop(1, "#140d1f");
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // the altar glows in the current element
+    const gl = 26 + Math.sin(glow) * 4, ag = c.createRadialGradient(CX, CY, 8, CX, CY, 60 + gl);
+    ag.addColorStop(0, EL[el] + "66"); ag.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = ag; c.fillRect(0, 0, W, H);
+    c.strokeStyle = EL[el]; c.lineWidth = 2; c.beginPath(); c.roundRect(CX - 30, CY - 37, 60, 74, 10); c.stroke();
+    // rivals' fans of card backs, and your hand at the bottom
+    SEATS.forEach((st, i) => {
+      const n = hands[i], you = i === 0, by = you ? H - 22 : st.y + 10;
+      for (let k = 0; k < n; k++) {
+        const off = (k - (n - 1) / 2), x = st.x + off * (you ? 13 : 6), y = by + Math.abs(off) * (you ? 1.5 : .6);
+        c.save(); c.translate(x, y); c.rotate(off * (you ? .08 : .05));
+        if (you) { c.fillStyle = "#f4ead6"; c.beginPath(); c.roundRect(-8, -11, 16, 24, 2); c.fill(); c.strokeStyle = EL[ELS[(k + 1) % 4]]; c.lineWidth = 1.5; c.stroke(); c.fillStyle = EL[ELS[(k + 1) % 4]]; c.beginPath(); c.ellipse(0, 1, 4, 7, -.25, 0, 7); c.fill(); }
+        else { c.fillStyle = "#2c1e42"; c.beginPath(); c.roundRect(-6, -9, 12, 18, 2); c.fill(); c.strokeStyle = "#e3b75c"; c.lineWidth = 1; c.stroke(); }
+        c.restore();
+      }
+      if (!you) {
+        const act = turn === i && (flying || wait > 0);
+        c.font = "800 12px 'Grenze Gotisch', Georgia, serif"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+        c.fillStyle = act ? EL[st.el] : "#a898b8"; c.fillText(st.name, st.x, by + 22);
+      }
+    });
+    for (const p of pile) drawCard(p, CX + p.x, CY + p.y, p.r);
+    if (flying) {
+      const st = SEATS[flying.seat], t = flying.t, e = 1 - Math.pow(1 - t, 3);
+      const sx = st.x, sy = flying.seat === 0 ? H - 22 : st.y + 10, mx = (sx + CX) / 2, my = Math.min(sy, CY) - 30;
+      const x = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * mx + e * e * CX, y = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * my + e * e * CY;
+      drawCard(flying.card, x, y, flying.spin * (1 - e), .7 + .3 * e);
+    }
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+  }
+  newDuel();
+  cardLoop(cv, () => { step(); draw(); });
 }
 
 /* ---------- Don't Touch the Button: the button dodges a cursor, until it doesn't ---------- */
@@ -4090,11 +4448,12 @@ function buildCredits() {
       ${song("The Housekeeper", "Model from Sketchfab · thank you to its creator", "Chapter 4 · The Hotel")}
       ${song("The Mannequins", "Model from Sketchfab · thank you to its creator", "Chapter 5 · The Department Store")}
       ${song("The Crawler", "Model from Sketchfab · thank you to its creator", "Chapter 6 · The Subway")}
+      ${song("The Sewer Worm", '"Worm Monster" by CR!STALLL · CC BY 4.0', "Chapter 7 · The Sewers")}
       <p class="role">Brought to life with movement, sounds and scares by NeezyVeezy</p>
       ${song("The Creature", "Built in code with three.js", "Chapter 1 · The Office")}
       ${song("Walt, the Faceless Janitor", "Built in code with three.js", "Chapter 2 · The Garage")}
       ${song("The Night Shift", "Built in code with three.js", "the 4 playable office workers")}
-      ${song("Six places to escape from", "Built in code with three.js", "The Office · The Garage · The Boiler Room · The Hotel · The Department Store · The Subway")}</section>
+      ${song("Six places to escape from", "Built in code with three.js", "The Office · The Garage · The Boiler Room · The Hotel · The Department Store · The Subway · The Sewers")}</section>
     <section><h3>Music &amp; Sound</h3>
       ${song('"Water" (Afro Pop Music)', "Kontraa", "Game Zone theme")}
       ${song('"Outro" (Cinematic Closing Frame)', "openmindaudio", "This credits song")}
@@ -4114,6 +4473,7 @@ function buildCredits() {
       ${song('"The Grudge Growl"', "freesound_community", "The Housekeeper")}
       ${song('The Mannequins', "lordsonny · rickworm · ArtificiallyInspired · freesound_community", '"Monster Footstep", "Monster Growl", "Haunted Monster Sound FX" and "Monster Shriek"')}
       ${song('The Crawler', "Thank you to their creators", "its footsteps, growls, roars and shrieks")}
+      ${song('The Sewer Worm', "Thank you to their creators", "its sounds in the sewers")}
       <p class="role">Music and sounds from Pixabay · Huge thanks to every creator 💜</p></section>
     <section><h3>Built with</h3>
       <p class="role">three.js · Matter.js · PeerJS · Google Firebase · Google Fonts<br>Hosted on GitHub Pages</p></section>
@@ -4191,9 +4551,10 @@ const GAME_INFO = {
       "Space drops bombs or troops, F fires flares against missiles.", "Crash spectacularly, then try again."],
     history: [] },
   "tumble-lab.html": {
-    how: ["Pick a tool from the tray at the bottom (or press its key).", "Click to drop balls, crates and wedges. Hold to pour lots of them.",
-      "Drag to draw ramps, trampolines, ropes and springs.", "Use Grab to fling anything around.", "Build a big contraption, then knock it all down."],
-    history: [] },
+    how: ["Pick a mode in the main menu: Puzzle (20 levels), Sandbox or Destruction.", "Choose things from the tray: materials, creatures, guns and knives, explosives, machines, water and lava.",
+      "Copy, paste, rotate, scale, color and weld things together. Undo and redo anything.", "Turn on slow-mo, or watch the replay with x-ray to see bones break and bullets go through.",
+      "Save your creations, share them with a code, or build in an online room and battle contraptions with a friend."],
+    history: [["2026-11-17", "The big overhaul", "A main menu with puzzles, sandbox and destruction, humans who stay on their feet, dogs, robots and zombies, materials, fire, water and lava, guns, bones and wounds, slow-mo x-ray replays, save codes, online rooms and contraption battles, a shop, achievements and the secret Human Plus pack."]] },
   "pixel-front.html": {
     how: ["Pick a country (or play online with friends).", "Click enemy or empty land to attack it. The slider sets how many troops each attack uses.",
       "Build cities, defenses, ports, mines and more on your own land.", "Use weapons like drones, bombers, missiles, EMPs, paradrops and nukes on enemies (or pirate raids in Old War games).",
@@ -4243,7 +4604,8 @@ const GAME_INFO = {
     how: ["Walk with WASD and look around with the mouse.", "Find the items for each chapter (keys, keycards, fuses…) and reach the exit.",
       "Hide in lockers, under desks and more when something hunts you. Stay quiet.", "Each monster hunts differently: read the hints and notes.", "Play alone or with up to 3 friends. Headphones recommended."],
     history: [["2026-11-01", "After Hours is out", "Floor 13, 02:47 AM. Find four keys and get out while something hunts you through the dark office. Alone or with up to 3 friends."],
-      ["", "New chapters", "The Garage, the Boiler Room, the Hotel, the Department Store and the Subway, each with its own monster."]] },
+      ["", "New chapters", "The Garage, the Boiler Room, the Hotel, the Department Store and the Subway, each with its own monster."],
+      ["", "Chapter 7: The Sewers", "Down into the storm drains under Harrow St., where something lives under the black water."]] },
   "totally-legit-solutions.html": {
     how: ["Walk around the office with WASD, Space to jump and E to use things.", "Answer the calls at your desk.",
       "Talk your way past suspicious callers and keep your lies straight.", "Hit Mr. Gristle's gift-card quota by 5 PM.", "A comedy about scams, so you'll spot the real ones."],
@@ -4258,6 +4620,21 @@ const GAME_INFO = {
       "When the timer runs out, the lava (or water, or slime…) rises. If it gets above you, you sink!", "One answer per round, and you can't use the same word twice.",
       "The last player standing wins. Play bots or friends online, in English or Dutch."],
     history: [["2026-11-15", "Type or Sink is out", "A word party game: name things, stack your tower and stay above the rising lava. Bots or friends online, in English or Dutch."]] },
+  "mow-money.html": {
+    how: ["Drive your mower with WASD or the arrow keys, or hold the mouse to drive toward it.", "Mow the grass to fill your bag. Keep mowing without stopping for a bigger streak bonus.",
+      "When your bag is full, drive to the SELL pad at the barn to cash in your grass.", "Press B for the shop: upgrade your engine, saws, blades and bag, and buy new mowers and saws.",
+      "Mow everything to unlock new fields, from the Meadow to Lava Fields, Candy Land and Galaxy Grass."],
+    history: [["2026-12-02", "Mow Money is out", "Cut grass, sell it at the barn and upgrade your way through 9 fields."]] },
+  "playerbase.html": {
+    how: ["Every video game on the market is a stock. Its price follows how many people are playing it.", "Buy a game if you think its player count will grow. Sell when you're happy with the profit.",
+      "Think a game will flop? Short it, then Cover to close your bet.", "Watch the news and upcoming IPOs: updates, scandals and new releases move the prices.",
+      "Speed time up or pause, and beat the 7 rival traders by the end of the season. It's all pretend money."],
+    history: [["2026-12-02", "PLAYERBASE is out", "The stock market for video games: buy, sell, short, catch IPOs and beat rival traders."]] },
+  "hexfall.html": {
+    how: ["Pick one of 4 wizards: Ember, Brine, Moss or Gale. Each has its own element and spell.", "Play a card that matches the element or the number on top. Prism and Cataclysm are wild.",
+      "After a number card, chain more: the same number, or the next number in the same element.", "Every card gives mana. Fill it up and cast your wizard's spell.",
+      "On your last card, call \"Hex!\" or draw 2. The first wizard with an empty hand wins."],
+    history: [["2026-12-02", "Hexfall is out", "A card duel for four wizards, with chains, mana, spells and changing weather."]] },
 };
 // screenshots taken from each game (more can be added in the admin panel)
 const SHOTS = {
@@ -4419,13 +4796,13 @@ const GAME_CREDIT_LINES = {
   "iron-atoll.html": ["Updates inspired by Brvn1"],
   "pixel-front.html": ["Inspired by Brvn1", "Online play with PeerJS"],
   "mogul-life.html": ["Inspired by Brvn1"],
-  "tumble-lab.html": ["Physics by Matter.js"],
+  "tumble-lab.html": ["Physics by Matter.js", "Online play with PeerJS"],
   "beatstorm.html": ["Online play with PeerJS"],
   "retro-arcade.html": ["Online play with PeerJS"],
   "burnout-skies.html": ["3D graphics with three.js"],
   "classic-arena.html": ["3D graphics with three.js", "Online play with PeerJS"],
   "VoltWheelie.html": ["3D graphics with three.js"],
-  "After Hours.html": ["3D models from Sketchfab · thank you to their creators", "Music by freesound_community, Universfield and NoisySymphony",
+  "After Hours.html": ["3D models from Sketchfab · thank you to their creators", "Sewer Worm: \"Worm Monster\" by CR!STALLL (CC BY 4.0)","Music by freesound_community, Universfield and NoisySymphony",
     "Sounds by magiaz, FadingEmbersAudio, lordsonny, rickworm, ArtificiallyInspired and freesound_community", "3D graphics with three.js · Online play with PeerJS"],
   "totally-legit-solutions.html": ["3D graphics with three.js"],
   "flopfight3d.html": ["3D graphics with three.js", "Online play with PeerJS"],
@@ -4575,7 +4952,7 @@ document.addEventListener("click", e => { if (BAN.on && !BAN.preview && !e.targe
    on legal.html changes, then everyone is asked once more.
    ===================================================================== */
 const TERMS_KEY = "gz-terms-agreed";
-const TERMS_FALLBACK = "November 11, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
+const TERMS_FALLBACK = "December 2, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
 let termsVersion = TERMS_FALLBACK, termsTimer = 0;
 const termsOpen = () => !$("#terms").hidden;
 function readAgreed() { try { return localStorage.getItem(TERMS_KEY); } catch (e) { return null; } }

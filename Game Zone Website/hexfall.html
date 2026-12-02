@@ -1,0 +1,760 @@
+<!doctype html><html><head>
+<script src="gz-lock.js"></script>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Hexfall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Layout: a candlelit card table — rivals across the top, the altar (piles) in the middle, your hand at the bottom.
+   Deliberately single-theme: a night-time card table. */
+:root {
+  color-scheme: dark;
+  --night: #140d1f;
+  --felt: #22172f;
+  --felt-2: #2f2142;
+  --parch: #f4ead6;
+  --ink: #2a1c33;
+  --text: #efe5d3;
+  --dim: #a898b8;
+  --gold: #e3b75c;
+  --line: #3e2d57;
+  --fire: #e4573d;
+  --water: #2f8fd6;
+  --earth: #4e9e4f;
+  --air: #9b7fe0;
+  --display: "Grenze Gotisch", "Palatino Linotype", Georgia, serif;
+  --ui: "Figtree", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body { margin: 0; }
+body {
+  background: radial-gradient(ellipse 90% 70% at 50% 48%, var(--felt-2), var(--felt) 50%, var(--night) 100%) fixed, var(--night);
+  color: var(--text); font-family: var(--ui); font-size: 14px;
+}
+.fire { --elc: var(--fire); } .water { --elc: var(--water); } .earth { --elc: var(--earth); } .air { --elc: var(--air); }
+
+.app {
+  min-height: 100vh; box-sizing: border-box; max-width: 1100px; margin-inline: auto;
+  display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px;
+  padding-inline: 16px; padding-block: 12px;
+}
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; margin: 0; color: var(--gold); letter-spacing: 0.01em; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--dim); }
+.topbar b { color: var(--text); font-variant-numeric: tabular-nums; }
+.btn {
+  font: 600 13px var(--ui); color: var(--text); background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--gold); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.btn.spell { border-color: var(--elc); }
+.btn.spell.ready { background: var(--elc); color: #fff; border-color: var(--elc); box-shadow: 0 0 18px -2px var(--elc); }
+.btn.hex.need { border-color: var(--gold); color: var(--gold); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(227,183,92,0.25); } }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* glyphs */
+.g { color: var(--elc); width: 1em; height: 1em; vertical-align: -0.12em; flex: none; }
+
+/* rivals */
+.opps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.opp {
+  min-width: 0; display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: rgba(0,0,0,0.2); transition: box-shadow .2s, border-color .2s;
+}
+.opp.active { border-color: var(--elc); box-shadow: 0 0 0 1px var(--elc), 0 0 28px -6px var(--elc); }
+.ohead { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.oname { font-family: var(--display); font-size: 22px; line-height: 1; }
+.ospell { margin-left: auto; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fan { display: flex; height: 26px; padding-left: 8px; }
+.mini {
+  width: 17px; height: 25px; margin-left: -8px; border-radius: 3px; flex: none;
+  background: linear-gradient(160deg, #3b2856, #21162f); border: 1px solid var(--gold);
+}
+.ometa { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--dim); }
+.ometa b { color: var(--text); font-variant-numeric: tabular-nums; }
+.pips { display: inline-flex; gap: 3px; }
+.pip { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--elc); }
+.pip.on { background: var(--elc); box-shadow: 0 0 6px var(--elc); }
+.hexed { font-family: var(--display); color: var(--gold); font-size: 16px; }
+
+/* altar */
+.table { display: grid; align-content: center; justify-items: center; gap: 12px; min-height: 0; }
+.turnline { font-family: var(--display); font-size: 24px; color: var(--gold); text-align: center; text-wrap: balance; }
+.turnline small { display: block; font-family: var(--ui); font-size: 13px; color: var(--dim); margin-top: 4px; }
+.piles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px 30px; }
+.pilebtn { background: none; border: 0; padding: 0; cursor: pointer; position: relative; --cw: 84px; }
+.pilebtn:disabled { cursor: default; }
+.pilebtn:not(:disabled):hover .card { transform: translateY(-4px) rotate(-2deg); }
+.pilebtn .count {
+  position: absolute; bottom: -8px; right: -8px; background: var(--gold); color: var(--ink);
+  font: 700 12px var(--ui); border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums;
+}
+.altar { --cw: 98px; padding: 10px; border-radius: 20px; box-shadow: 0 0 0 2px var(--elc), 0 0 46px -6px var(--elc); transition: box-shadow .3s; }
+.status { display: grid; gap: 7px; font-size: 13px; min-width: 0; }
+.srow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lbl { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; width: 64px; }
+.elbadge { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--elc); }
+.sub { color: var(--dim); font-size: 12px; }
+.pending { font-family: var(--display); font-size: 22px; color: var(--fire); }
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; text-align: center; font-size: 13px; color: var(--dim); }
+.log li:first-child { color: var(--text); }
+
+/* you */
+.me { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px; }
+.mebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.who { display: flex; align-items: center; gap: 8px; }
+.who .oname { font-size: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hand { display: flex; gap: 6px; overflow-x: auto; padding: 16px 4px 10px; justify-content: safe center; --cw: 76px; }
+.cardbtn { background: none; border: 0; padding: 0; cursor: pointer; flex: none; border-radius: 10px; }
+.cardbtn:disabled { cursor: default; }
+.cardbtn .card { transition: transform .15s, filter .15s; }
+.cardbtn:not(:disabled):hover .card, .cardbtn:not(:disabled):focus-visible .card { transform: translateY(-12px); }
+
+/* cards */
+.card {
+  --elc: var(--gold); position: relative; width: var(--cw, 76px); aspect-ratio: 2 / 3; box-sizing: border-box;
+  border-radius: calc(var(--cw, 76px) * 0.12); background: var(--parch); border: 2px solid var(--elc);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.4), 0 8px 18px rgba(0,0,0,0.35); color: var(--ink);
+  font-family: var(--display); overflow: hidden;
+}
+.card.fire { --elc: var(--fire); } .card.water { --elc: var(--water); } .card.earth { --elc: var(--earth); } .card.air { --elc: var(--air); }
+.card .oval {
+  position: absolute; inset: 15% 13%; border-radius: 50%; background: var(--elc); color: var(--parch);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transform: rotate(-14deg); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.22);
+}
+.card .oval > * { transform: rotate(14deg); }
+.card .big { font-size: calc(var(--cw, 76px) * 0.6); font-weight: 800; line-height: 0.9; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.card .icon { width: 56%; height: auto; }
+.card .plus { font: 800 calc(var(--cw, 76px) * 0.2) / 1 var(--ui); }
+.corner { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  font-size: calc(var(--cw, 76px) * 0.21); font-weight: 800; line-height: 1; color: var(--elc); }
+.corner .g { width: calc(var(--cw, 76px) * 0.15); height: auto; }
+.corner.tl { top: 5%; left: 7%; } .corner.br { bottom: 5%; right: 7%; transform: rotate(180deg); }
+.card.wild { background: radial-gradient(circle at 50% 40%, #3d2a57, #1c1229); border-color: var(--gold); color: var(--parch); }
+.card.wild .oval { background: transparent; box-shadow: none; inset: 12%; }
+.card.wild .corner { color: var(--gold); }
+.prism { width: 82%; height: auto; }
+.card.back {
+  border-color: var(--gold);
+  background:
+    radial-gradient(circle, rgba(227,183,92,0.5) 0 1.2px, transparent 1.8px) 0 0 / 10px 10px,
+    linear-gradient(160deg, #3b2856, #21162f);
+}
+.card.back::before, .card.back::after {
+  content: ""; position: absolute; inset: 22% 18%; border: 1.5px solid var(--gold); transform: rotate(45deg); border-radius: 4px;
+}
+.card.back::after { inset: 34% 30%; background: var(--gold); opacity: 0.85; }
+.card.ok { box-shadow: 0 0 0 3px var(--gold), 0 10px 22px rgba(0,0,0,0.45); }
+.card.no { filter: brightness(0.5) saturate(0.6); }
+.card.charged::after {
+  content: "✦"; position: absolute; top: 3%; right: 6%; color: var(--gold); font: 700 calc(var(--cw, 76px) * 0.2) / 1 var(--ui);
+  text-shadow: 0 0 6px var(--gold);
+}
+.card.land { animation: land .38s cubic-bezier(.2,.8,.3,1.25); }
+@keyframes land { from { transform: translateY(-46px) rotate(-22deg) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* overlay panels */
+.overlay { position: fixed; inset: 0; z-index: 10; overflow: auto; display: grid; place-items: center; padding: 16px; background: rgba(10,6,16,0.76); }
+.panel {
+  width: 100%; max-width: 760px; box-sizing: border-box; padding: 22px; border-radius: 16px;
+  background: var(--felt); border: 1px solid var(--gold); box-shadow: 0 24px 70px rgba(0,0,0,0.55); display: grid; gap: 14px;
+}
+.panel h2 { font-family: var(--display); font-weight: 800; font-size: 34px; margin: 0; color: var(--gold); line-height: 1; text-wrap: balance; }
+.panel p { margin: 0; color: var(--dim); max-width: 62ch; line-height: 1.5; }
+.wizgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.wiz {
+  text-align: left; display: grid; gap: 6px; align-content: start; padding: 14px; cursor: pointer;
+  font: 14px/1.4 var(--ui); color: var(--text); background: rgba(255,255,255,0.04);
+  border: 1.5px solid var(--elc); border-radius: 12px;
+}
+.wiz:hover, .wiz:focus-visible { background: color-mix(in srgb, var(--elc) 18%, transparent); }
+.wiz .g { width: 34px; height: 34px; }
+.wiz .oname { font-size: 28px; }
+.wiz .sp { font-weight: 700; color: var(--elc); }
+.wiz .cost { color: var(--dim); font-size: 12px; }
+.elgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.elbtn {
+  display: grid; justify-items: center; gap: 6px; padding: 16px 10px; cursor: pointer; border-radius: 12px;
+  background: color-mix(in srgb, var(--elc) 16%, transparent); border: 1.5px solid var(--elc); color: var(--text);
+  font: 600 15px var(--ui);
+}
+.elbtn .g { width: 40px; height: 40px; }
+.elbtn small { color: var(--dim); font-weight: 400; }
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.5; max-width: 66ch; }
+.rules b { color: var(--gold); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 30px; }
+  .opps { gap: 6px; }
+  .opp { padding: 8px; }
+  .ospell { display: none; }
+  .oname { font-size: 18px; }
+  .hand { --cw: 60px; }
+  .pilebtn { --cw: 66px; }
+  .altar { --cw: 76px; }
+  .turnline { font-size: 20px; }
+  .lbl { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.land, .btn.hex.need { animation: none; }
+  .cardbtn .card { transition: none; }
+}
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>Hexfall</h1>
+    <div class="topbar">
+      <span>Wins <b id="wins">0</b></span>
+      <button class="btn" type="button" data-act="rules">How to play</button>
+      <button class="btn" type="button" data-act="sound" id="soundBtn">Sound on</button>
+      <button class="btn" type="button" data-act="change">New game</button>
+    </div>
+  </header>
+  <section class="opps" id="opps" aria-label="Rival wizards"></section>
+  <section class="table" id="table" aria-live="polite"></section>
+  <section class="me" id="me" aria-label="Your hand"></section>
+</div>
+<div class="overlay" id="overlay" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(() => {
+const ELS = ['fire', 'water', 'earth', 'air'];
+const EL_NAME = { fire: 'Fire', water: 'Water', earth: 'Earth', air: 'Air' };
+const MAX_MANA = 6, HAND = 7, WEATHER_EVERY = 6;
+const WIZARDS = [
+  { id: 'ember', name: 'Ember', el: 'fire',  spell: 'Inferno',   cost: 4, text: 'Every rival draws a card.' },
+  { id: 'brine', name: 'Brine', el: 'water', spell: 'Undertow',  cost: 3, text: 'Wash away your two highest number cards.' },
+  { id: 'moss',  name: 'Moss',  el: 'earth', spell: 'Landslide', cost: 6, text: 'Swap hands with the rival holding the fewest cards.' },
+  { id: 'gale',  name: 'Gale',  el: 'air',   spell: 'Tailwind',  cost: 4, text: 'Take another turn right after this one.' },
+];
+const WIZ = Object.fromEntries(WIZARDS.map(w => [w.id, w]));
+
+// Alchemical element symbols
+const GLYPH = {
+  fire:  '<path d="M12 3.5L20.5 19H3.5Z"/>',
+  water: '<path d="M3.5 5H20.5L12 20.5Z"/>',
+  air:   '<path d="M12 3.5L20.5 19H3.5Z"/><path d="M6.6 13.2H17.4"/>',
+  earth: '<path d="M3.5 5H20.5L12 20.5Z"/><path d="M6.6 10.8H17.4"/>',
+};
+const ICON = {
+  freeze: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/>',
+  gust:   '<path d="M4 10a8 8 0 0 1 14-4"/><path d="M18 2v4h-4"/><path d="M20 14a8 8 0 0 1-14 4"/><path d="M6 22v-4h4"/>',
+  bolt:   '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+};
+const svg = (inner, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${inner}</svg>`;
+const glyph = el => svg(GLYPH[el], `g ${el}`);
+const PRISM = `<svg class="prism" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 1.5L22.5 12H12Z" style="fill:var(--fire)"/><path d="M22.5 12L12 22.5V12Z" style="fill:var(--water)"/>
+  <path d="M12 22.5L1.5 12H12Z" style="fill:var(--earth)"/><path d="M1.5 12L12 1.5V12Z" style="fill:var(--air)"/>
+  <path d="M12 1.5L22.5 12 12 22.5 1.5 12Z" style="fill:none;stroke:var(--gold);stroke-width:1"/></svg>`;
+const KIND_NAME = { freeze: 'Freeze', gust: 'Gust', bolt: 'Bolt +2', prism: 'Prism', cata: 'Cataclysm +4' };
+
+const rand = n => Math.floor(Math.random() * n);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const an = el => (el === 'earth' || el === 'air') ? 'An' : 'A';
+const label = c => c.kind === 'num' ? `${EL_NAME[c.el]} ${c.n}` : c.el ? `${EL_NAME[c.el]} ${KIND_NAME[c.kind]}` : KIND_NAME[c.kind];
+
+// ---------- sound ----------
+let ac = null, master = null, soundOn = true;
+function wake() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination); } catch { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+}
+function tone(f, d, type = 'triangle', v = 0.07, slide) {
+  if (!soundOn || !ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.02);
+}
+const seq = (notes, gap, d = 0.25, type = 'sine', v = 0.06) => notes.forEach((f, i) => setTimeout(() => tone(f, d, type, v), i * gap));
+const sfx = {
+  play: () => tone(560, 0.07, 'triangle', 0.07, 380),
+  draw: () => tone(250, 0.09, 'sine', 0.06, 340),
+  spell: () => seq([523, 659, 784, 1047, 1319], 70),
+  hex: () => seq([880, 1320], 120, 0.25, 'sine', 0.08),
+  bad: () => tone(140, 0.35, 'sawtooth', 0.05, 80),
+  weather: () => tone(180, 0.8, 'sine', 0.05, 90),
+  win: () => seq([392, 523, 659, 784, 1047], 110, 0.4, 'triangle', 0.07),
+  lose: () => seq([392, 330, 262, 196], 160, 0.4, 'triangle', 0.06),
+};
+
+// ---------- state ----------
+let S = null;
+const ui = { panel: null, choosing: null, wizard: 'ember', prevPanel: null };
+let wins = 0;
+try { wins = parseInt(localStorage.getItem('hexfall-wins') || '0', 10) || 0; } catch {}
+
+function buildDeck() {
+  let id = 0; const d = [];
+  for (const el of ELS) {
+    d.push({ id: id++, el, kind: 'num', n: 0 });
+    for (let n = 1; n <= 9; n++) for (let k = 0; k < 2; k++) d.push({ id: id++, el, kind: 'num', n });
+    for (const kind of ['freeze', 'gust', 'bolt']) for (let k = 0; k < 2; k++) d.push({ id: id++, el, kind, n: null });
+  }
+  for (let i = 0; i < 4; i++) { d.push({ id: id++, el: null, kind: 'prism', n: null }); d.push({ id: id++, el: null, kind: 'cata', n: null }); }
+  return shuffle(d);
+}
+function newGame(wizard) {
+  ui.wizard = wizard;
+  const rivals = WIZARDS.filter(w => w.id !== wizard);
+  S = {
+    gid: Date.now() + Math.random(),
+    players: [{ name: 'You', wizard, hand: [], mana: 0, hexed: false, ai: false },
+      ...rivals.map(w => ({ name: w.name, wizard: w.id, hand: [], mana: 0, hexed: false, ai: true }))],
+    deck: buildDeck(), discard: [], el: null, turn: 0, dir: 1,
+    pending: 0, pendingType: null, played: 0, cast: false, drew: false, drawnId: null,
+    skip: false, extra: false, weather: ELS[rand(4)], turnCount: 0, phase: 'play', winner: null, log: [],
+  };
+  for (let i = 0; i < HAND; i++) for (let p = 0; p < 4; p++) draw(p, 1);
+  let top = null;
+  while (!top) { top = S.deck.pop(); if (top.kind !== 'num') { S.deck.unshift(top); top = null; } }
+  S.discard.push(top); S.el = top.el;
+  log(`${an(S.weather)} ${EL_NAME[S.weather]} storm gathers over the table.`);
+  render(); schedule();
+}
+const me = () => S.players[0];
+const step = i => (i + S.dir + 4) % 4;
+function log(msg) { S.log.unshift(msg); S.log.length = Math.min(S.log.length, 4); }
+const says = (p, you, them) => p.ai ? `${p.name} ${them}` : `You ${you}`;
+
+function reshuffle() {
+  const top = S.discard.pop();
+  S.deck = shuffle(S.discard); S.discard = [top];
+}
+function draw(pi, n) {
+  const out = [], p = S.players[pi];
+  for (let i = 0; i < n; i++) {
+    if (!S.deck.length) reshuffle();
+    if (!S.deck.length) break;
+    const c = S.deck.pop(); p.hand.push(c); out.push(c);
+  }
+  if (p.hand.length > 1) p.hexed = false;
+  return out;
+}
+
+// ---------- rules ----------
+function playable(pi, c) {
+  const top = S.discard[S.discard.length - 1];
+  if (S.pending > 0 && S.played === 0) return c.kind === 'cata' || (c.kind === 'bolt' && S.pendingType === 'bolt');
+  if (S.played > 0)
+    return top.kind === 'num' && c.kind === 'num' && (c.n === top.n || (c.el === top.el && c.n === top.n + 1));
+  if (S.drawnId != null && c.id !== S.drawnId) return false;
+  return c.kind === 'prism' || c.kind === 'cata' || c.el === S.el || (c.kind === top.kind && (c.kind !== 'num' || c.n === top.n));
+}
+function canCast(pi) {
+  const p = S.players[pi];
+  return S.phase === 'play' && S.turn === pi && !S.cast && S.pending === 0 && p.mana >= WIZ[p.wizard].cost;
+}
+function manaFor(p, c) {
+  if (!c.el) return 1;
+  return 1 + (c.el === S.weather ? 1 : 0) + (c.el === WIZ[p.wizard].el ? 1 : 0);
+}
+
+function playCard(pi, c, chosenEl) {
+  const p = S.players[pi];
+  p.hand = p.hand.filter(x => x.id !== c.id);
+  S.discard.push(c);
+  S.el = c.el || chosenEl || ELS[rand(4)];
+  p.mana = Math.min(MAX_MANA, p.mana + manaFor(p, c));
+  S.played++; S.drawnId = null;
+  const chainNote = S.played > 1 ? ` (chain ×${S.played})` : '';
+  log(`${says(p, 'play', 'plays')} ${label(c)}${c.el ? '' : ` and calls ${EL_NAME[S.el]}`}${chainNote}.`);
+  sfx.play();
+  if (!p.hand.length) return win(pi);
+  if (c.kind === 'freeze') S.skip = true;
+  if (c.kind === 'gust') S.dir *= -1;
+  if (c.kind === 'bolt') { S.pending += 2; S.pendingType = S.pendingType === 'cata' ? 'cata' : 'bolt'; }
+  if (c.kind === 'cata') { S.pending += 4; S.pendingType = 'cata'; }
+  render();
+  if (c.kind !== 'num') return endTurn();
+  if (!p.ai) {
+    const more = p.hand.some(x => playable(pi, x));
+    if (!more && !canCast(pi) && !(p.hand.length === 1 && !p.hexed)) {
+      const tok = S.turnCount, gid = S.gid;
+      setTimeout(() => { if (S.gid === gid && S.phase === 'play' && S.turnCount === tok && S.turn === 0) endTurn(); }, 650);
+    }
+  }
+}
+function takePending(pi) {
+  const p = S.players[pi], n = S.pending;
+  draw(pi, n);
+  log(`${says(p, 'take', 'takes')} ${n} cards.`);
+  sfx.bad();
+  S.pending = 0; S.pendingType = null;
+  endTurn();
+}
+function cast(pi) {
+  const p = S.players[pi], w = WIZ[p.wizard];
+  p.mana -= w.cost; S.cast = true;
+  const castBy = p.ai ? `${p.name} casts` : 'You cast';
+  sfx.spell();
+  if (w.id === 'ember') {
+    for (let j = 0; j < 4; j++) if (j !== pi) draw(j, 1);
+    log(`${castBy} Inferno! Every rival draws a card.`);
+  } else if (w.id === 'brine') {
+    const gone = p.hand.filter(c => c.kind === 'num').sort((a, b) => b.n - a.n).slice(0, 2);
+    p.hand = p.hand.filter(c => !gone.includes(c));
+    S.deck.unshift(...gone);
+    log(`${castBy} Undertow, washing away ${gone.map(label).join(' and ') || 'nothing'}.`);
+    if (!p.hand.length) return win(pi);
+  } else if (w.id === 'moss') {
+    let t = -1;
+    for (let j = 0; j < 4; j++) if (j !== pi && (t < 0 || S.players[j].hand.length < S.players[t].hand.length)) t = j;
+    const other = S.players[t];
+    [p.hand, other.hand] = [other.hand, p.hand];
+    p.hexed = false; other.hexed = false;
+    log(`${castBy} Landslide, swapping hands with ${other.ai ? other.name : 'you'}!`);
+  } else if (w.id === 'gale') {
+    S.extra = true;
+    log(`${castBy} Tailwind. Another turn follows.`);
+  }
+  render();
+}
+function callHex(pi) {
+  const p = S.players[pi];
+  p.hexed = true;
+  log(`${p.ai ? p.name + ' calls' : 'You call'} “Hex!”`);
+  sfx.hex();
+}
+function endTurn() {
+  if (S.phase !== 'play') return;
+  const p = S.players[S.turn];
+  if (p.ai && p.hand.length === 1 && !p.hexed && Math.random() < 0.85) callHex(S.turn);
+  if (p.hand.length === 1 && !p.hexed) {
+    draw(S.turn, 2);
+    log(`${p.ai ? p.name + ' forgot' : 'You forgot'} to call Hex! +2 cards.`);
+    sfx.bad();
+  }
+  let next = S.turn;
+  if (S.extra) S.extra = false;
+  else {
+    next = step(next);
+    if (S.skip) { log(`${S.players[next].ai ? S.players[next].name + ' is' : 'You are'} frozen and lose${S.players[next].ai ? 's' : ''} a turn.`); next = step(next); }
+  }
+  S.skip = false;
+  S.turn = next; S.played = 0; S.cast = false; S.drew = false; S.drawnId = null;
+  S.turnCount++;
+  if (S.turnCount % WEATHER_EVERY === 0) {
+    const opts = ELS.filter(e => e !== S.weather);
+    S.weather = opts[rand(opts.length)];
+    log(`The sky turns. ${an(S.weather)} ${EL_NAME[S.weather]} storm rolls in.`);
+    sfx.weather();
+  }
+  render(); schedule();
+}
+function win(pi) {
+  S.phase = 'over'; S.winner = pi;
+  const p = S.players[pi];
+  log(p.ai ? `${p.name} empties their hand and wins.` : 'You empty your hand and win!');
+  if (!p.ai) { wins++; try { localStorage.setItem('hexfall-wins', String(wins)); } catch {} sfx.win(); }
+  else sfx.lose();
+  ui.panel = 'over';
+  render();
+}
+
+// ---------- rivals ----------
+function chainLen(hand, c, depth = 0) {
+  if (c.kind !== 'num' || depth > 5) return 0;
+  const rest = hand.filter(x => x.id !== c.id);
+  let best = 0;
+  for (const x of rest)
+    if (x.kind === 'num' && (x.n === c.n || (x.el === c.el && x.n === c.n + 1)))
+      best = Math.max(best, 1 + chainLen(rest, x, depth + 1));
+  return best;
+}
+function bestEl(p, except) {
+  const count = { fire: 0, water: 0, earth: 0, air: 0 };
+  for (const c of p.hand) if (c.el && c.id !== except) count[c.el]++;
+  return ELS.slice().sort((a, b) => count[b] - count[a] + (Math.random() - 0.5) * 0.1)[0];
+}
+function pickBest(pi, opts) {
+  const p = S.players[pi], w = WIZ[p.wizard];
+  const threat = S.players[step(pi)].hand.length <= 2;
+  const score = c => {
+    let s = Math.random() * 0.3;
+    if (c.kind === 'num') s += 1 + chainLen(p.hand, c) * 1.5 + (c.el === S.weather ? 0.6 : 0) + (c.el === w.el ? 0.4 : 0) + c.n * 0.04;
+    else if (c.kind === 'prism') s += p.hand.length <= 2 ? 6 : 0.1;
+    else if (c.kind === 'cata') s += p.hand.length <= 2 ? 7 : threat ? 5 : 0.2;
+    else s += 1.2 + (threat ? 4 : 0) + (c.kind === 'bolt' ? 0.5 : 0);
+    return s;
+  };
+  return opts.map(c => [c, score(c)]).sort((a, b) => b[1] - a[1])[0][0];
+}
+function wantsCast(pi) {
+  const p = S.players[pi], w = WIZ[p.wizard];
+  if (w.id === 'ember') return true;
+  if (w.id === 'brine') return p.hand.filter(c => c.kind === 'num').length >= 2 || p.hand.length <= 2;
+  if (w.id === 'moss') return S.players.some((q, j) => j !== pi && q.hand.length < p.hand.length - 1);
+  if (w.id === 'gale') return p.hand.length >= 2;
+  return false;
+}
+let aiTimer = null;
+function schedule() {
+  clearTimeout(aiTimer);
+  if (S && S.phase === 'play' && S.players[S.turn].ai) aiTimer = setTimeout(aiTurn, 60);
+}
+async function aiTurn() {
+  const gid = S.gid, pi = S.turn, p = S.players[pi];
+  const gone = () => S.gid !== gid || S.phase !== 'play' || S.turn !== pi;
+  await sleep(800); if (gone()) return;
+  if (S.pending > 0) {
+    const st = p.hand.find(c => c.kind === 'bolt' && playable(pi, c)) || p.hand.find(c => playable(pi, c));
+    if (st) playCard(pi, st, bestEl(p, st.id)); else takePending(pi);
+    return;
+  }
+  if (canCast(pi) && wantsCast(pi)) { cast(pi); await sleep(800); if (gone()) return; }
+  const opts = p.hand.filter(c => playable(pi, c));
+  if (!opts.length) {
+    S.drew = true;
+    const [c] = draw(pi, 1);
+    log(`${p.name} draws a card.`); sfx.draw(); render();
+    await sleep(650); if (gone()) return;
+    if (c && playable(pi, c)) { S.drawnId = c.id; playCard(pi, c, bestEl(p, c.id)); if (c.kind !== 'num' || gone()) return; }
+    else { endTurn(); return; }
+  } else {
+    const first = pickBest(pi, opts);
+    playCard(pi, first, bestEl(p, first.id));
+    if (first.kind !== 'num' || gone()) return;
+  }
+  for (;;) {
+    const cont = p.hand.filter(c => playable(pi, c));
+    if (!cont.length) break;
+    await sleep(520); if (gone()) return;
+    const c = cont.sort((a, b) => chainLen(p.hand, b) - chainLen(p.hand, a))[0];
+    playCard(pi, c);
+    if (gone()) return;
+  }
+  await sleep(380); if (gone()) return;
+  endTurn();
+}
+
+// ---------- you ----------
+const myTurn = () => S && S.phase === 'play' && S.turn === 0 && !ui.panel;
+function humanDraw() {
+  S.drew = true;
+  const [c] = draw(0, 1);
+  sfx.draw();
+  if (!c) return endTurn();
+  if (playable(0, c)) { S.drawnId = c.id; log(`You draw ${label(c)}. Play it or keep it.`); render(); }
+  else {
+    log(`You draw ${label(c)}.`); render();
+    const tok = S.turnCount, gid = S.gid;
+    setTimeout(() => { if (S.gid === gid && S.phase === 'play' && S.turnCount === tok && S.turn === 0) endTurn(); }, 700);
+  }
+}
+function primary() {
+  if (!myTurn()) return;
+  if (S.pending > 0 && S.played === 0) return takePending(0);
+  if (S.played > 0 || S.drawnId != null) return endTurn();
+  if (!S.drew) humanDraw();
+}
+
+// ---------- render ----------
+const $ = id => document.getElementById(id);
+let lastTop = null;
+const ELEMENT_ORDER = { fire: 0, water: 1, earth: 2, air: 3 };
+const KIND_ORDER = { num: 0, freeze: 1, gust: 2, bolt: 3, prism: 4, cata: 5 };
+function sortHand(h) {
+  return h.slice().sort((a, b) => (a.el ? ELEMENT_ORDER[a.el] : 9) - (b.el ? ELEMENT_ORDER[b.el] : 9)
+    || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.n ?? 0) - (b.n ?? 0));
+}
+function cardHTML(c, extra = '') {
+  let center, corner;
+  if (c.kind === 'num') { center = `<span class="big">${c.n}</span>`; corner = c.n; }
+  else if (!c.el) { center = PRISM + (c.kind === 'cata' ? '<span class="plus">+4</span>' : ''); corner = c.kind === 'cata' ? '+4' : 'W'; }
+  else { center = svg(ICON[c.kind], 'icon') + (c.kind === 'bolt' ? '<span class="plus">+2</span>' : ''); corner = c.kind === 'bolt' ? '+2' : c.kind === 'freeze' ? 'F' : 'G'; }
+  const g = c.el ? glyph(c.el) : '';
+  return `<div class="card ${c.el || 'wild'} ${extra}"><span class="corner tl">${corner}${g}</span><div class="oval">${center}</div><span class="corner br">${corner}${g}</span></div>`;
+}
+const pips = (m, el) => `<span class="pips ${el}" aria-label="${m} of ${MAX_MANA} mana">${Array.from({ length: MAX_MANA }, (_, i) => `<span class="pip${i < m ? ' on' : ''}"></span>`).join('')}</span>`;
+
+function turnText() {
+  if (S.phase === 'over') { const w = S.players[S.winner]; return w.ai ? `${w.name} wins the duel` : 'You win the duel!'; }
+  const p = S.players[S.turn];
+  if (p.ai) return `${p.name} is casting…`;
+  let sub = 'Match the element or the number, or play a wild.';
+  if (S.pending > 0 && S.played === 0) sub = `Stack a ${S.pendingType === 'bolt' ? 'Bolt or a ' : ''}Cataclysm to pass it on, or take ${S.pending}.`;
+  else if (S.played > 0) sub = 'Keep the chain going: same number, or next number in the same element.';
+  else if (S.drawnId != null) sub = 'Play the card you drew, or keep it.';
+  return `Your turn<small>${sub}</small>`;
+}
+function render() {
+  if (!S) return;
+  $('wins').textContent = wins;
+  // rivals
+  $('opps').innerHTML = [1, 2, 3].map(i => {
+    const p = S.players[i], w = WIZ[p.wizard], n = p.hand.length;
+    const backs = Array.from({ length: Math.min(n, 14) }, () => '<span class="mini"></span>').join('');
+    return `<div class="opp ${w.el}${S.phase === 'play' && S.turn === i ? ' active' : ''}">
+      <div class="ohead">${glyph(w.el)}<span class="oname">${p.name}</span><span class="ospell">${w.spell} · ${w.cost}</span></div>
+      <div class="fan" aria-hidden="true">${backs}</div>
+      <div class="ometa"><span><b>${n}</b> card${n === 1 ? '' : 's'}</span>${pips(p.mana, w.el)}${n === 1 && p.hexed ? '<span class="hexed">Hex!</span>' : ''}</div>
+    </div>`;
+  }).join('');
+  // altar
+  const top = S.discard[S.discard.length - 1];
+  const fresh = lastTop !== null && top.id !== lastTop;
+  lastTop = top.id;
+  const canDraw = myTurn() && S.played === 0 && !S.drew && !(S.pending > 0);
+  const left = WEATHER_EVERY - (S.turnCount % WEATHER_EVERY);
+  $('table').innerHTML = `
+    <div class="turnline">${turnText()}</div>
+    <div class="piles">
+      <button class="pilebtn" type="button" data-act="draw" ${canDraw ? '' : 'disabled'} aria-label="Draw a card (${S.deck.length} left)">
+        <div class="card back"></div><span class="count">${S.deck.length}</span>
+      </button>
+      <div class="altar ${S.el}">${cardHTML(top, fresh ? 'land' : '')}</div>
+      <div class="status">
+        <div class="srow"><span class="lbl">Element</span><span class="elbadge ${S.el}">${glyph(S.el)} ${EL_NAME[S.el]}</span></div>
+        <div class="srow"><span class="lbl">Weather</span><span class="elbadge ${S.weather}">${glyph(S.weather)} ${EL_NAME[S.weather]} storm</span><span class="sub">turns in ${left}</span></div>
+        <div class="srow"><span class="lbl">Order</span><span>${S.dir === 1 ? 'Clockwise ↻' : 'Counter-clockwise ↺'}</span></div>
+        ${S.pending ? `<div class="pending">+${S.pending} incoming</div>` : ''}
+      </div>
+    </div>
+    <ol class="log">${S.log.map(l => `<li>${l}</li>`).join('')}</ol>`;
+  // you
+  const p = me(), w = WIZ[p.wizard], mine = myTurn();
+  let prim = 'Draw a card';
+  if (!mine) prim = S.phase === 'over' ? 'Duel over' : `Waiting for ${S.players[S.turn].name}`;
+  else if (S.pending > 0 && S.played === 0) prim = `Take ${S.pending} cards`;
+  else if (S.played > 0) prim = 'End turn';
+  else if (S.drawnId != null) prim = 'Keep it & pass';
+  const primOK = mine && !(S.drew && S.drawnId == null && S.played === 0);
+  const castOK = mine && canCast(0);
+  const hexOK = mine && p.hand.length <= 2 && !p.hexed;
+  const handHTML = sortHand(p.hand).map(c => {
+    const ok = mine && playable(0, c);
+    const cls = (ok ? 'ok' : mine ? 'no' : '') + (c.el && c.el === S.weather ? ' charged' : '');
+    return `<button class="cardbtn" type="button" data-act="play" data-id="${c.id}" ${ok ? '' : 'disabled'} aria-label="${label(c)}">${cardHTML(c, cls)}</button>`;
+  }).join('');
+  $('me').innerHTML = `
+    <div class="mebar">
+      <div class="who ${w.el}">${glyph(w.el)}<span class="oname">You · ${w.name}</span>${pips(p.mana, w.el)}<span class="sub">${p.hand.length} cards</span>${p.hexed && p.hand.length <= 2 ? '<span class="hexed">Hex!</span>' : ''}</div>
+      <div class="actions">
+        <button class="btn spell ${w.el}${castOK ? ' ready' : ''}" type="button" data-act="cast" ${castOK ? '' : 'disabled'} title="${w.text}">Cast ${w.spell} · ${w.cost} mana</button>
+        <button class="btn hex${hexOK ? ' need' : ''}" type="button" data-act="hex" ${hexOK ? '' : 'disabled'}>Call “Hex!”</button>
+        <button class="btn primary" type="button" data-act="primary" ${primOK ? '' : 'disabled'}>${prim}</button>
+      </div>
+    </div>
+    <div class="hand">${handHTML}</div>`;
+  renderPanel();
+}
+
+function renderPanel() {
+  const ov = $('overlay'), pn = $('panel');
+  ov.hidden = !ui.panel;
+  if (!ui.panel) { pn.innerHTML = ''; return; }
+  if (ui.panel === 'pick') {
+    pn.innerHTML = `
+      <h2>Choose your wizard</h2>
+      <p>Shed your whole hand before three rival wizards do. Chain cards together to build mana, then unleash your spell. Cards of your own element give an extra mana.</p>
+      <div class="wizgrid">${WIZARDS.map(w => `
+        <button class="wiz ${w.el}" type="button" data-act="pickwiz" data-w="${w.id}">
+          ${glyph(w.el)}<span class="oname">${w.name}</span>
+          <span class="sp">${w.spell} <span class="cost">· ${w.cost} mana</span></span>
+          <span>${w.text}</span>
+        </button>`).join('')}</div>
+      <div class="row"><button class="btn" type="button" data-act="rules">How to play</button></div>`;
+  } else if (ui.panel === 'rules') {
+    pn.innerHTML = `
+      <h2>How to play</h2>
+      <ol class="rules">
+        <li><b>Match</b> the top card by element or number (or the same symbol). Prism and Cataclysm are wild and go on anything.</li>
+        <li><b>Chain.</b> After a number card you may keep playing: the same number in any element, or the next number up in the same element. Fire 5 → Water 5 → Water 6 → Water 7 is one turn.</li>
+        <li><b>Mana.</b> Each card gives 1 mana, +1 if it matches the weather (marked ✦), +1 if it is your wizard’s element. Spend it on your spell, once per turn.</li>
+        <li><b>Weather</b> changes every ${WEATHER_EVERY} turns.</li>
+        <li><b>Freeze</b> skips the next wizard. <b>Gust</b> reverses the order. <b>Bolt</b> makes the next wizard draw 2. <b>Cataclysm</b> is wild and makes them draw 4. Draws stack: answer a Bolt with a Bolt or a Cataclysm, and a Cataclysm with a Cataclysm.</li>
+        <li><b>Can’t play?</b> Draw one card. If it fits, you may play it.</li>
+        <li><b>Hex!</b> When you’re down to one card, call “Hex!” before your turn ends or draw 2.</li>
+        <li>First wizard with an empty hand wins.</li>
+      </ol>
+      <div class="row"><button class="btn primary" type="button" data-act="closerules">Got it</button></div>`;
+  } else if (ui.panel === 'element') {
+    pn.innerHTML = `
+      <h2>Call an element</h2>
+      <p>The next wizard must match the element you choose.</p>
+      <div class="elgrid">${ELS.map(el => {
+        const n = me().hand.filter(c => c.el === el).length;
+        return `<button class="elbtn ${el}" type="button" data-act="el" data-el="${el}">${glyph(el)}${EL_NAME[el]}<small>${n} in hand</small></button>`;
+      }).join('')}</div>
+      <div class="row"><button class="btn" type="button" data-act="cancelel">Cancel</button></div>`;
+  } else if (ui.panel === 'over') {
+    const w = S.players[S.winner];
+    const counts = S.players.map(p => `${p.ai ? p.name : 'You'}: ${p.hand.length}`).join(' · ');
+    pn.innerHTML = `
+      <h2>${w.ai ? `${w.name} wins the duel` : 'You win the duel!'}</h2>
+      <p>${w.ai ? `${WIZ[w.wizard].spell} carried the day this time.` : `That’s ${wins} win${wins === 1 ? '' : 's'} so far.`} Cards left: ${counts}.</p>
+      <div class="row">
+        <button class="btn primary" type="button" data-act="again">Play again as ${WIZ[ui.wizard].name}</button>
+        <button class="btn" type="button" data-act="change">Choose another wizard</button>
+      </div>`;
+  }
+}
+
+// ---------- events ----------
+document.addEventListener('pointerdown', wake, { capture: true });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  const act = t.dataset.act;
+  if (act === 'play') {
+    if (!myTurn()) return;
+    const c = me().hand.find(c => c.id === +t.dataset.id);
+    if (!c || !playable(0, c)) return;
+    if (!c.el) { ui.choosing = c.id; ui.panel = 'element'; renderPanel(); return; }
+    playCard(0, c);
+  }
+  else if (act === 'el') {
+    const c = me().hand.find(c => c.id === ui.choosing);
+    ui.choosing = null; ui.panel = null;
+    if (c) playCard(0, c, t.dataset.el); else render();
+  }
+  else if (act === 'cancelel') { ui.choosing = null; ui.panel = null; render(); }
+  else if (act === 'draw') { if (myTurn() && S.played === 0 && !S.drew && !S.pending) humanDraw(); }
+  else if (act === 'primary') primary();
+  else if (act === 'cast') { if (myTurn() && canCast(0)) cast(0); }
+  else if (act === 'hex') { if (myTurn()) { callHex(0); render(); } }
+  else if (act === 'pickwiz') { ui.panel = null; newGame(t.dataset.w); }
+  else if (act === 'again') { ui.panel = null; newGame(ui.wizard); }
+  else if (act === 'change') { ui.panel = 'pick'; renderPanel(); }
+  else if (act === 'rules') { ui.prevPanel = ui.panel; ui.panel = 'rules'; renderPanel(); }
+  else if (act === 'closerules') { ui.panel = ui.prevPanel; ui.prevPanel = null; render(); }
+  else if (act === 'sound') { soundOn = !soundOn; t.textContent = soundOn ? 'Sound on' : 'Sound off'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (ui.panel === 'rules' || ui.panel === 'element')) {
+    if (ui.panel === 'element') ui.choosing = null;
+    ui.panel = ui.panel === 'rules' ? ui.prevPanel : null; render();
+  }
+});
+
+// ---------- boot (keeps the duel across live page updates) ----------
+function start(data) {
+  if (data && data.S && Array.isArray(data.S.players)) {
+    S = data.S; ui.wizard = data.wizard || S.players[0].wizard;
+    ui.panel = S.phase === 'over' ? 'over' : null;
+    render(); schedule();
+  } else {
+    newGame('ember');
+    ui.panel = 'pick'; renderPanel();
+  }
+  window.claude?.hot?.snapshot?.(() => ({ S, wizard: ui.wizard }));
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+</body></html>
