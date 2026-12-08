@@ -1208,6 +1208,66 @@
   #toast button.t-play { background: var(--c, var(--cyan)); color: #0b0618; }
   @media (max-width: 520px) { #toast { flex-wrap: wrap; } #toast .t-actions { width: 100%; justify-content: flex-end; } }
 
+  /* ---------- 📻 Radio ---------- */
+  .rd-mini { display: inline-flex; align-items: flex-end; gap: 2px; height: 1em; margin-right: 8px; vertical-align: -2px; }
+  .rd-mini i { width: 3px; height: 35%; border-radius: 2px; background: currentColor; }
+  .rd-mini.live i { animation: rd-eq .9s ease-in-out infinite alternate; }
+  .rd-mini.live i:nth-child(2) { animation-delay: -.3s; } .rd-mini.live i:nth-child(3) { animation-delay: -.6s; }
+  @keyframes rd-eq { from { height: 20%; } to { height: 100%; } }
+  #radio { position: fixed; z-index: 47; padding: 14px; border-radius: 20px; display: grid; gap: 12px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--sc) 22%, transparent), rgba(18,12,36,.2) 55%), rgba(14,9,28,.97);
+    border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 50px -14px var(--sc); animation: rd-pop .3s cubic-bezier(.2,1.4,.4,1); }
+  #radio[hidden] { display: none; }
+  @keyframes rd-pop { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
+  .rd-head { display: flex; align-items: center; gap: 8px; }
+  .rd-head b { flex: 1; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; }
+  .rd-head button { all: unset; cursor: pointer; padding: 5px 10px; border-radius: 999px; font-weight: 800; font-size: .78rem; background: rgba(255,255,255,.08); }
+  .rd-head .rd-power { background: var(--sc); color: #0b0618; }
+  #radio.off .rd-power { background: rgba(255,255,255,.08); color: var(--muted); }
+  .rd-now { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.3); }
+  .rd-now .grow { flex: 1; min-width: 0; }
+  .rd-now small { display: block; color: var(--sc); font-weight: 800; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; }
+  .rd-now b { display: block; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-now span { color: var(--muted); font-size: .82rem; }
+  .rd-bar { height: 4px; margin-top: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .rd-bar i { display: block; height: 100%; width: 0; background: var(--sc); border-radius: 4px; }
+  .rd-eq { display: flex; align-items: flex-end; gap: 3px; width: 46px; height: 46px; padding: 8px; border-radius: 12px; background: var(--sc); flex: 0 0 auto; }
+  .rd-eq i { flex: 1; height: 25%; border-radius: 2px; background: #0b0618; }
+  #radio.live .rd-eq i { animation: rd-eq .7s ease-in-out infinite alternate; }
+  #radio.live .rd-eq i:nth-child(2) { animation-delay: -.2s; } #radio.live .rd-eq i:nth-child(3) { animation-delay: -.45s; }
+  #radio.live .rd-eq i:nth-child(4) { animation-delay: -.1s; } #radio.live .rd-eq i:nth-child(5) { animation-delay: -.6s; }
+  #radio.off .rd-eq { background: rgba(255,255,255,.12); }
+  .rd-ctrl { display: flex; justify-content: center; gap: 14px; }
+  .rd-ctrl button { all: unset; cursor: pointer; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.08); font-size: 1rem; }
+  .rd-ctrl button.big { width: 50px; height: 50px; background: var(--sc); color: #0b0618; font-size: 1.2rem; }
+  .rd-ctrl button:hover { filter: brightness(1.2); transform: scale(1.06); }
+  .rd-dial { position: relative; height: 34px; margin: 0 8px; }
+  .rd-ticks { position: absolute; left: 0; right: 0; top: 0; height: 14px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 1px, transparent 1px 5%), repeating-linear-gradient(90deg, rgba(255,255,255,.15) 0 1px, transparent 1px 1%); }
+  .rd-dial span { position: absolute; top: 17px; transform: translateX(-50%); font: 700 .66rem ui-monospace, Consolas, monospace; color: var(--muted); }
+  .rd-needle { position: absolute; top: -4px; width: 3px; height: 22px; margin-left: -1px; border-radius: 2px; background: var(--sc); box-shadow: 0 0 10px var(--sc);
+    transition: left .7s cubic-bezier(.3,1.4,.5,1); }
+  .rd-st { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rd-st button { all: unset; cursor: pointer; position: relative; display: grid; gap: 1px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.05);
+    border: 2px solid transparent; transition: transform .15s, background .15s; }
+  .rd-st button:hover { transform: translateY(-2px); background: rgba(255,255,255,.09); }
+  .rd-st button.on { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); }
+  .rd-st em { font-style: normal; font-size: 1.3rem; }
+  .rd-st b { font-size: .9rem; }
+  .rd-st small { color: var(--muted); font-size: .7rem; line-height: 1.25; }
+  .rd-air { position: absolute; top: 8px; right: 8px; padding: 2px 6px; border-radius: 999px; font-size: .55rem; font-weight: 800; letter-spacing: .1em;
+    background: #e3604f; color: #fff; display: none; animation: blink 1.6s steps(1) infinite; }
+  #radio.live .rd-st button.on .rd-air { display: block; }
+  .rd-vol { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+  .rd-vol input { flex: 1; accent-color: var(--sc); }
+  #rd-np { position: fixed; left: 18px; bottom: 18px; z-index: 46; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 12px; border-radius: 14px;
+    background: rgba(18,12,36,.95); border: 1px solid var(--sc); box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 24px -8px var(--sc); color: var(--sc);
+    transform: translateX(calc(-100% - 30px)); transition: transform .5s cubic-bezier(.2,1.4,.4,1); pointer-events: none; max-width: calc(100vw - 36px); }
+  #rd-np.show { transform: none; }
+  #rd-np small { display: block; font-weight: 800; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
+  #rd-np b { display: block; color: var(--text); font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #rd-np span { color: var(--muted); font-size: .78rem; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   }
@@ -1250,7 +1310,7 @@
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty">No games found 😢</p>
 
-  <footer>Tip: press <kbd>/</kbd> to search · <kbd>R</kbd> for a random game · <kbd>N</kbd> for news
+  <footer>Tip: press <kbd>/</kbd> to search · <kbd>R</kbd> for a random game · <kbd>N</kbd> for news · <kbd>M</kbd> for the radio
     <p class="legal-line">© 2026 NeezyVeezy. All rights reserved. · <a href="legal.html">Copyright, Terms &amp; Privacy</a> · <button class="cr-link" id="cr-open">🎬 Credits</button><button class="adm-link" id="adm-open" title="Admin">🔐</button></p>
     <p class="id-line">Your Game Zone ID: <code id="gz-id">–</code> <button class="cr-link" id="gz-id-copy">Copy</button></p>
   </footer>
@@ -1616,30 +1676,166 @@ function updateSoundBtn() { $("#sound").textContent = soundOn ? "🔊 Sound" : "
 updateSoundBtn();
 $("#sound").onclick = () => { soundOn = !soundOn; store.set("hub-sound", soundOn ? "on" : "off"); updateSoundBtn(); beep(880, .1); };
 
-/* ---------- Background music (credited on the legal page) ----------
-   Browsers only allow sound after the visitor clicks or presses a key, so the
-   music starts right away if it may, and otherwise on the first click or key. */
-const music = new Audio("gamezone-music.mp3");
-music.loop = true; music.volume = .35; music.preload = "auto";
+/* =====================================================================
+   📻  GAME ZONE RADIO (the background music, credited on the legal page)
+   Pick a station with the 📻 button (or press M). Each station plays its
+   songs one after another and starts over at the end. Browsers only allow
+   sound after the visitor clicks or presses a key, so the music starts right
+   away if it may, and otherwise on the first click or key.
+   To add a song: put the mp3 in the radio folder and add a line to a station.
+   ===================================================================== */
+const STATIONS = [
+  { id: "afro", name: "Afro Vibes", fm: 101.3, icon: "🌴", color: "#ffb347", tag: "Afro pop & dancehall",
+    tracks: [{ t: "Water", a: "Kontraa", f: "gamezone-music.mp3" },
+             { t: "Body Language", a: "Kontraa", f: "radio/body-language.mp3" }] },
+  { id: "hype", name: "Hype FM", fm: 104.9, icon: "⚡", color: "#22e4ff", tag: "Phonk, future bass & electronic",
+    tracks: [{ t: "Run", a: "mickeyscat", f: "radio/run-phonk.mp3" },
+             { t: "Future Bass", a: "miromaxmusic", f: "radio/future-bass.mp3" },
+             { t: "Electronic Technology", a: "audiocopper", f: "radio/electronic-technology.mp3" }] },
+  { id: "chill", name: "Campfire", fm: 94.1, icon: "🌿", color: "#7be05a", tag: "Chill acoustic guitar & folk",
+    tracks: [{ t: "Inspiring Happy Acoustic Folk", a: "stockaudios", f: "radio/happy-acoustic-folk.mp3" },
+             { t: "Acoustic Guitar", a: "miromaxmusic", f: "radio/acoustic-guitar.mp3" }] },
+  { id: "mix", name: "Shuffle", fm: 89.5, icon: "🔀", color: "#ff3d81", tag: "Every song, mixed up", shuffle: true, tracks: [] },
+];
+STATIONS.find(s => s.shuffle).tracks = STATIONS.filter(s => !s.shuffle).flatMap(s => s.tracks.map(tr => ({ ...tr, st: s.name })));
+
+const music = new Audio();
+music.preload = "auto";
+let musicVol = parseFloat(store.get("hub-vol")); if (!(musicVol >= 0 && musicVol <= 1)) musicVol = .35;
+music.volume = musicVol;
 let musicOn = store.get("hub-music") !== "off";
-function updateMusicBtn() { $("#music").textContent = musicOn ? "🎵 Music" : "🎵 Music off"; $("#music").style.opacity = musicOn ? "" : ".6"; }
+let station = STATIONS.find(s => s.id === store.get("hub-station")) || STATIONS[0];
+let trackIdx = 0, musicErrors = 0, userPaused = false;   // userPaused: the ⏸ button in the radio
 function playMusic() {
   // not over the credits, Wrapped or a game that's playing in the app
-  if (musicOn && !document.hidden && $("#credits").hidden && !window.GZW?.isOpen && !(window.GZ_PLAYER && GZ_PLAYER.playing)) music.play().catch(() => {});
+  if (musicOn && !userPaused && !document.hidden && $("#credits").hidden && !window.GZW?.isOpen && !(window.GZ_PLAYER && GZ_PLAYER.playing)) music.play().catch(() => {});
 }
-updateMusicBtn(); playMusic();
+function loadTrack(i, announce) {
+  const n = station.tracks.length;
+  trackIdx = ((i % n) + n) % n;
+  music.src = station.tracks[trackIdx].f;
+  store.set("hub-track", station.id + ":" + trackIdx);
+  paintRadio();
+  playMusic();
+  if (announce && musicOn) nowPlaying();
+}
+function nextTrack(announce = true) {
+  if (station.shuffle && station.tracks.length > 1) { let k; do k = Math.floor(Math.random() * station.tracks.length); while (k === trackIdx); loadTrack(k, announce); }
+  else loadTrack(trackIdx + 1, announce);
+}
+function prevTrack() { if (music.currentTime > 4) { music.currentTime = 0; return; } loadTrack(station.shuffle ? Math.floor(Math.random() * station.tracks.length) : trackIdx - 1, true); }
+function tuneTo(s) {
+  if (s === station) return;
+  station = s; store.set("hub-station", s.id);
+  radioStatic();
+  if (!musicOn) { musicOn = true; store.set("hub-music", "on"); }
+  loadTrack(s.shuffle ? Math.floor(Math.random() * s.tracks.length) : 0, true);
+}
+function setMusicOn(on) {
+  musicOn = on; userPaused = false; store.set("hub-music", on ? "on" : "off");
+  if (on) { playMusic(); nowPlaying(); } else music.pause();
+  paintRadio();
+}
+music.addEventListener("ended", () => nextTrack(true));
+music.addEventListener("playing", () => { musicErrors = 0; paintRadio(); });
+music.addEventListener("pause", () => paintRadio());
+music.addEventListener("error", () => { if (++musicErrors < station.tracks.length + 1) setTimeout(() => nextTrack(false), 800); });   // a song that won't load: skip it
+music.addEventListener("timeupdate", () => { const b = $("#rd-prog"); if (b && music.duration) b.style.width = (music.currentTime / music.duration * 100) + "%"; });
+
+// the crackle you hear when you turn the dial
+function radioStatic() {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const n = Math.floor(audio.sampleRate * .4), buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = .7; g.gain.value = .08;
+    src.buffer = buf; src.connect(f).connect(g).connect(audio.destination); src.start();
+  } catch {}
+}
+
+// the 📻 button and its panel
+const radioEl = document.createElement("div");
+radioEl.id = "radio"; radioEl.hidden = true; radioEl.setAttribute("role", "dialog"); radioEl.setAttribute("aria-label", "Game Zone Radio");
+radioEl.innerHTML = `
+  <div class="rd-head"><b>📻 Game Zone Radio</b><button class="rd-power" data-r="power"></button><button class="rd-x" data-r="close" aria-label="Close">✕</button></div>
+  <div class="rd-now"><div class="rd-eq"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="grow"><small id="rd-on"></small><b id="rd-title"></b><span id="rd-artist"></span><div class="rd-bar"><i id="rd-prog"></i></div></div></div>
+  <div class="rd-ctrl"><button data-r="prev" aria-label="Previous song">⏮</button><button data-r="play" class="big" aria-label="Play or pause"></button><button data-r="next" aria-label="Next song">⏭</button></div>
+  <div class="rd-dial"><div class="rd-ticks"></div>${STATIONS.map(s => `<span style="left:${(s.fm - 88) / 20 * 100}%">${s.fm.toFixed(1)}</span>`).join("")}<i class="rd-needle"></i></div>
+  <div class="rd-st">${STATIONS.map(s => `<button data-r="st" data-v="${s.id}" style="--sc:${s.color}"><em>${s.icon}</em><b>${s.name}</b><small>${s.tag}</small><span class="rd-air">ON AIR</span></button>`).join("")}</div>
+  <label class="rd-vol"><span>🔈</span><input type="range" id="rd-vol" min="0" max="100" aria-label="Volume"><span>🔊</span></label>`;
+document.body.appendChild(radioEl);
+function paintRadio() {
+  const btn = $("#music"), tr = station.tracks[trackIdx], live = musicOn && !music.paused;
+  btn.innerHTML = musicOn ? `<span class="rd-mini ${live ? "live" : ""}"><i></i><i></i><i></i></span>${station.name}` : "📻 Radio off";
+  btn.style.opacity = musicOn ? "" : ".6"; btn.title = musicOn && tr ? `Now playing: ${tr.t} · ${tr.a}` : "Game Zone Radio";
+  radioEl.style.setProperty("--sc", station.color);
+  radioEl.classList.toggle("off", !musicOn); radioEl.classList.toggle("live", live);
+  if (radioEl.hidden) return;
+  $("#rd-on").textContent = `${musicOn ? "Now playing" : "Radio off"} · ${station.icon} ${station.name} ${station.fm.toFixed(1)}`;
+  $("#rd-title").textContent = tr ? tr.t : "–";
+  $("#rd-artist").textContent = tr ? tr.a + (tr.st ? " · from " + tr.st : "") : "";
+  radioEl.querySelector(".rd-power").textContent = musicOn ? "⏻ On" : "⏻ Off";
+  radioEl.querySelector("[data-r=play]").textContent = live ? "⏸" : "▶";
+  radioEl.querySelector(".rd-needle").style.left = (station.fm - 88) / 20 * 100 + "%";
+  radioEl.querySelectorAll("[data-r=st]").forEach(b => b.classList.toggle("on", b.dataset.v === station.id));
+  $("#rd-vol").value = Math.round(musicVol * 100);
+}
+function placeRadio() {
+  const r = $("#music").getBoundingClientRect(), w = Math.min(360, innerWidth - 20);
+  radioEl.style.width = w + "px";
+  radioEl.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px";
+  radioEl.style.top = Math.min(r.bottom + 12, Math.max(10, innerHeight - radioEl.offsetHeight - 10)) + "px";
+}
+const radioOpen = () => !radioEl.hidden;
+function openRadio() { radioEl.hidden = false; paintRadio(); placeRadio(); beep(520, .06, "triangle", .04); }
+function closeRadio() { radioEl.hidden = true; }
+$("#music").onclick = e => { e.stopPropagation(); radioOpen() ? closeRadio() : openRadio(); if (musicOn && music.paused) playMusic(); };
+radioEl.addEventListener("click", e => {
+  e.stopPropagation();
+  const b = e.target.closest("[data-r]"); if (!b) return;
+  const a = b.dataset.r;
+  if (a === "close") closeRadio();
+  else if (a === "power") setMusicOn(!musicOn);
+  else if (a === "play") { userPaused = musicOn && !music.paused; if (!musicOn) setMusicOn(true); else if (userPaused) music.pause(); else playMusic(); paintRadio(); }
+  else if (a === "next") { if (!musicOn) setMusicOn(true); nextTrack(true); }
+  else if (a === "prev") { if (!musicOn) setMusicOn(true); prevTrack(); }
+  else if (a === "st") tuneTo(STATIONS.find(s => s.id === b.dataset.v));
+});
+radioEl.addEventListener("input", e => {
+  if (e.target.id !== "rd-vol") return;
+  musicVol = e.target.value / 100; music.volume = musicVol; store.set("hub-vol", String(musicVol));
+});
+document.addEventListener("click", e => { if (radioOpen() && !e.target.closest("#radio, #music")) closeRadio(); });
+addEventListener("resize", () => { if (radioOpen()) placeRadio(); });
+addEventListener("scroll", () => { if (radioOpen()) placeRadio(); }, { passive: true });
+
+// a little "now playing" label when a song starts
+function nowPlaying() {
+  const tr = station.tracks[trackIdx]; if (!tr) return;
+  let el = $("#rd-np");
+  if (!el) { el = document.createElement("div"); el.id = "rd-np"; document.body.appendChild(el); }
+  el.style.setProperty("--sc", station.color);
+  el.innerHTML = `<span class="rd-mini live"><i></i><i></i><i></i></span><div><small>${station.icon} ${ex(station.name)} ${station.fm.toFixed(1)}</small><b>${ex(tr.t)}</b><span>${ex(tr.a)}</span></div>`;
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 4500);
+}
+
+// start where you left off
+{
+  const [sid, ti] = String(store.get("hub-track") || "").split(":");
+  loadTrack(sid === station.id ? +ti || 0 : station.shuffle ? Math.floor(Math.random() * station.tracks.length) : 0, false);
+}
 const armMusic = e => {
-  if (e.target.closest?.("#music")) return;   // that button handles itself
+  if (e.target.closest?.("#music, #radio")) return;   // those handle themselves
   removeEventListener("pointerdown", armMusic, true); removeEventListener("keydown", armMusic, true);
   playMusic();
 };
 addEventListener("pointerdown", armMusic, true); addEventListener("keydown", armMusic, true);
-$("#music").onclick = () => {
-  musicOn = !musicOn; store.set("hub-music", musicOn ? "on" : "off"); updateMusicBtn();
-  if (musicOn) playMusic(); else music.pause();
-};
 document.addEventListener("visibilitychange", () => { if (document.hidden) music.pause(); else playMusic(); });
-addEventListener("pageshow", e => { if (e.persisted) { music.volume = .35; playMusic(); } });   // coming back from a game with the Back button
+addEventListener("pageshow", e => { if (e.persisted) { music.volume = musicVol; playMusic(); } });   // coming back from a game with the Back button
 
 /* ---------- Helpers ---------- */
 function hexToRgb(hex) { const n = parseInt(hex.replace("#", ""), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -3124,7 +3320,7 @@ function resetLaunch() {
 window.addEventListener("pageshow", resetLaunch);
 window.addEventListener("gz-closed", () => {
   resetLaunch();
-  music.volume = .35; playMusic();   // the music faded out when the game started: bring it back
+  music.volume = musicVol; playMusic();   // the music faded out when the game started: bring it back
 });
 
 /* ---------- Search ---------- */
@@ -3167,7 +3363,7 @@ function randomGame() {
 $("#random").onclick = randomGame;
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeNews();
+  if (e.key === "Escape") { closeNews(); closeRadio(); }
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { if (e.key === "Escape") e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || newsIsOpen() || ADM.open || !$("#credits").hidden || !$("#terms").hidden) return;
   if (e.key === "/") { e.preventDefault(); $("#search").focus(); }
@@ -4516,7 +4712,13 @@ function buildCredits() {
       ${song("The Night Shift", "Built in code with three.js", "the 4 playable office workers")}
       ${song("Six places to escape from", "Built in code with three.js", "The Office · The Garage · The Boiler Room · The Hotel · The Department Store · The Subway · The Sewers")}</section>
     <section><h3>Music &amp; Sound</h3>
-      ${song('"Water" (Afro Pop Music)', "Kontraa", "Game Zone theme")}
+      ${song('"Water" (Afro Pop Music)', "Kontraa", "Game Zone theme · 📻 Afro Vibes 101.3")}
+      ${song('"Body Language" (Afro Dancehall)', "Kontraa", "📻 Afro Vibes 101.3")}
+      ${song('"Run" (Phonk Energy)', "mickeyscat", "📻 Hype FM 104.9")}
+      ${song('"Future Bass"', "miromaxmusic", "📻 Hype FM 104.9")}
+      ${song('"Electronic Technology"', "audiocopper", "📻 Hype FM 104.9")}
+      ${song('"Inspiring Happy Acoustic Folk"', "stockaudios", "📻 Campfire 94.1")}
+      ${song('"Instrumental Acoustic Guitar"', "miromaxmusic", "📻 Campfire 94.1")}
       ${song('"Outro" (Cinematic Closing Frame)', "openmindaudio", "This credits song")}
       ${song('"Synthwave"', "miromaxmusic", "The ban screen song (let's hope you never hear it)")}
       ${song('"Christmas Upbeat Funk"', "grossmusic2000", "The Game Zone Wrapped song")}</section>
@@ -5016,7 +5218,7 @@ document.addEventListener("click", e => { if (BAN.on && !BAN.preview && !e.targe
    on legal.html changes, then everyone is asked once more.
    ===================================================================== */
 const TERMS_KEY = "gz-terms-agreed";
-const TERMS_FALLBACK = "December 7, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
+const TERMS_FALLBACK = "December 8, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
 let termsVersion = TERMS_FALLBACK, termsTimer = 0;
 const termsOpen = () => !$("#terms").hidden;
 function readAgreed() { try { return localStorage.getItem(TERMS_KEY); } catch (e) { return null; } }

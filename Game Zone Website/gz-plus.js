@@ -837,7 +837,7 @@
     GZW.open(buildWrapped(year), {
       song: "wrapped-music.mp3", beep,
       onDone() { if (!preview) { const y = ST.year(); y.wr = (y.wr || 0) + 1; ST.save(); } },
-      onClose() { if (musicWas) { music.volume = .35; playMusic(); } },
+      onClose() { if (musicWas) { music.volume = musicVol; playMusic(); } },
     });
   }
   window.gzOpenWrapped = openWrapped;
