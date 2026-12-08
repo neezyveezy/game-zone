@@ -16,6 +16,10 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { date: "2026-12-07",
+    title: "Profiles, friends & Game Zone Wrapped 🎁",
+    text: "Make your own 👤 Profile, add friends with their profile code and see what they're playing. Switch on notifications, and watch your Game Zone Wrapped: your whole year on Game Zone, all December long!" },
+
   { game: "hexfall.html", date: "2026-12-02",
     title: "New game: Hexfall 🔮",
     text: "Four wizards, one deck. Match elements, chain cards for mana, cast your spell and shed your hand first. Don't forget to call Hex!" },

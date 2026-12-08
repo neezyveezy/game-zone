@@ -14,6 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Game Zone">
 <script src="gz-app.js"></script>
+<script src="news.js"></script>
 <!-- Each card uses its game's own fonts. Without internet they fall back to normal fonts. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Semi+Condensed:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&family=Grenze+Gotisch:wght@800&family=Figtree:wght@600;700&display=swap">
 <style>
@@ -1622,7 +1623,10 @@ const music = new Audio("gamezone-music.mp3");
 music.loop = true; music.volume = .35; music.preload = "auto";
 let musicOn = store.get("hub-music") !== "off";
 function updateMusicBtn() { $("#music").textContent = musicOn ? "🎵 Music" : "🎵 Music off"; $("#music").style.opacity = musicOn ? "" : ".6"; }
-function playMusic() { if (musicOn && !document.hidden && $("#credits").hidden) music.play().catch(() => {}); }
+function playMusic() {
+  // not over the credits, Wrapped or a game that's playing in the app
+  if (musicOn && !document.hidden && $("#credits").hidden && !window.GZW?.isOpen && !(window.GZ_PLAYER && GZ_PLAYER.playing)) music.play().catch(() => {});
+}
 updateMusicBtn(); playMusic();
 const armMusic = e => {
   if (e.target.closest?.("#music")) return;   // that button handles itself
@@ -3118,7 +3122,10 @@ function resetLaunch() {
   document.querySelectorAll(".ripple").forEach(el => el.remove());
 }
 window.addEventListener("pageshow", resetLaunch);
-window.addEventListener("gz-closed", resetLaunch);
+window.addEventListener("gz-closed", () => {
+  resetLaunch();
+  music.volume = .35; playMusic();   // the music faded out when the game started: bring it back
+});
 
 /* ---------- Search ---------- */
 $("#search").addEventListener("input", e => {
@@ -3127,7 +3134,7 @@ $("#search").addEventListener("input", e => {
   document.querySelectorAll(".card").forEach(c => {
     const hit = c.dataset.search.includes(q);
     c.style.display = hit ? "" : "none";
-    shown += hit;
+    shown += hit && !c.classList.contains("rel-hidden");
   });
   $("#empty").style.display = shown ? "none" : "block";
 });
@@ -3136,7 +3143,8 @@ $("#search").addEventListener("input", e => {
 let rolling = false;
 function randomGame() {
   if (launching || rolling) return;
-  const cards = [...document.querySelectorAll(".card")].filter(c => c.style.display !== "none");
+  // only cards you can see and open (not locked, not a hidden upcoming release)
+  const cards = CARDS.filter(c => c.isConnected && c.style.display !== "none" && !c.classList.contains("locked") && !c.classList.contains("rel-hidden"));
   if (!cards.length) return;
   rolling = true;
   const pick = Math.floor(Math.random() * cards.length);
@@ -3159,7 +3167,7 @@ function randomGame() {
 $("#random").onclick = randomGame;
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeNews(); $("#season-menu").hidden = true; }
+  if (e.key === "Escape") closeNews();
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { if (e.key === "Escape") e.target.blur(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || newsIsOpen() || ADM.open || !$("#credits").hidden || !$("#terms").hidden) return;
   if (e.key === "/") { e.preventDefault(); $("#search").focus(); }
@@ -3503,13 +3511,16 @@ function removeEggs() { document.querySelectorAll(".s-egg").forEach(e => e.remov
 let seasonPreview = null;   // null = follow the date, "none" = no event, or a season name (only the admin panel can preview)
 let seasonKey = null;
 
+let seasonWin = null;      // the event or season window that's showing (it has the end time)
 function activeSeason() {
   if (seasonPreview) return seasonPreview === "none" ? null : { key: seasonPreview, preview: true };
-  return currentWindow();
+  return window.gzEventSeason?.() || currentWindow();   // an admin event (gz-plus.js) wins over the calendar
 }
 function applySeason(win) {
-  const key = win?.key || null, s = key && SEASONS[key], root = document.documentElement.style;
-  seasonKey = key;
+  let key = win?.key || null;
+  if (key && !SEASONS[key]) { key = null; win = null; }
+  const s = key && SEASONS[key], root = document.documentElement.style;
+  seasonKey = key; seasonWin = win || null;
   [...document.body.classList].filter(c => c.startsWith("season-")).forEach(c => document.body.classList.remove(c));
   if (key) document.body.classList.add("season-" + key);
 
@@ -3526,7 +3537,7 @@ function applySeason(win) {
   fxParts = [];
   fxCfg = s && !reduceMotion ? s.fx : null;
   if (fxCfg) startFx();
-  key === "easter" ? hideEggs() : removeEggs();
+  key === "easter" || s?.eggs ? hideEggs() : removeEggs();
   updateChip();
 }
 
@@ -3535,7 +3546,10 @@ function updateChip() {
   let txt;
   chip.classList.toggle("idle", !s);
   if (seasonPreview) {
-    txt = s ? `${s.icon} ${s.name} event · preview` : "🚫 No event · preview";
+    txt = s ? `${s.icon} ${s.name}${s.event ? "" : " event"} · preview` : "🚫 No event · preview";
+  } else if (s && s.event && seasonWin?.event) {   // an event from the admin panel
+    const ms = seasonWin.end - now, h = Math.floor(ms / 36e5);
+    txt = `${s.icon} ${seasonWin.event.title || s.name} · ${h >= 48 ? Math.ceil(ms / DAY) + " days left" : h >= 1 ? h + "h left" : "ends in " + Math.max(1, Math.ceil(ms / 6e4)) + " min"}`;
   } else if (!s) {
     const n = nextWindow(now), ns = SEASONS[n.key], d = Math.ceil((n.start - now) / DAY);
     txt = `${ns.icon} ${ns.name} event in ${d} day${d === 1 ? "" : "s"}`;
@@ -3546,10 +3560,10 @@ function updateChip() {
       txt = `🎆 ${ny.getFullYear()} in ${Math.floor(ms / 36e5)}:${two(Math.floor(ms / 6e4) % 60)}:${two(Math.floor(ms / 1e3) % 60)}`;
     } else txt = `🎆 Happy New Year ${ny.getFullYear()}!`;
   } else {
-    const d = Math.ceil((currentWindow(now).end - now) / DAY);
+    const end = seasonWin?.end || currentWindow(now)?.end || now, d = Math.ceil((end - now) / DAY);
     txt = `${s.icon} ${s.name} event · ${d <= 1 ? "last day!" : d + " days left"}`;
   }
-  if (seasonKey === "easter") txt += eggsFound === EGG_COUNT ? " · 🐰 all eggs found!" : ` · 🥚 ${eggsFound}/${EGG_COUNT} found`;
+  if (seasonKey === "easter" || s?.eggs) txt += eggsFound === EGG_COUNT ? " · 🐰 all eggs found!" : ` · 🥚 ${eggsFound}/${EGG_COUNT} found`;
   if (chip.textContent !== txt) chip.textContent = txt;
 }
 
@@ -3558,7 +3572,7 @@ function previewSeason(k) { seasonPreview = k === "auto" ? null : k; applySeason
 
 applySeason(activeSeason());
 setInterval(() => {   // follow the real date: switches over at midnight by itself
-  if (!seasonPreview) { const w = currentWindow(); if ((w?.key || null) !== seasonKey) applySeason(w); }
+  if (!seasonPreview) { const w = activeSeason(); if ((w?.key || null) !== seasonKey) applySeason(w); else if (w) seasonWin = w; }
   updateChip();
 }, 1000);
 
@@ -3571,13 +3585,22 @@ setInterval(() => {   // follow the real date: switches over at midnight by itse
 const dayStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const parseDay = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 let NEWS = [];
-// the announcements made in the admin panel
+// the announcements: from news.js, from the admin panel, and the ones scheduled releases post by themselves
+function releaseNews() {
+  return (VIEW.releases || []).filter(r => r.announce !== false && GAMES.some(g => g.file === r.game)).map(r => {
+    const d = new Date(ts(r.at)), t = gameTitle(r.game);
+    return { id: "rel-" + r.id, game: r.game, at: r.at, date: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`,
+      title: r.title || `New game: ${t} 🎉`, text: r.text || `${t} is out now. Be one of the first to play it!`, days: 7 };
+  });
+}
 function rebuildNews(extra = []) {
   const newsById = new Map();
-  for (const n of extra) {
+  let rel = []; try { rel = releaseNews(); } catch { /* the very first call happens before the settings exist */ }
+  for (const n of [...(window.GZ_NEWS || []), ...extra, ...rel]) {
     if (!n || !n.title || !n.date) continue;
     const when = parseDay(n.date);
     if (isNaN(when) || when > dayStart()) continue;   // future dates stay hidden until that day
+    if (n.at && ts(n.at) > Date.now()) continue;      // a release's news waits for the exact moment
     const id = n.id || `${n.game || "site"}|${n.date}|${n.title}`;
     newsById.set(id, { ...n, id, when });
   }
@@ -3684,7 +3707,7 @@ function hideToast(markSeen) {
    #admin in the address) edits it and saves it straight to GitHub.
    ===================================================================== */
 const CFG_FILE = "site-config.json";
-const emptyCfg = () => ({ v: 1, pw: "", updated: "", countdowns: [], maint: {}, badges: {}, news: [], gotw: { on: false, fb: null, pick: null }, bans: [], shots: {} });
+const emptyCfg = () => ({ v: 1, pw: "", updated: "", countdowns: [], maint: {}, badges: {}, news: [], gotw: { on: false, fb: null, pick: null }, bans: [], shots: {}, releases: [], events: [] });
 function normCfg(c) {
   const e = emptyCfg(); if (!c || typeof c !== "object") return e;
   const obj = o => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
@@ -3692,7 +3715,10 @@ function normCfg(c) {
     countdowns: Array.isArray(c.countdowns) ? c.countdowns : [], maint: obj(c.maint), badges: obj(c.badges), news: Array.isArray(c.news) ? c.news : [],
     gotw: { on: !!obj(c.gotw).on, fb: obj(c.gotw).fb && typeof c.gotw.fb === "object" ? c.gotw.fb : null, pick: obj(c.gotw).pick && typeof c.gotw.pick === "object" ? c.gotw.pick : null },
     bans: Array.isArray(c.bans) ? c.bans.filter(b => b && typeof b.r === "string" && typeof b.f === "string") : [],
-    shots: Object.fromEntries(Object.entries(obj(c.shots)).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter(s => typeof s === "string" && /^screenshots\/[\w.-]+$/.test(s))])) };
+    shots: Object.fromEntries(Object.entries(obj(c.shots)).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter(s => typeof s === "string" && /^screenshots\/[\w.-]+$/.test(s))])),
+    releases: Array.isArray(c.releases) ? c.releases.filter(r => r && typeof r.id === "string" && typeof r.game === "string" && typeof r.at === "string") : [],
+    events: Array.isArray(c.events) ? c.events.filter(e => e && typeof e.id === "string" && typeof e.kind === "string" && typeof e.start === "string" && typeof e.end === "string")
+      .map(e => ({ ...e, games: Array.isArray(e.games) ? e.games.filter(g => typeof g === "string") : [] })) : [] };
 }
 let CFG = emptyCfg();   // what everyone sees
 let VIEW = CFG;          // what this page shows (the admin's unpublished draft while previewing)
@@ -3708,10 +3734,20 @@ function lockInfo(file, now = Date.now()) {
   const m = VIEW.maint[file];
   if (m && m.on && (!m.until || ts(m.until) > now)) return { msg: m.msg || "Maintenance", until: ts(m.until), kind: "maint" };
   for (const c of VIEW.countdowns) if (c.lock && c.game === file && ts(c.until) > now) return { msg: c.lockMsg || "Coming soon", until: ts(c.until), kind: "cd" };
+  for (const r of VIEW.releases || []) if (r.game === file && ts(r.at) > now) return { msg: r.teaser || "Coming soon", until: ts(r.at), kind: "rel" };
   return null;
 }
 function isLocked(g) { return !!lockInfo(g.file); }
-function manualBadge(file) { const b = VIEW.badges[file]; return b && b.text && (!b.until || ts(b.until) > Date.now()) ? b : null; }
+// a scheduled release that keeps its card hidden until it's out (admin panel → 🚀 Releases)
+function relHidden(file, now = Date.now()) { return (VIEW.releases || []).some(r => r.game === file && r.hide && ts(r.at) > now); }
+function manualBadge(file) {
+  const b = VIEW.badges[file], now = Date.now();
+  if (b && b.text && (!b.until || ts(b.until) > now)) return b;
+  // releases get their own badge: "Soon" before, "New game" for a week after
+  const r = (VIEW.releases || []).find(x => x.game === file && x.badge !== false && ts(x.at) + 7 * DAY > now);
+  if (r) return ts(r.at) > now ? { text: "⏳ Coming soon", color: "#22e4ff" } : { text: "✨ New game", color: "#ffd23f" };
+  return null;
+}
 function lockedNudge(card) {
   beep(140, .25, "sawtooth", .05);
   card.animate([{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-5px)" }, { transform: "translateX(0)" }], { duration: 380 });
@@ -3729,7 +3765,7 @@ function renderLocks(now = Date.now()) {
       if (!band) { band = document.createElement("div"); band.className = "lock-band"; band.innerHTML = '<span class="lb-msg"></span><small></small>'; card.querySelector(".card-inner").appendChild(band); }
       band.dataset.until = info.until || "";
       band.querySelector(".lb-msg").textContent = info.msg;
-      band.querySelector("small").textContent = info.until ? (info.kind === "cd" ? "Unlocks in " : "Back in ") + fmtLeft(info.until - now) : "Back soon";
+      band.querySelector("small").textContent = info.until ? ({ cd: "Unlocks in ", rel: "Out in " }[info.kind] || "Back in ") + fmtLeft(info.until - now) : "Back soon";
       if (!card.classList.contains("locked")) { card.classList.add("locked"); card.classList.remove("unlocking"); play.textContent = "🔧 SOON"; card.title = "This game is locked for now."; }
     } else if (band && !card.classList.contains("unlocking")) {
       const timed = band.dataset.until && +band.dataset.until <= now;   // its timer ran out while you watched: celebrate
@@ -3804,11 +3840,13 @@ function maybeToast() {
   if (n && !launching && !ADM.open) { toasted.add(n.id); showToast(n); }
 }
 var GZ_BANNED = false;   // set by the ban system; while true the page itself is gone, so nothing on it gets updated
+const VIEW_HOOKS = [];   // gz-plus.js adds releases, events and more here
 function applyView() {
   if (GZ_BANNED) return;
   rebuildNews(VIEW.news); renderNewsBadges(); renderManualBadges(); renderLocks(); renderCountdowns();
   if (newsIsOpen()) renderNewsList();
   gotwRefresh();
+  for (const f of VIEW_HOOKS) { try { f(); } catch (e) { console.warn(e); } }
 }
 let tickN = 0;
 setInterval(() => {
@@ -3901,7 +3939,7 @@ function renderAdm() {
     setTimeout(() => $("#adm-pw")?.focus(), 30);
     return;
   }
-  const tabs = [["news", "📢 Announcements"], ["cd", "⏱ Countdowns"], ["maint", "🔧 Maintenance"], ["badge", "🏷 Card badges"], ["ban", "🚫 Bans"], ["shots", "📸 Screenshots"], ["season", "🎃 Seasons"], ["gotw", "⭐ Game of the Week"], ["set", "⚙ Settings"]];
+  const tabs = [["news", "📢 Announcements"], ["cd", "⏱ Countdowns"], ["maint", "🔧 Maintenance"], ["badge", "🏷 Card badges"], ["ban", "🚫 Bans"], ["shots", "📸 Screenshots"], ["rel", "🚀 Releases"], ["ev", "🎉 Events"], ["season", "🎃 Seasons"], ["gotw", "⭐ Game of the Week"], ["set", "⚙ Settings"]].filter(([k]) => TAB[k]);
   el.innerHTML = `<div class="adm-head"><h3>🔐 Game Zone Admin</h3><button class="adm-x" data-a="close" aria-label="Close">✕</button></div>
     <div class="adm-tabs">${tabs.map(([k, t]) => `<button data-a="tab" data-v="${k}" class="${ADM.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
     <div class="adm-body">${TAB[ADM.tab]()}</div>
@@ -4023,6 +4061,8 @@ const TAB = {
       <p class="ap">Shown until ${whenText(new Date(gotwClose()).toISOString())}. ${gotwState.champ ? `Right now: <b>${ex(gameTitle(gotwState.champ))}</b>${pick ? " (picked by you)" : ""}.` : "Right now there isn't one."}</p>
       <label class="af">Winner for this week<select id="gw-pick"><option value="">Use the votes</option>${GAMES.map(g => `<option value="${ex(g.file)}" ${g.file === pick ? "selected" : ""}>${ex(g.title)}</option>`).join("")}</select>
         <small>Handy for a tie, when nobody voted, or before the database is set up. It only counts for this week.</small></label></div>
+      <div class="ac"><h4>👥 Friends use this database too</h4>
+      <p class="ap">Players' online profiles (👤 Profile → Friends) are saved in the same database. <b>Already set it up before December 7, 2026?</b> Copy the rules below once more, paste them in the Firestore <b>Rules</b> tab and click <b>Publish</b>. The new rules add the friends part; the votes stay exactly the same.</p></div>
       <div class="ac"><h4>🗄️ One-time setup: the vote database (free, about 10 minutes)</h4>
       <ol class="ap">
         <li>Go to <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, sign in with a Google account and click <b>Create a project</b>. Name it <b>game-zone-votes</b>. You can switch Google Analytics off.</li>
@@ -4272,6 +4312,24 @@ service cloud.firestore {
         && request.resource.data.game.size() <= 60
         && request.resource.data.at == request.time;
     }
+    // Friends: online profiles, saved under the player's profile code (GZ-XXXX-XXXX).
+    // Only someone who knows a code can look it up, and only its owner can change or delete it.
+    match /players/{pid} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null && pid.matches('GZ-[A-Z2-9]{4}-[A-Z2-9]{4}')
+        && request.resource.data.uid == request.auth.uid && okProfile(request.resource.data);
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid && okProfile(request.resource.data);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    function okProfile(d) {
+      return d.keys().hasOnly(['uid', 'name', 'av', 'col', 'fav', 'game', 'top', 'tried', 'mins', 'at'])
+        && d.name is string && d.name.size() <= 20 && d.av is string && d.av.size() <= 16
+        && d.col is string && d.col.size() <= 9 && d.fav is string && d.fav.size() <= 60
+        && d.game is string && d.game.size() <= 60 && d.top is string && d.top.size() <= 60
+        && d.tried is int && d.mins is int && d.at == request.time;
+    }
   }
 }`;
 const AMS = "Europe/Amsterdam", REVEAL_HOUR = 18;
@@ -4302,7 +4360,9 @@ const GOTW_API = {
       this._p = (async () => {
         const base = "https://www.gstatic.com/firebasejs/10.12.2/";
         const [app, auth, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
-        const a = app.initializeApp(fb, "gotw-" + Date.now());
+        // always the same app name, so the anonymous sign-in is remembered between visits (one vote and one online profile per player)
+        const name = `gz-${fb.projectId}-${String(fb.apiKey).slice(-6)}`;
+        const a = app.getApps().find(x => x.name === name) || app.initializeApp(fb, name);
         return { auth: auth.getAuth(a), authLib: auth, db: fs.getFirestore(a), fs };
       })();
       this._p.catch(() => { this._p = null; });
@@ -4345,10 +4405,11 @@ function renderGotwPoll() {
   if (gotwState.champ) champ.innerHTML = `🏆 Game of the Week right now: <b>${ex(gameTitle(gotwState.champ))}</b>. It's at the top of Game Zone until Friday.`;
   $("#gw-games").hidden = $(".gw-clock").hidden = $(".gw-text").hidden = !live;
   $(".gw-title").textContent = live ? "Vote for the next Game of the Week" : "Game of the Week";
-  const mine = myVote(gotwState.close), box = $("#gw-games"), sig = mine + "|" + gotwState.close + "|" + GAMES.length;
+  const votable = GAMES.filter(g => lockInfo(g.file)?.kind !== "rel");   // games that aren't out yet can't be voted for
+  const mine = myVote(gotwState.close), box = $("#gw-games"), sig = mine + "|" + gotwState.close + "|" + votable.map(g => g.file).join();
   if (live && box.dataset.sig !== sig) {
     box.dataset.sig = sig;
-    box.innerHTML = GAMES.map(g => `<button data-g="${ex(g.file)}" class="${g.file === mine ? "on" : ""}" style="--c:${ex(g.color)}" aria-pressed="${g.file === mine}"><i></i>${ex(g.title)}</button>`).join("");
+    box.innerHTML = votable.map(g => `<button data-g="${ex(g.file)}" class="${g.file === mine ? "on" : ""}" style="--c:${ex(g.color)}" aria-pressed="${g.file === mine}"><i></i>${ex(g.title)}</button>`).join("");
   }
   const m = $("#gw-msg"), temp = gotwState.msg && Date.now() < gotwState.msgUntil ? gotwState.msg : null;
   m.textContent = temp ? temp.text : !live ? "" : mine ? `🗳️ You voted for ${gameTitle(mine)}. You can change your vote until Friday 18:00.` : "Pick your favorite. One vote per player, and you can change it until Friday 18:00.";
@@ -4434,14 +4495,14 @@ let crRAF = 0, crStart = 0, crMusicWas = false;
 function buildCredits() {
   // extra credit lines under some games
   const INSPIRED = { "pixel-front.html": "Inspired by Brvn1", "mogul-life.html": "Inspired by Brvn1", "iron-atoll.html": "Updates inspired by Brvn1" };
-  const games = GAMES.map(g => `<div class="gm" style="--c:${ex(g.color)}"><b>${ex(g.title)}</b><span>${ex(g.tag || "")}<br>Made by NeezyVeezy${INSPIRED[g.file] ? `<br><em class="insp">${INSPIRED[g.file]}</em>` : ""}</span></div>`).join("");
+  const games = GAMES.filter(g => !relHidden(g.file)).map(g => `<div class="gm" style="--c:${ex(g.color)}"><b>${ex(g.title)}</b><span>${ex(g.tag || "")}<br>Made by NeezyVeezy${INSPIRED[g.file] ? `<br><em class="insp">${INSPIRED[g.file]}</em>` : ""}</span></div>`).join("");
   const song = (title, who, use) => `<div class="song"><b>${title}</b><small>${who} · ${use}</small></div>`;
   $("#cr-roll").innerHTML = `
     <section><div class="cr-logo">Game Zone</div><p class="cr-tag">Your place to play</p></section>
     <section><h3>Created by</h3><p class="who">NeezyVeezy</p><p class="role">Every game, idea, test and late night</p></section>
     <section><h3>The Games</h3>${games}</section>
     <section><h3>Game Zone</h3>
-      <p class="who">NeezyVeezy</p><p class="role">Design · Seasonal events · News · Admin panel · Game of the Week</p></section>
+      <p class="who">NeezyVeezy</p><p class="role">Design · Seasonal events · News · Admin panel · Game of the Week<br>Profiles &amp; Friends · Notifications · Releases · Events · Game Zone Wrapped</p></section>
     <section><h3>3D Models · After Hours</h3>
       <p class="who">The amazing artists of Sketchfab</p><p class="role">A huge thank you to the creators whose models bring the monsters of After Hours to life 💜</p>
       ${song("The Boiler Spider", "Model from Sketchfab · thank you to its creator", "Chapter 3 · The Boiler Room")}
@@ -4457,7 +4518,8 @@ function buildCredits() {
     <section><h3>Music &amp; Sound</h3>
       ${song('"Water" (Afro Pop Music)', "Kontraa", "Game Zone theme")}
       ${song('"Outro" (Cinematic Closing Frame)', "openmindaudio", "This credits song")}
-      ${song('"Synthwave"', "miromaxmusic", "The ban screen song (let's hope you never hear it)")}</section>
+      ${song('"Synthwave"', "miromaxmusic", "The ban screen song (let's hope you never hear it)")}
+      ${song('"Christmas Upbeat Funk"', "grossmusic2000", "The Game Zone Wrapped song")}</section>
     <section><h3>Music · After Hours</h3>
       ${song('"In the End All"', "freesound_community", "Chapter 1 escape song · The Office")}
       ${song('"Sad Piano Chord Progression"', "freesound_community", "Chapter 2 escape song · The Garage")}
@@ -4662,6 +4724,8 @@ function shotsFor(file) { return [...(SHOTS[file] || []), ...((VIEW.shots || {})
 function historyFor(file) {
   const base = (GAME_INFO[file]?.history || []).map(([date, title, text]) => ({ date, title, text }));
   for (const n of VIEW.news || []) if (n.game === file && n.title && (!n.date || parseDay(n.date) <= dayStart())) base.push({ date: n.date || "", title: n.title, text: n.text || "", version: n.version });
+  // news.js and releases too, unless that day is already in the list
+  for (const n of NEWS) if (n.game === file && !base.some(b => b.date === n.date)) base.push({ date: n.date, title: n.title, text: n.text || "", version: n.version });
   return base.sort((a, b) => String(b.date || "9").localeCompare(String(a.date || "9")));
 }
 let giIdx = -1, giShot = 0;
@@ -4952,7 +5016,7 @@ document.addEventListener("click", e => { if (BAN.on && !BAN.preview && !e.targe
    on legal.html changes, then everyone is asked once more.
    ===================================================================== */
 const TERMS_KEY = "gz-terms-agreed";
-const TERMS_FALLBACK = "December 2, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
+const TERMS_FALLBACK = "December 7, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
 let termsVersion = TERMS_FALLBACK, termsTimer = 0;
 const termsOpen = () => !$("#terms").hidden;
 function readAgreed() { try { return localStorage.getItem(TERMS_KEY); } catch (e) { return null; } }
@@ -4984,5 +5048,6 @@ document.addEventListener("keydown", e => { if (termsOpen()) { if (e.key === "Es
   if (readAgreed() !== termsVersion) showTerms(false);
 })();
 </script>
+<script src="gz-plus.js"></script>
 </body>
 </html>
