@@ -6449,6 +6449,7 @@ function lvSpaceStage(x, y, s, now){
 }
 function drawOrbitTeaser(e, now, dt){
   const W = CW, H = CH, cx = W / 2, cy = H / 2, m = Math.min(W, H), calm = S.lights !== 'full';
+  if(LIVE.aud && LIVE.audK === LIVE_TEASE_K) LIVE.aud.volume = liveTeaseVol(e); // a smooth fade in and out
   ctx.fillStyle = '#010006'; ctx.fillRect(0, 0, W, H);
   const fade = clamp(e / 2, 0, 1) * clamp((LIVE_TEASE - e) / 2, 0, 1);
   const warp = e > 17 && e < 23.2 ? lvSmooth(clamp((e - 17) / 1.6, 0, 1)) * (1 - lvSmooth(clamp((e - 22.4) / .8, 0, 1))) : 0;
@@ -6549,24 +6550,10 @@ function liveBlip(){
   o.type = 'square'; o.frequency.value = 300 + Math.random() * 220; g.gain.setValueAtTime(.016, t); g.gain.exponentialRampToValueAtTime(.0001, t + .055);
   o.connect(g); g.connect(master); o.start(t); o.stop(t + .06);
 }
-// the teaser music: a spacey synth track (100 BPM) that builds up, warps, and hits on the logo
-function liveTeaserAudio(off){
-  if(!actx || actx.state !== 'running') return null;
-  const now = actx.currentTime, T0 = now - off, at = x => T0 + x, out = actx.createGain(), N = m => 440 * Math.pow(2, (m - 69) / 12);
-  out.gain.setValueAtTime(.6, now); out.gain.setValueAtTime(.6, Math.max(now, at(LIVE_TEASE - 3))); out.gain.linearRampToValueAtTime(.0001, Math.max(now + .1, at(LIVE_TEASE))); out.connect(master);
-  const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
-  const tone = (type, freq, st, len, vol, cut) => { const a = at(st); if(a + len < now) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = freq; let last = o;
-    if(cut){ const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; o.connect(f); last = f; }
-    const s0 = Math.max(now, a); g.gain.setValueAtTime(.0001, s0); g.gain.linearRampToValueAtTime(vol, Math.max(s0 + .005, a + Math.min(.6, len * .3))); g.gain.linearRampToValueAtTime(.0001, a + len); last.connect(g); g.connect(out); o.start(s0); o.stop(a + len + .05); };
-  // the pad (gets brighter), the arpeggio (from 10 s, double speed in the warp), the kick (warp + logo), a riser and the big hit
-  for(let i = 0; 3 + i * 2.4 < LIVE_TEASE - 1; i++){ const st = 3 + i * 2.4; for(const mm of chords[i % 4]) for(const det of [0, .4]) tone('sawtooth', N(mm) * Math.pow(2, det / 12), st, 2.5, .016, 500 + Math.min(1, st / 23) * 1800); }
-  for(let st = 10; st < 31; ){ const fast = st >= 17 && st < 23, ch = chords[Math.floor((st - 3) / 2.4) % 4], i = Math.round(st / .15); tone('triangle', N(ch[i % 3] + 12 + (i % 6 > 2 ? 12 : 0)), st, .14, .05); st += fast ? .15 : .3; }
-  for(let st = 17; st < 31; st += st < 23 ? .6 : 1.2){ const a = at(st); if(a < now) continue; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(140, a); o.frequency.exponentialRampToValueAtTime(42, a + .28); g.gain.setValueAtTime(.32, a); g.gain.exponentialRampToValueAtTime(.0001, a + .32); o.connect(g); g.connect(out); o.start(a); o.stop(a + .35); }
-  if(at(17) > now){ const a = at(13.5), s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = liveNoiseBuf(); s.loop = true; f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(300, Math.max(now, a)); f.frequency.exponentialRampToValueAtTime(5000, at(17)); g.gain.setValueAtTime(.0001, Math.max(now, a)); g.gain.exponentialRampToValueAtTime(.07, at(17)); g.gain.exponentialRampToValueAtTime(.0001, at(17.2)); s.connect(f); f.connect(g); g.connect(out); s.start(Math.max(now, a)); s.stop(at(17.3)); }
-  if(at(23) > now){ liveThunder(.28, at(23)); tone('sine', 50, 23, 3, .3); }
-  return out;
-}
-function liveTeaserStop(){ if(LIVE.tease){ try{ LIVE.tease.disconnect(); }catch(e){} LIVE.tease = null; } }
+// the teaser music: "Liftoff", the opener of the next show (ORBIT TOUR). Its first drop (48.81 s) hits right on the logo (23 s into the teaser)
+const LIVE_TEASE_K = 6, LIVE_TEASE_AT = 48.81 - 23;
+const liveTeaseVol = e => clamp(S.vol, 0, 1) * clamp(Math.min(e / 1.5, (LIVE_TEASE - e) / 3), 0, 1);
+function liveTeaserPreload(){ if(!LIVE.urls.has(LIVE_TEASE_K) && !LIVE_LOADS.has(LIVE_TEASE_K) && !LIVE.fail[LIVE_TEASE_K]) liveBlob(LIVE_TEASE_K).then(b => { if(!LIVE.urls.has(LIVE_TEASE_K)) LIVE.urls.set(LIVE_TEASE_K, URL.createObjectURL(b)); }, () => { LIVE.fail[LIVE_TEASE_K] = true; }); }
 
 // the venue: the stage before the show, DJ VOLT between songs, a song you're not playing, the teaser, and the trailer
 function lvScreenText(P){
@@ -6809,17 +6796,17 @@ function liveTick(){
     if(tr){ if(LIVE_LOADS.has(2)) LIVE.trailerAt = now; liveAudioPlay(2, 45 + (now - LIVE.trailerAt) / 1000); } // the trailer waits for its song file
     if(!tr && !LIVE.playing){
       const sg = P.seg && P.seg.kind === 'song' ? P.seg : null, at = sg ? (P.now - sg.a) / 1000 : 0;
-      if(sg && at < liveDur(sg.k) - .5 && !(LIVE.lobby && liveNextSong(P) === sg)) liveAudioPlay(sg.k, at); else if(LIVE.audK) liveAudioStop();
+      const ts = P.ph === 'live' && P.seg && P.seg.kind === 'teaser' ? P.seg : null, te = ts ? (P.now - ts.a) / 1000 : 0;
+      if(ts && te < LIVE_TEASE - .2){ liveAudioPlay(LIVE_TEASE_K, LIVE_TEASE_AT + te); if(LIVE.aud && LIVE.audK === LIVE_TEASE_K) LIVE.aud.volume = liveTeaseVol(te); } // the teaser plays the next show's song
+      else if(sg && at < liveDur(sg.k) - .5 && !(LIVE.lobby && liveNextSong(P) === sg)) liveAudioPlay(sg.k, at); else if(LIVE.audK) liveAudioStop();
     }
     const sk = P.ph === 'live' && P.seg ? P.seg.kind : '';
     if(sk && sk !== 'song' && sk !== 'teaser' && Math.random() < .025) liveCheer(.025 + Math.random() * .03, 1.6);
-    // the teaser plays its own music; the storm rumbles up just before the next song
-    if(sk === 'teaser' && !LIVE.tease) LIVE.tease = liveTeaserAudio((P.now - P.seg.a) / 1000);
-    if(sk !== 'teaser' && LIVE.tease) liveTeaserStop();
+    // the storm rumbles up just before the next song
     if(sk && sk !== 'song' && sk !== 'teaser' && sk !== 'outro' && LIVE.rumbleFor !== P.seg.a){ const left = (P.seg.b - P.now) / 1000; if(left < LIVE_LEAD + 4 && left > LIVE_LEAD){ LIVE.rumbleFor = P.seg.a; liveRumble(left - LIVE_LEAD + 2.5); } }
     LIVE.hype += ((P.ph === 'live' ? .6 : P.ph === 'doors' ? .3 : .15) - LIVE.hype) * .05;
   } else if(LIVE.audK){ liveAudioStop(); LIVE.trailerAt = 0; }
-  if(LIVE.tease && (screen !== 'live' || G)) liveTeaserStop();
+  if(P.ph === 'live' && P.seg && (P.seg.kind === 'outro' || P.seg.kind === 'teaser' || (P.seg.kind === 'song' && P.seg.k === 5))) liveTeaserPreload(); // get the teaser song ready
   // the show just ended: your poster opens by itself
   if(LIVE.lastPh === 'live' && P.ph === 'over'){ LIVE.hud = false; if(Object.keys(liveRun().songs).length){ LIVE.view = 'poster'; if(screen === 'live' && !G) renderLive(); } }
   LIVE.lastPh = P.ph;
