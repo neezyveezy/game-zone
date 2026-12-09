@@ -513,6 +513,7 @@ a.btn{text-decoration:none;display:inline-block}
 .lvhype .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.lvhype .bar i{display:block;height:100%;background:linear-gradient(90deg,#3ef0ff,#ffd23f,#ff3b5c);transition:width .8s}
 .lvemos{display:flex;gap:6px;justify-content:center}.lvemos .btn{font-size:20px;padding:4px 10px}
 #live.trailer .lvmain{width:auto}
+#live.cine .lvcols{display:none}#live.cine #liveBox2{justify-content:flex-end;pointer-events:none}#live.cine .lvhead{justify-content:flex-end;pointer-events:auto;margin-bottom:14px}#live.cine .lvhead .btn{background:rgba(5,3,12,.6);opacity:.75}#live.cine .lvhead .btn:hover{opacity:1}
 @media (max-width:760px){.lvcols{flex-direction:column;overflow-y:auto}.lvroom{width:100%;margin:0}.lvmain{max-height:none;overflow:visible}.lvpick{grid-template-columns:1fr}.lvtitle{font-size:24px}}
 .pcard .pbstamp{position:absolute;right:10px;top:5px;font-family:var(--head);font-size:9px;font-weight:900;letter-spacing:1.5px;color:#ffd23f;text-shadow:0 1px 3px #000;pointer-events:none}
 .ticket{display:flex;border-radius:12px;overflow:hidden;min-width:min(380px,100%);max-width:460px;background:linear-gradient(120deg,#14102e,#2a1f5a);border:1px solid #ffd23f88;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -4347,7 +4348,7 @@ const UPDATES = [
     '<b>🎶 5 original songs</b>, no rock or metal: 🌥️ Gathering Clouds (synthwave), ⛈️ Thunder Run (drum & bass), 🌪️ Vortex (melodic dubstep), 🌀 The Eye (chillwave) and a 🔒 secret encore. DJ VOLT hosts the show between the songs.',
     '<b>🎬 A music video for every song</b>: a sunset turning into a storm, a night road racing through the rain, a giant tornado, the calm eye of the storm with stars and northern lights, and a sunrise breaking through. With calm lights they never flash.',
     '<b>🔀 The mode switches mid-song</b>: every song moves through 🛣️ Highway, 💃 Dance and ✨ Pulse, with a 3-second warning. 🗣️ <b>Crowd chants</b> (press any key on the beat), a 🔦 <b>spotlight solo</b> with a big bonus, 🎆 fireworks every 50 streak, and a crowd that jumps higher the better you play.',
-    '<b>🔓 The secret encore</b> unlocks with a 70% average on the first 4 songs. Otherwise you get to watch it.',
+    '<b>🔓 The secret encore</b> unlocks with a 50% average on the first 4 songs. Otherwise you get to watch it.',
     '<b>👥 Concert rooms</b>: up to 4 friends, a shared hype meter (fill it together for a ⚡ hype burst and +1,000), live scores and emotes (keys 7 8 9 0, or tap them). Only the host picks the game mode.',
     '<b>🎟️ Only for people who were there</b>: the dated I WAS THERE banner, a ticket stub on your profile, and a concert skin for each mode (Storm Cloud notes, Thunder Arrows, Eye of the Storm orb). Every song at the show gives ×1.5 coins and XP. After the show you get a poster with your score, your best moment and your ticket.',
     '<b>🔁 Replay the show</b> after it ends (a quarter of the coins and XP). The encore is in the replay only if you unlocked it live.',
@@ -4966,6 +4967,7 @@ function drawOrb(x, cx, cy, R, col, skin, now){
   const ring = (w, s) => { x.lineWidth = w; x.strokeStyle = s; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke(); };
   const disc = f => { x.fillStyle = f; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill(); };
   const grad = (a, b) => { const g = x.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  if(LV_SKIN_RE.test(skin)){ drawLiveOrb(x, cx, cy, R, col, +skin[2], now); x.restore(); return; } // ⚡ BEATSTORM LIVE
   switch(skin){
     case 'bubble': disc(grad('rgba(255,255,255,.55)', hexA(col, .35))); ring(3, '#fff'); x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.ellipse(cx - R * .38, cy - R * .42, R * .22, R * .12, -.6, 0, Math.PI * 2); x.fill(); break;
     case 'gold': disc(grad('#fff6c8', '#b8860b')); ring(5, col); ring(2, '#fff3b0'); break;
@@ -5016,7 +5018,7 @@ function drawCursorTrail(x, pts, skin, now){
 }
 function drawPulse(p, t, now){
   const P = G.pulse, f = pulseField(), R = pulseR(f), app = P.app * G.rate;
-  const invis = fxOn(p, 'invisible'), sudden = fxOn(p, 'sudden'), skin = PROF.equip.orb || 'classic';
+  const invis = fxOn(p, 'invisible'), sudden = fxOn(p, 'sudden'), skin = G.orbSkin || PROF.equip.orb || 'classic';
   // a dark play area, so the orbs are always easy to see (even over the music video)
   ctx.fillStyle = 'rgba(4,2,12,.72)'; roundRect(f.x0 - R * 1.4, f.y0 - R * 1.4, f.w + R * 2.8, f.h + R * 2.8, 26); ctx.fill();
   ctx.strokeStyle = 'rgba(160,140,255,.18)'; ctx.lineWidth = 1.5; roundRect(f.x0 - R * 1.4, f.y0 - R * 1.4, f.w + R * 2.8, f.h + R * 2.8, 26); ctx.stroke();
@@ -5085,7 +5087,7 @@ function danceField(g){ const w = Math.min((g ? g.wNear : CW * .5) / 4, 110); re
 const ARROW_ROT = [Math.PI, Math.PI / 2, -Math.PI / 2, 0]; // ← ↓ ↑ →
 // the arrows (🛒 Dance shop: arrow skins)
 function arrowSprite(col, kind, skin){
-  skin = skin || PROF.equip.arrow || 'classic';
+  skin = skin || (G && G.arrowSkin) || PROF.equip.arrow || 'classic';
   return sprite('arr' + col + kind + skin, 128, 128, (x, w) => {
     x.translate(64, 64); const s = 46;
     const path = () => { x.beginPath(); x.moveTo(s, 0); x.lineTo(0, -s); x.lineTo(0, -s * .45); x.lineTo(-s, -s * .45); x.lineTo(-s, s * .45); x.lineTo(0, s * .45); x.lineTo(0, s); x.closePath(); };
@@ -5102,6 +5104,7 @@ function arrowSprite(col, kind, skin){
       case 'neon': x.fillStyle = 'rgba(10,6,24,.75)'; x.fill(); x.shadowColor = col; x.shadowBlur = 16; x.lineWidth = 7; x.strokeStyle = col; x.stroke(); x.shadowBlur = 0; x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); break;
       case 'storm': { const g = x.createLinearGradient(0, -s, 0, s); g.addColorStop(0, '#3a4370'); g.addColorStop(1, '#141830'); x.fillStyle = g; x.fill(); x.lineWidth = 7; x.strokeStyle = '#ffd23f'; x.stroke(); x.lineWidth = 2.5; x.strokeStyle = col; x.stroke();
         x.fillStyle = col; x.beginPath(); x.moveTo(-6, -24); x.lineTo(-18, 4); x.lineTo(-4, 4); x.lineTo(-12, 26); x.lineTo(10, -6); x.lineTo(-3, -6); x.lineTo(6, -24); x.closePath(); x.fill(); break; }
+      case 'lv1': case 'lv2': case 'lv3': case 'lv4': case 'lv5': paintLiveArrow(x, +skin[2], col, s, path); break;
       case 'pixel': { const q = 10; for(let gx = -5; gx < 5; gx++) for(let gy = -5; gy < 5; gy++){ const px = gx * q + q / 2, py = gy * q + q / 2; if(!x.isPointInPath(px + 64, py + 64)) continue; x.fillStyle = (gx + gy) % 3 ? col : mixHex(col, '#ffffff', .4); x.fillRect(gx * q, gy * q, q, q); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1; x.strokeRect(gx * q, gy * q, q, q); } break; }
       default: x.fillStyle = lin(['#ffffff', col, mixHex(col, '#000000', .45)]); x.fill(); x.lineWidth = 5; x.strokeStyle = 'rgba(255,255,255,.9)'; x.stroke();
     }
@@ -5229,22 +5232,27 @@ function altHit(p, n, lane, grade){
 // you can only get by being there. Everyone's game follows the same clock, so everyone hears the same song.
 // =====================================================================
 let CONCERTRUN = null;
-const LIVE_INTRO = 25, LIVE_TALK = 16, LIVE_ENC = 22, LIVE_OUTRO = 20, LIVE_DOORS = 15 * 60000, LIVE_LEAD = 6, LIVE_V = 1;
-const LIVE_PREFIX = 'beatstorm-live-v1-';
+const LIVE_INTRO = 30, LIVE_TALK = 24, LIVE_ENC = 30, LIVE_OUTRO = 18, LIVE_TEASE = 36, LIVE_DOORS = 15 * 60000, LIVE_LEAD = 6, LIVE_V = 2;
+const LIVE_PREFIX = 'beatstorm-live-v2-';
+const LIVE_ENC_PCT = .5; // the average you need on songs 1-4 to play the secret encore
+const LIVE_NEXT = 'ORBIT TOUR'; // the next show, shown in the teaser at the end
+// what each song is about (DJ VOLT's "up next" card) and the live-only note skin it gives your notes
+const LIVE_DESC = ['A mid-tempo opener while the storm rolls in', 'Fast, with lightning on every drop', 'The stage gets pulled into the tornado', 'Everything goes calm and quiet in the eye of the storm', 'The giant finale where the storm breaks'];
+const LIVE_SKIN_NAMES = ['STORM FRONT', 'THUNDERSTRIKE', 'VORTEX', 'EYE OF CALM', 'STORMBREAKER GOLD'];
 const LIVE_EMOTES = ['👏', '🔥', '⚡', '🙌'];
 const LIVE_MODES = {highway:{icon:'🛣️', name:'HIGHWAY'}, dance:{icon:'💃', name:'DANCE'}, pulse:{icon:'✨', name:'PULSE'}};
 const LIVE_ORDER = {highway:['dance', 'pulse'], dance:['pulse', 'highway'], pulse:['highway', 'dance']};
 const LIVE_LINES = {
-  intro:['⚡ Welcome to the EYE OF THE STORM!', "I'm DJ VOLT. Tonight the storm makes the music… and YOU play it.", 'Heads up: the game mode switches in the middle of every song. Watch for the warning!', 'When the crowd chants, press ANY key on the beat. Here we go!'],
-  talk1:['WHAT A START! Can you feel the clouds rolling in?', 'Next one is fast. Drum & bass, straight through the rain.', 'Keep that streak alive and the crowd goes wild!'],
-  talk2:['Thunder Run, everybody! Make some noise!', 'Now the wind picks up. Something is spinning out there…', 'Hold on tight. This is the VORTEX.'],
-  talk3:["We made it through the vortex. Breathe…", "Because now… we're inside the eye of the storm.", 'Nice and calm. Lights up, phones up!'],
-  encoreYes:['Is that it? …', 'NO WAY. The storm is not done with us!', '🔓 You hit the notes, so you unlocked the SECRET ENCORE!', 'Ladies and gentlemen… STORMBREAKER!'],
-  encoreNo:['Is that it? …', 'The storm has one more song… but it stays locked for you tonight.', '🔒 The secret encore needs a 70% average on the first 4 songs.', "Sit back and watch it. Next time it's yours!"],
-  outro:['THANK YOU! You were amazing!', 'The storm is over… for now.', 'See you at the next BEATSTORM LIVE! ⚡']
+  intro:['⚡ GOOD EVENING, STORM CHASERS!', "I'm DJ VOLT, and tonight the storm makes the music… and YOU play it!", 'Every song switches game mode halfway. Watch for the warning!', 'When the crowd chants, hit ANY key on the beat!', 'The clouds are gathering… here comes the first song!'],
+  talk1:['WHAT A START! Did you see those clouds roll in?', 'The rain is here, and the wind is getting faster…', 'Next up: drum & bass at full speed, with lightning on every drop!', 'Charge it up… THUNDER RUN!'],
+  talk2:['THUNDER RUN, everybody! Make some NOISE!', 'Feel that? The wind is turning… something is spinning out there.', 'Hold on to your headphones. The whole stage is getting pulled in!', 'This is… THE VORTEX!'],
+  talk3:['We made it through the vortex! Is everyone still here?', "Shhh… listen. It's quiet now.", "We're inside the eye of the storm. Calm, clear, beautiful.", 'Lights up, phones up. This one is THE EYE.'],
+  encoreYes:['Is that it? …', "NO WAY. The storm isn't done with us!", 'Let me check your scores… a 50% average or more…', '🔓 YOU did it! You unlocked the SECRET ENCORE!', 'The storm breaks NOW. This is… STORMBREAKER!'],
+  encoreNo:['Is that it? …', 'The storm has one last song… the secret encore.', '🔒 It needs a 50% average on the first 4 songs… not this time.', "You can still watch it. Next time it's yours!", 'Here it comes… STORMBREAKER!'],
+  outro:['THANK YOU! You were AMAZING tonight!', 'The storm is over… the sky is clear again.', 'But stay right there. I have something to show you… 👀']
 };
 const LIVE = {clockOff:0, playing:0, room:null, mode:'highway', diff:null, test:null, lobby:null, run:null, an:{}, bufs:new Map(), dec:new Map(), blobs:new Map(), urls:new Map(),
-  aud:null, audK:0, fw:[], emo:[], hype:.2, msg:'', busy:false, view:null, trailerAt:0, lastKey:'', fail:{}, emoT:0};
+  aud:null, audK:0, fw:[], emo:[], hype:.2, msg:'', busy:false, view:null, trailerAt:0, lastKey:'', fail:{}, emoT:0, hud:false, lastPh:'', rumbleFor:0, tease:null};
 const liveNow = () => Date.now() + LIVE.clockOff;
 const liveShow = () => LIVE.test || liveCfg();
 const liveDiff = () => DIFFS.includes(LIVE.diff) ? LIVE.diff : (S.pick && DIFFS.includes(S.pick[0]) ? S.pick[0] : 'medium');
@@ -5257,7 +5265,7 @@ function liveTimeline(start){
   const add = (kind, sec, k) => { T.push({kind, k:k || 0, a, b:a + sec * 1000}); a += sec * 1000; };
   add('intro', LIVE_INTRO);
   for(let k = 1; k <= 4; k++){ add('song', liveDur(k), k); if(k < 4) add('talk', LIVE_TALK, k); }
-  add('encore', LIVE_ENC); add('song', liveDur(5), 5); add('outro', LIVE_OUTRO);
+  add('encore', LIVE_ENC); add('song', liveDur(5), 5); add('outro', LIVE_OUTRO); add('teaser', LIVE_TEASE);
   LIVE_TL = {start, T}; return T;
 }
 // soon → doors (15 minutes before) → live → over
@@ -5278,7 +5286,7 @@ function liveRun(){
 function saveLiveRun(){ const r = LIVE.run; if(r && !r.test) try{ localStorage.setItem('bs-live-run', JSON.stringify(r)); }catch(e){} }
 function liveEncoreOK(run){
   const r = [1, 2, 3, 4].map(k => run.songs[k]).filter(x => x && !x.watch && x.notes > 0);
-  return !!r.length && r.reduce((s, x) => s + x.acc, 0) / r.length >= .7;
+  return !!r.length && r.reduce((s, x) => s + x.acc, 0) / r.length >= LIVE_ENC_PCT;
 }
 
 // ---- the 5 songs live in their own files next to the game (beatstorm-live-1.js … -5.js), so no file is too big
@@ -5373,8 +5381,11 @@ function concertSetup(r){
   for(let i = i0; i < beats.length && beats[i] <= c1 - 1.3 && chant.length < 6; i += step) chant.push({t:beats[i], j:0});
   // the spotlight solo: after the last switch
   const lastCut = parts[parts.length - 1].a, sa = lastCut + 2, sb = Math.min(lastCut + 18, dur - 6);
-  LV.lastBar = -1; LV.bolts.length = 0; LV.cracks.length = 0;
-  const C = {k:r.k, live:!!r.live, test:!!r.test, watch:!!r.watch, replay:!!r.replay, at:r.at ?? null, home, mode:home, parts, mi:0,
+  lvReset();
+  // the drops: where the music really hits (lightning, shockwaves and shaking in the video)
+  const drops = [];
+  for(const s of secs){ if(s.t < 4 || s.t > dur - 4) continue; const before = intensityAt(Math.max(0, s.t - 3)), after = intensityAt(s.t + 1.5); if(/drop|chorus/i.test(s.label || '') || (after > .62 && after - before > .18)) drops.push(s.t); }
+  const C = {k:r.k, live:!!r.live, test:!!r.test, watch:!!r.watch, replay:!!r.replay, at:r.at ?? null, home, mode:home, parts, mi:0, drops, dropI:0, cd:99, burst:false,
     chant, chantA:chant.length ? chant[0].t : -99, chantB:chant.length ? chant[chant.length - 1].t : -99, chantHits:0, chantCue:false, shout:0,
     solo:sb - sa >= 8 ? {a:sa, b:sb, on:false, done:false, res:null} : null,
     hype:.2, lastMiss:0, fwN:0, fwAt:0, fw:[], emo:[], switchAt:0, warn:null, joinedAt:0, sendT:0, lastNow:0};
@@ -5411,7 +5422,7 @@ function concertPrep(p){
   p.notes = out; p.times = out.map(n => n.t); p.phSize = phraseSizes(out); p.ideal = idealScore(out); p.next = 0; p.rstart = 0;
   // a fresh start for the song's moments (also when a replay is restarted)
   C.mi = 0; C.chantHits = 0; C.chantCue = false; C.chant.forEach(c => c.j = 0); if(C.solo){ C.solo.on = false; C.solo.done = false; C.solo.res = null; }
-  C.hype = .2; C.lastMiss = 0; C.fwN = 0; C.fw.length = 0; C.warn = null;
+  C.hype = .2; C.lastMiss = 0; C.fwN = 0; C.fw.length = 0; C.warn = null; C.dropI = 0; C.cd = 99; C.burst = false;
   concertSetMode(C.parts[0].m, true);
 }
 function concertSetMode(m, quiet){
@@ -5495,6 +5506,8 @@ function concertSongEnd(quit){
   const res = {k:C.k, score:Math.floor(p.score), acc, combo:p.maxCombo, notes:total, hit, miss:c.m, fc, chant:[C.chantHits, ch.length], solo:C.solo && C.solo.res, mode:C.home, watch:C.watch, quit:!!quit, late:C.joinedAt > 0, best};
   G = null; LIVE.playing = 0; cv.style.cursor = '';
   if(C.live) liveSongDone(res, C.test); else liveReplayDone(res);
+  // a finished song goes straight on with the show (DJ VOLT, the storm charging up); leaving a song opens the venue menu
+  LIVE.hud = !!quit; if(!quit) lvFlash(.8);
   LIVE.lastKey = ''; show('live'); renderLive();
 }
 function liveSongDone(res, test){
@@ -5700,37 +5713,126 @@ function liveSetMode(m){
 }
 
 // ---- the music videos: one for each song, drawn live in time with the music ----
-const LV = {lastBar:-1, bolts:[], cracks:[], rain:null, debris:null, road:0, trK:0};
+const LV = {lastBar:-1, lastBeat:-1, bolts:[], lights:[], net:[], waves:[], rain:null, splash:[], debris:[], wind:null, motes:null, tstars:null, road:0, trK:0, flash:0, shake:0, funnel:0, tilt:0, broke:false,
+  vDrop:-99, thunderAt:0, typed:0, cineSeg:'', djBolt:false, lockFx:0, shards:[], introFx:false, outroFw:0};
+function lvReset(){
+  LV.lastBar = -1; LV.lastBeat = -1; LV.bolts.length = 0; LV.lights.length = 0; LV.net.length = 0; LV.waves.length = 0; LV.splash.length = 0; LV.debris.length = 0;
+  LV.flash = 0; LV.shake = 0; LV.funnel = 0; LV.tilt = 0; LV.broke = false; LV.vDrop = -99;
+}
+const lvSmooth = x => x * x * (3 - 2 * x);
 function liveBeatAt(k, t){
-  if(G && G.concert && G.an && G.show){ const bi = beatInfo(t), bp = beatPos(t); return {pulse:bi.pulse, bar:bp.bar, inBar:bp.inBar, frac:bp.frac}; }
+  if(G && G.concert && G.an && G.show){ const bi = beatInfo(t), bp = beatPos(t); return {pulse:bi.pulse, bar:bp.bar, inBar:bp.inBar, frac:bp.frac, beat:bp.i}; }
   const d = liveData()['s' + k] || {}, bpm = d.bpm || 120, b0 = d.beats && d.beats.length ? d.beats[0] : 0;
   const x = Math.max(0, (t - b0) * bpm / 60), i = Math.floor(x), f = x - i;
-  return {pulse:Math.exp(-f * 5), bar:Math.floor(i / 4), inBar:i % 4, frac:f};
+  return {pulse:Math.exp(-f * 5), bar:Math.floor(i / 4), inBar:i % 4, frac:f, beat:i};
+}
+// outside a song (the venue screen, the trailer): how loud the song is right now, from its sections
+function lvVenueInfo(k, t){
+  const d = liveData()['s' + k] || {}, secs = (d.core && d.core.sections) || d.sections || [];
+  let lab = '', st = -99; for(const s of secs){ if(s.t <= t){ lab = s.label || ''; st = s.t; } }
+  const hot = /drop|chorus/i.test(lab);
+  return {inten:hot ? .85 : /build/i.test(lab) ? .65 : .45, dropT:hot ? st : -99};
 }
 const lvSun = () => sprite('lsun', 256, 256, (x, w) => { const g = x.createLinearGradient(0, 0, 0, w); g.addColorStop(0, '#ffe14a'); g.addColorStop(1, '#ff4f8b'); x.fillStyle = g; x.beginPath(); x.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); x.fill(); x.globalCompositeOperation = 'destination-out'; for(let k = 0; k < 7; k++) x.fillRect(0, w * .55 + k * k * 2.6 + k * 6, w, 3 + k * 1.6); });
-const lvCloud = v => sprite('lcloud' + v, 256, 116, (x, w, h) => { const R = rng('cl' + v), c = v ? [52, 46, 78] : [150, 96, 140];
-  for(let i = 0; i < 9; i++){ const cx = w * (.18 + R() * .64), cy = h * (.45 + R() * .25), r = h * (.28 + R() * .22), g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, rgb(c, .95)); g.addColorStop(.7, rgb(c, .7)); g.addColorStop(1, rgb(c, 0)); x.fillStyle = g; x.fillRect(0, 0, w, h); } });
 const lvSky = (key, stops) => sprite(key, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-function lvBolt(x0, y0, y1, spread){
-  const pts = []; let x = x0, y = y0;
-  while(y < y1){ pts.push([x, y]); y += 18 + Math.random() * 28; x += (Math.random() - .5) * spread; }
-  pts.push([x, y1]); LV.bolts.push({pts, t0:performance.now()}); if(LV.bolts.length > 6) LV.bolts.shift();
+// soft, puffy storm clouds: lit on top, dark underneath. 4 shapes in many colors (painted once, then copied)
+const LV_TONES = {dusk:[[255, 176, 200], [156, 92, 150], [58, 28, 78]], storm:[[128, 128, 170], [58, 54, 86], [14, 12, 28]], night:[[96, 126, 176], [32, 42, 74], [5, 8, 20]],
+  violet:[[178, 136, 230], [74, 46, 116], [15, 8, 30]], moon:[[206, 218, 245], [74, 94, 136], [10, 18, 40]], blood:[[214, 96, 116], [100, 26, 48], [22, 4, 10]], gold:[[255, 232, 170], [236, 136, 96], [96, 42, 64]]};
+const lvCloud = (v, tone) => sprite('lcl' + v + tone, 320, 150, (x, w, h) => {
+  const R = rng('cloud' + v), T = LV_TONES[tone] || LV_TONES.storm;
+  for(let i = 0; i < 34; i++){
+    const f = R(), s = Math.sin(f * Math.PI), cx = w * (.12 + f * .76), cy = h * (.7 - s * R() * .34), r = h * (.1 + R() * .2) * (.6 + s * .6);
+    const g = x.createRadialGradient(cx - r * .25, cy - r * .4, r * .05, cx, cy, r);
+    g.addColorStop(0, rgb(T[0], .7)); g.addColorStop(.45, rgb(T[1], .6)); g.addColorStop(1, rgb(T[1], 0));
+    x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  x.globalCompositeOperation = 'source-atop';
+  const g2 = x.createLinearGradient(0, h * .3, 0, h); g2.addColorStop(0, rgb(T[2], 0)); g2.addColorStop(1, rgb(T[2], .92)); x.fillStyle = g2; x.fillRect(0, 0, w, h);
+});
+// a row of clouds drifting with the wind (split pushes them apart from the middle: the storm breaking)
+function lvClouds(W, y, h, n, speed, tone, alpha, seed, now, split){
+  if(alpha <= .01) return;
+  ctx.globalAlpha = Math.min(1, alpha); const span = W + h * 4;
+  for(let i = 0; i < n; i++){
+    const off = (i * .618 + seed * .37) % 1, f = ((off + now * speed / 1e5) % 1 + 1) % 1, s = h * (1 + ((i * 7 + seed) % 4) * .14);
+    let x = f * span - h * 2; if(split) x += (x < W / 2 ? -split : split);
+    const yy = y + Math.sin(i * 2.7 + seed) * h * .2;
+    ctx.drawImage(lvCloud((i + seed) % 4, tone), x - s * 1.07, yy - s * .5, s * 2.13, s);
+  }
+  ctx.globalAlpha = 1;
+}
+// ---- lightning: forked bolts that flicker and strike twice, clouds that light up from inside, flashes, shockwaves ----
+function lvBolt(x0, y0, y1, spread, col, ground, branches){
+  const main = [], seg = Math.max(14, (y1 - y0) / 16); let x = x0, y = y0;
+  while(y < y1){ main.push([x, y]); y += seg * (.6 + Math.random() * .8); x += (Math.random() - .5) * spread; }
+  main.push([x, y1]);
+  const br = [];
+  for(let b = 0; b < branches && main.length > 5; b++){
+    const i = 2 + Math.floor(Math.random() * (main.length - 4)); let [bx, by] = main[i]; const dir = Math.random() < .5 ? -1 : 1, pts = [[bx, by]];
+    for(let q = 0, n = 4 + Math.random() * 5; q < n; q++){ bx += dir * (6 + Math.random() * spread * .5); by += seg * (.4 + Math.random() * .6); pts.push([bx, by]); }
+    br.push(pts);
+  }
+  LV.bolts.push({main, br, t0:performance.now(), col, ground, x, y:y1, life:380 + Math.random() * 240});
+  if(LV.bolts.length > 9) LV.bolts.shift();
+}
+function lvFlash(v){ LV.flash = Math.max(LV.flash, v); }
+function lvCloudFlash(x, y, s, col){ LV.lights.push({x, y, t0:performance.now(), s:s || 1, col:col || [200, 210, 255]}); if(LV.lights.length > 9) LV.lights.shift(); }
+function lvStrike(x, y0, y1, spread, col, big){
+  lvBolt(x, y0, y1, spread, col, true, big ? 3 : 1 + Math.floor(Math.random() * 2));
+  lvCloudFlash(x, y0 + (y1 - y0) * .1, big ? 1.4 : 1, col); lvFlash(big ? .7 : .3);
+}
+function lvDrawLights(now, calm){
+  compact(LV.lights, l => now - l.t0 < 520);
+  if(!LV.lights.length) return;
+  ctx.globalCompositeOperation = 'lighter';
+  for(const l of LV.lights){ const e = (now - l.t0) / 520, a = (e < .15 ? 1 : e < .25 ? .4 : 1 - e) * (calm ? .45 : 1), s = Math.min(CW, CH) * .55 * l.s; ctx.globalAlpha = clamp(a, 0, 1) * .55; ctx.drawImage(glowSprite(l.col), l.x - s, l.y - s * .6, s * 2, s * 1.2); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 function lvDrawBolts(now, calm, col){
-  compact(LV.bolts, b => now - b.t0 < 420);
-  ctx.lineJoin = 'round';
+  compact(LV.bolts, b => now - b.t0 < b.life);
+  if(!LV.bolts.length) return;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+  const path = pts => { ctx.beginPath(); for(let i = 0; i < pts.length; i++) i ? ctx.lineTo(pts[i][0], pts[i][1]) : ctx.moveTo(pts[i][0], pts[i][1]); };
   for(const b of LV.bolts){
-    const a = 1 - (now - b.t0) / 420;
-    if(!calm){ ctx.fillStyle = `rgba(200,190,255,${a * .15})`; ctx.fillRect(0, 0, CW, CH); } // flashes only with full lights
-    ctx.strokeStyle = rgb(col, a); ctx.lineWidth = 5 * a + 1; ctx.beginPath(); b.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
-    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 1.6; ctx.stroke();
+    const e = (now - b.t0) / b.life, a = clamp(e < .12 ? 1 : e < .22 ? .3 : e < .34 ? .95 : (1 - e) * 1.4, 0, 1), c = b.col || col; // strike, flicker, strike again, fade
+    path(b.main); ctx.strokeStyle = rgb(c, a * .16); ctx.lineWidth = 20; ctx.stroke(); ctx.strokeStyle = rgb(c, a * .55); ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 2.2; ctx.stroke();
+    for(const p of b.br){ path(p); ctx.strokeStyle = rgb(c, a * .4); ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${a * .7})`; ctx.lineWidth = 1.1; ctx.stroke(); }
+    if(b.ground){ const g = 150 * a; ctx.globalAlpha = a * .9; ctx.drawImage(glowSprite(c), b.x - g, b.y - g * .45, g * 2, g * .9); ctx.globalAlpha = 1; }
+  }
+  ctx.restore();
+}
+function lvWave(x, y, col){ LV.waves.push({x, y, col, t0:performance.now()}); if(LV.waves.length > 6) LV.waves.shift(); }
+function lvDrawWaves(now){
+  compact(LV.waves, w => now - w.t0 < 900);
+  for(const w of LV.waves){ const e = (now - w.t0) / 900, r = 10 + e * Math.max(CW, CH) * .8; ctx.strokeStyle = rgb(w.col, (1 - e) * .75); ctx.lineWidth = 3 + (1 - e) * 14; ctx.beginPath(); ctx.ellipse(w.x, w.y, r, r * .42, 0, 0, Math.PI * 2); ctx.stroke(); }
+}
+// rain in two layers (far and near), with little splashes on the ground
+function lvRain(W, H, dt, amt, slant, floorY){
+  if(!LV.rain) LV.rain = Array.from({length:280}, () => ({x:Math.random() * 1.4 - .2, y:Math.random(), v:.75 + Math.random() * .6, z:Math.random()}));
+  const n = Math.floor(LV.rain.length * clamp(amt, 0, 1) * (FXQ === 'high' ? 1 : .45)); if(!n) return;
+  const now = performance.now(); ctx.lineCap = 'round';
+  for(let pass = 0; pass < 2; pass++){
+    ctx.strokeStyle = pass ? 'rgba(200,215,255,.5)' : 'rgba(150,170,230,.22)'; ctx.lineWidth = pass ? 1.7 : 1; ctx.beginPath();
+    for(let i = 0; i < n; i++){
+      const r = LV.rain[i], near = r.z > .62; if(near !== !!pass) continue;
+      r.y += r.v * (near ? 2.4 : 1.5) * dt; r.x += slant * dt * (near ? 1.3 : .8);
+      if(r.y > 1){ if(near && floorY && LV.splash.length < 70) LV.splash.push({x:r.x * W, y:floorY + Math.random() * (H - floorY), t0:now}); r.y = -.08; r.x = Math.random() * 1.4 - .2; }
+      const L = near ? 34 : 16, x = r.x * W, y = r.y * H; ctx.moveTo(x, y); ctx.lineTo(x + slant * L, y + L);
+    }
+    ctx.stroke();
+  }
+  if(LV.splash.length){
+    compact(LV.splash, s => now - s.t0 < 260); ctx.strokeStyle = 'rgba(200,215,255,.45)'; ctx.lineWidth = 1; ctx.beginPath();
+    for(const s of LV.splash){ const r = 2 + (now - s.t0) / 260 * 9; ctx.moveTo(s.x + r, s.y); ctx.ellipse(s.x, s.y, r, r * .3, 0, 0, Math.PI * 2); }
+    ctx.stroke();
   }
 }
-function lvRain(W, H, dt, amt, slant){
-  if(!LV.rain) LV.rain = Array.from({length:180}, () => ({x:Math.random() * 1.2, y:Math.random(), v:.8 + Math.random() * .6}));
-  const n = Math.floor(LV.rain.length * clamp(amt, 0, 1) * (FXQ === 'high' ? 1 : .5));
-  ctx.strokeStyle = 'rgba(170,190,255,.32)'; ctx.lineWidth = 1.2; ctx.beginPath();
-  for(let i = 0; i < n; i++){ const r = LV.rain[i]; r.y += r.v * dt * 1.8; r.x += slant * dt; if(r.y > 1){ r.y = -.05; r.x = Math.random() * 1.2; } if(r.x < -.1) r.x += 1.2; ctx.moveTo(r.x * W, r.y * H); ctx.lineTo(r.x * W + slant * 30, r.y * H + 22); }
+// wind: fast thin streaks
+function lvWind(W, H, dt, amt, dir, y0, y1){
+  if(!LV.wind) LV.wind = Array.from({length:40}, () => ({x:Math.random(), y:Math.random(), v:.6 + Math.random(), l:.04 + Math.random() * .1}));
+  const n = Math.floor(40 * clamp(amt, 0, 1)); if(!n) return;
+  ctx.strokeStyle = 'rgba(220,225,255,.14)'; ctx.lineWidth = 1.3; ctx.beginPath();
+  for(let i = 0; i < n; i++){ const w = LV.wind[i]; w.x += dir * w.v * dt * (1 + amt); if(w.x > 1.15) w.x -= 1.3; if(w.x < -.15) w.x += 1.3; const x = w.x * W, y = y0 + w.y * (y1 - y0); ctx.moveTo(x, y); ctx.lineTo(x - dir * w.l * W, y + Math.sin(x * .01) * 4); }
   ctx.stroke();
 }
 function lvFirework(list, x, y, col, n){
@@ -5764,114 +5866,262 @@ function lvCrowd(now, o, k){
     ctx.globalCompositeOperation = 'source-over';
   }
 }
+// the stage: two light towers with moving heads that sweep beams into the storm
+const lvTruss = () => sprite('ltruss', 36, 512, (x, w, h) => { x.strokeStyle = '#1c1a34'; x.lineWidth = 4; x.strokeRect(4, 0, w - 8, h); x.lineWidth = 2; x.beginPath(); for(let y = 0; y < h; y += 28){ x.moveTo(4, y); x.lineTo(w - 4, y + 28); x.moveTo(w - 4, y); x.lineTo(4, y + 28); } x.stroke(); x.strokeStyle = 'rgba(130,120,190,.35)'; x.lineWidth = 1; x.strokeRect(5, 0, w - 10, h); });
+function lvRig(W, H, now, o, col, tilt, calm){
+  const top = H * .12, hgt = H - top, tw = Math.max(18, W * .02), lit = .05 + o.pulse * (calm ? .05 : .15) + (o.inten || .5) * .06;
+  const lamps = [];
+  [W * .035, W * .965].forEach((tx, ti) => { const rot = (ti ? -1 : 1) * tilt; for(let i = 0; i < 3; i++){ const hh = hgt - 30 - i * H * .1; lamps.push({x:tx + hh * Math.sin(rot), y:H - hh * Math.cos(rot), ti, i}); } });
+  ctx.globalCompositeOperation = 'lighter';
+  for(const l of lamps){ const a = Math.PI + (l.ti ? -1 : 1) * (.45 + Math.sin(now / (900 + l.i * 170) + l.i * 1.7 + l.ti * 2) * .35 + tilt * 3); ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(a); ctx.globalAlpha = clamp(lit * (l.i === 1 ? 1.2 : 1), 0, .5); ctx.drawImage(beamSprite(l.i === 1 ? [255, 255, 255] : col), -40, 0, 80, Math.max(W, H) * .9); ctx.restore(); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  [W * .035, W * .965].forEach((tx, ti) => { ctx.save(); ctx.translate(tx, H); ctx.rotate((ti ? -1 : 1) * tilt); ctx.drawImage(lvTruss(), -tw / 2, -hgt, tw, hgt + 4); ctx.restore(); });
+  for(const l of lamps){ ctx.fillStyle = '#0c0a18'; ctx.fillRect(l.x - 9, l.y - 7, 18, 14); ctx.drawImage(dotSprite(col), l.x - 7, l.y - 7, 14, 14); }
+}
+function lvVignette(W, H, a){
+  ctx.fillStyle = grad('lvvig' + W + 'x' + H, () => { const g = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .5, Math.max(W, H) * .78); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.75)'); return g; });
+  ctx.globalAlpha = a; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+}
+// on top of everything: shockwaves, the lightning flash (only with full lights) and a dark edge around the picture
+function lvPost(W, H, dt, calm){
+  lvDrawWaves(performance.now());
+  if(LV.flash > .01){ if(!calm){ ctx.fillStyle = `rgba(225,230,255,${Math.min(.5, LV.flash * .38)})`; ctx.fillRect(0, 0, W, H); } LV.flash *= Math.exp(-dt * 7); }
+  lvVignette(W, H, .8);
+}
+// a drop: the music hits, so the storm hits too
+function lvDrop(k){
+  const W = CW, H = CH;
+  if(k === 4){ lvWave(W / 2, H * .45, [141, 255, 200]); return; } // the eye stays calm: just a soft ripple
+  const col = [[230, 210, 255], [170, 230, 255], [210, 160, 255], [200, 230, 255], [255, 220, 130]][k - 1], n = k === 2 || k === 5 ? 4 : 2;
+  for(let i = 0; i < n; i++) lvStrike(W * (.08 + Math.random() * .84), 0, H * (.6 + Math.random() * .25), 90, col, i === 0);
+  lvWave(W / 2, H * .55, col); LV.shake = Math.max(LV.shake, k === 5 ? 18 : 12); lvFlash(1);
+  if(k === 3) LV.funnel = 1;
+  if(k === 5) lvCrackGrow(4);
+}
+// the very first beat of a song: the storm bursts open
+function lvSongBurst(k){
+  const W = CW, H = CH, col = hexToRgb(LIVE_SONGS[k - 1].col);
+  if(k === 4){ lvWave(W / 2, H * .45, [141, 255, 200]); return; }
+  for(let i = 0; i < 3; i++) lvStrike(W * (.15 + i * .35 + (Math.random() - .5) * .1), 0, H * .75, 90, col, i === 1);
+  lvWave(W / 2, H * .5, col); LV.shake = Math.max(LV.shake, 14); lvFlash(1);
+}
+// ⚡ Stormbreaker: golden cracks that spread across the sky
+function lvCrackGrow(n){
+  const W = CW, H = CH, now = performance.now();
+  for(let i = 0; i < n; i++){
+    const from = LV.net.length && Math.random() < .75 ? LV.net[Math.floor(Math.random() * LV.net.length)] : null;
+    let x = from ? from.x2 : W * (.15 + Math.random() * .7), y = from ? from.y2 : H * (.05 + Math.random() * .35); const a = Math.random() * 6.283;
+    for(let q = 0; q < 4; q++){ const nx = x + Math.cos(a + (Math.random() - .5) * 1.2) * (20 + Math.random() * 40), ny = y + Math.sin(a + (Math.random() - .5) * 1.2) * (14 + Math.random() * 30); LV.net.push({x1:x, y1:y, x2:nx, y2:ny, t0:now}); x = nx; y = ny; }
+  }
+  if(LV.net.length > 260) LV.net.splice(0, LV.net.length - 260);
+}
+function lvPalm(x0, y0, h, bend){
+  ctx.strokeStyle = '#0a0216'; ctx.lineCap = 'round'; ctx.lineWidth = h * .045;
+  const tx = x0 + bend * h * .5, ty = y0 - h;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + bend * h * .1, y0 - h * .55, tx, ty); ctx.stroke();
+  ctx.lineWidth = h * .03;
+  for(let i = 0; i < 7; i++){ const a = -Math.PI / 2 + (i - 3) * .42 + bend * .9, L = h * (.42 + (i % 2) * .08), ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * .55 + L * .35; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * L * .6, ty + Math.sin(a) * L * .6 - L * .1, ex, ey); ctx.stroke(); }
+}
+const lvCity = lit => sprite('lcity' + (lit ? 1 : 0), 1024, 128, (x, w, h) => {
+  const R = rng('city'); let px = 0;
+  while(px < w){ const bw = 20 + R() * 50, bh = 30 + R() * 90; x.fillStyle = lit ? '#3a4a80' : '#04050c'; x.fillRect(px, h - bh, bw, bh);
+    if(!lit) for(let wy = h - bh + 6; wy < h - 4; wy += 9) for(let wx = px + 4; wx < px + bw - 4; wx += 7) if(R() < .22){ x.fillStyle = R() < .7 ? 'rgba(255,220,140,.75)' : 'rgba(120,220,255,.7)'; x.fillRect(wx, wy, 3, 4); }
+    if(R() < .25){ x.fillStyle = lit ? '#3a4a80' : '#04050c'; x.fillRect(px + bw / 2 - 1, h - bh - 18, 2, 18); x.fillStyle = '#ff3b5c'; x.fillRect(px + bw / 2 - 2, h - bh - 20, 4, 3); }
+    px += bw + 2 + R() * 6; }
+});
+const lvMountains = () => sprite('lmtn', 512, 128, (x, w, h) => { const R = rng('lm'); x.fillStyle = '#12042a'; x.beginPath(); x.moveTo(0, h); let px = 0; while(px < w){ x.lineTo(px, h - 20 - R() * 90); px += 30 + R() * 50; } x.lineTo(w, h); x.fill(); });
+const lvStarsSprite = () => sprite('lstars', 512, 512, (x, w) => { const R = rng('st'); for(let i = 0; i < 300; i++){ const a = R() * 6.28, r = Math.sqrt(R()) * w / 2, s = R() < .1 ? 2 : 1; x.fillStyle = `rgba(255,255,255,${.3 + R() * .7})`; x.fillRect(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, s, s); } });
+// the 5 music videos. o = {pulse, bar, beat, prog (0-1 through the song), inten (how loud), hype, calm (no flashes)}
 function liveScene(k, t, now, dt, o){
-  const W = CW, H = CH, P = o.pulse;
+  const W = CW, H = CH, P = o.pulse, nb = o.bar !== LV.lastBar && o.bar >= 0, nbeat = o.beat !== LV.lastBeat && o.beat >= 0;
+  LV.lastBar = o.bar; LV.lastBeat = o.beat;
   ctx.save();
+  if(LV.shake > .3 && !o.calm){ ctx.translate(W / 2, H / 2); ctx.scale(1.04, 1.04); ctx.translate(-W / 2 + (Math.random() - .5) * LV.shake, -H / 2 + (Math.random() - .5) * LV.shake); }
+  LV.shake = Math.max(0, LV.shake - dt * 30); LV.tilt = 0;
   if(k === 1){
-    // 🌥️ Gathering Clouds: a synthwave sunset that slowly turns into a storm
-    const hz = H * .62, dark = clamp((o.prog - .15) * 1.4, 0, 1);
+    // 🌥️ Gathering Clouds: a synthwave sunset… and a storm front slowly rolling over it
+    const st = lvSmooth(clamp((o.prog - .06) / .72, 0, 1)), hz = H * .62, col = [230, 210, 255];
     ctx.drawImage(lvSky('lsky1a', [[0, '#1a0638'], [.5, '#7a1f6e'], [.85, '#ff5f7a'], [1, '#ffb15a']]), 0, 0, W, hz);
-    if(dark > 0){ ctx.globalAlpha = dark * .9; ctx.drawImage(lvSky('lsky1b', [[0, '#04030a'], [.6, '#1d1838'], [1, '#4a3a62']]), 0, 0, W, hz); ctx.globalAlpha = 1; }
-    const sr = Math.min(W, H) * .18 * (1 + P * .04), sy = hz - sr * (1.4 - dark * 1.2);
-    ctx.globalAlpha = 1 - dark * .7; ctx.drawImage(glowSprite([255, 90, 140]), W / 2 - sr * 2.2, sy - sr * 2.2, sr * 4.4, sr * 4.4); ctx.drawImage(lvSun(), W / 2 - sr, sy - sr, sr * 2, sr * 2);
-    const n = 5 + Math.floor(dark * (FXQ === 'high' ? 12 : 6));
-    for(let i = 0; i < n; i++){ const sp = .5 + (i % 3) * .35, x = ((i * .618 + now / 90000 * sp + o.prog * .3) % 1.5 - .25) * W, y = H * (.03 + (i % 5) * .06), r = W * (.11 + (i % 4) * .035); ctx.globalAlpha = .5 + dark * .4; ctx.drawImage(lvCloud(dark > .5 ? 1 : 0), x - r, y - r * .45, r * 2, r * .9); }
-    ctx.globalAlpha = 1;
-    ctx.drawImage(sprite('lmtn', 512, 128, (x, w, h) => { const R = rng('lm'); x.fillStyle = '#12042a'; x.beginPath(); x.moveTo(0, h); let px = 0; while(px < w){ x.lineTo(px, h - 20 - R() * 90); px += 30 + R() * 50; } x.lineTo(w, h); x.fill(); }), 0, hz - H * .15, W, H * .15);
+    if(st > 0){ ctx.globalAlpha = st * .94; ctx.drawImage(lvSky('lsky1b', [[0, '#05040c'], [.55, '#1d1838'], [1, '#463660']]), 0, 0, W, hz); ctx.globalAlpha = 1; }
+    const sr = Math.min(W, H) * .2 * (1 + P * .03), sy = hz - sr * (1.25 - st * 1.05);
+    ctx.globalAlpha = clamp(1 - st * .85, 0, 1); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowSprite([255, 90, 140]), W / 2 - sr * 2.6, sy - sr * 2.6, sr * 5.2, sr * 5.2); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(lvSun(), W / 2 - sr, sy - sr, sr * 2, sr * 2); ctx.globalAlpha = 1;
+    lvClouds(W, H * .32, H * .07, 7, 1.5, 'dusk', .6 * (1 - st), 1, now);
+    const fy = -H * .28 + st * H * .44, dk = Math.min(1, st * 2);
+    if(fy > 0){ ctx.fillStyle = `rgba(7,5,16,${.92 * dk})`; ctx.fillRect(0, 0, W, fy + 2); }
+    lvClouds(W, fy, H * .17, 9, -2 - st * 5, 'storm', .95 * dk, 2, now);
+    lvClouds(W, fy + H * .08, H * .12, 8, -3 - st * 7, 'storm', .9 * dk, 3, now);
+    if(nb && st > .2){ if(o.prog > .5 && (o.bar % 2 === 0 || o.inten > .7)) lvStrike(W * (.1 + Math.random() * .8), Math.max(0, fy), hz * (.85 + Math.random() * .15), 60, col, false); else if(Math.random() < .75) lvCloudFlash(W * (.1 + Math.random() * .8), Math.max(10, fy), .8); }
+    lvDrawLights(now, o.calm);
+    ctx.drawImage(lvMountains(), 0, hz - H * .15, W, H * .15);
+    const bend = (.05 + st * .3) * (1 + Math.sin(now / 650) * .35), ph = Math.min(H * .3, W * .2);
+    lvPalm(W * .1, hz + 6, ph, bend); lvPalm(W * .17, hz + 4, ph * .7, bend * 1.1); lvPalm(W * .88, hz + 6, ph * .9, bend); lvPalm(W * .95, hz + 8, ph * 1.05, bend * .9);
     ctx.fillStyle = '#08021a'; ctx.fillRect(0, hz, W, H - hz);
-    ctx.strokeStyle = `rgba(255,95,170,${.45 + P * .4})`; ctx.lineWidth = 1.5; ctx.beginPath();
+    if(st < .9){ ctx.globalAlpha = (1 - st) * .5; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowSprite([255, 90, 140]), W / 2 - sr * 1.2, hz - sr * .2, sr * 2.4, sr * 1.6); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    const gl = .4 + P * .4 + LV.flash * .6, gc = [Math.round(255 - st * 120), Math.round(95 + st * 60), Math.round(170 + st * 85)];
+    ctx.strokeStyle = rgb(gc, Math.min(1, gl)); ctx.lineWidth = 1.5; ctx.beginPath();
     for(let q = -12; q <= 12; q++){ ctx.moveTo(W / 2 + q * W * .02, hz); ctx.lineTo(W / 2 + q * W * .16, H); }
     const roll = o.bar >= 0 ? (o.inBar + o.frac) / 4 : (now / 2000) % 1;
     for(let q = 0; q < 12; q++){ const f = (q + roll) / 12, y = hz + (H - hz) * f * f; ctx.moveTo(0, y); ctx.lineTo(W, y); }
     ctx.stroke();
-    if(o.prog > .5 && o.bar !== LV.lastBar && o.bar >= 0){ LV.lastBar = o.bar; if(o.bar % 2 === 0 || o.inten > .75) lvBolt(W * (.1 + Math.random() * .8), 0, hz * (.7 + Math.random() * .3), 60); }
-    lvDrawBolts(now, o.calm, [230, 210, 255]);
-    if(o.prog > .7) lvRain(W, H, dt, (o.prog - .7) / .3, -.1);
+    lvDrawBolts(now, o.calm, col);
+    lvWind(W, H, dt, (st - .25) * 1.4, -1, H * .1, H * .9);
+    if(o.prog > .6) lvRain(W, H, dt, (o.prog - .6) / .3, -.3, hz + 4);
   } else if(k === 2){
-    // ⛈️ Thunder Run: racing down a night road through the rain, thunder on every bar
-    const hz = H * .44, sp = 1 + o.inten * 1.6 + P * .4, cx = W / 2 + Math.sin(now / 2600) * W * .03;
+    // ⛈️ Thunder Run: racing through a thunderstorm at night. Lightning on every bar… and on EVERY BEAT of a drop
+    const hz = H * .46, hot = o.inten > .72, sp = 1 + o.inten * 1.8 + P * .4, cx = W / 2 + Math.sin(now / 2600) * W * .03, col = [170, 230, 255];
     LV.road = (LV.road + dt * sp) % 1000;
-    ctx.drawImage(lvSky('lsky2', [[0, '#010208'], [.7, '#0a1a3a'], [1, '#14386a']]), 0, 0, W, hz);
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45 + P * .3; ctx.drawImage(glowSprite([62, 160, 255]), W * .1, hz - H * .12, W * .8, H * .24); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(lvSky('lsky2', [[0, '#010208'], [.6, '#0a1a3a'], [1, '#1b4a80']]), 0, 0, W, hz);
+    lvClouds(W, H * .03, H * .13, 9, -6 - o.inten * 10, 'night', .95, 4, now);
+    lvClouds(W, H * .15, H * .1, 8, -9 - o.inten * 14, 'night', .85, 5, now);
+    if(nb || (hot && nbeat)){ const side = Math.random() < .5 ? -1 : 1; lvStrike(cx + side * W * (.15 + Math.random() * .35), H * .08, hz + (H - hz) * (.05 + Math.random() * .25), 70, col, hot && nb); }
+    lvDrawLights(now, o.calm);
+    ctx.drawImage(lvCity(false), 0, hz - H * .12, W, H * .12);
+    if(LV.flash > .05){ ctx.globalAlpha = Math.min(1, LV.flash * (o.calm ? .3 : .7)); ctx.drawImage(lvCity(true), 0, hz - H * .12, W, H * .12); ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + P * .3; ctx.drawImage(glowSprite([62, 160, 255]), W * .1, hz - H * .1, W * .8, H * .2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#03040a'; ctx.fillRect(0, hz, W, H - hz);
     ctx.fillStyle = '#0b0d18'; ctx.beginPath(); ctx.moveTo(cx - W * .015, hz); ctx.lineTo(cx + W * .015, hz); ctx.lineTo(cx + W * .75, H); ctx.lineTo(cx - W * .75, H); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = `rgba(62,240,255,${.55 + P * .45})`; ctx.lineWidth = 2 + P * 2; ctx.beginPath(); ctx.moveTo(cx - W * .015, hz); ctx.lineTo(cx - W * .75, H); ctx.moveTo(cx + W * .015, hz); ctx.lineTo(cx + W * .75, H); ctx.stroke();
+    if(hot){ // electricity crackling along the edges of the road
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(200,245,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for(const sd of [-1, 1]){ for(let q = 0; q <= 12; q++){ const f = q / 12, x = cx + sd * (W * .015 + f * W * .735) + (Math.random() - .5) * 10 * f, y = hz + (H - hz) * f; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } }
+      ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.globalCompositeOperation = 'lighter';
     for(let q = 0; q < 10; q++){
       const z = (q / 10 + LV.road * .9) % 1, f = z * z, y = hz + (H - hz) * f, w = 2 + f * 10;
       ctx.fillStyle = 'rgba(255,230,150,.85)'; ctx.fillRect(cx - w / 2, y, w, (H - hz) * (.02 + f * .12));
       const lx = W * .015 + f * W * .9, ly = y - (H - hz) * (.05 + f * .6), s = 4 + f * 40;
-      ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowSprite([120, 220, 255]), cx - lx - s, ly - s, s * 2, s * 2); ctx.drawImage(glowSprite([120, 220, 255]), cx + lx - s, ly - s, s * 2, s * 2); ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(glowSprite([120, 220, 255]), cx - lx - s, ly - s, s * 2, s * 2); ctx.drawImage(glowSprite([120, 220, 255]), cx + lx - s, ly - s, s * 2, s * 2);
+      ctx.globalAlpha = .25; ctx.drawImage(glowSprite([120, 220, 255]), cx - lx - s * .3, y, s * .6, s * 2.5); ctx.drawImage(glowSprite([120, 220, 255]), cx + lx - s * .3, y, s * .6, s * 2.5); ctx.globalAlpha = 1; // wet road reflections
     }
-    if(o.bar !== LV.lastBar && o.bar >= 0){ LV.lastBar = o.bar; lvBolt(W * (.1 + Math.random() * .8), 0, hz, 70); if(o.inten > .7) lvBolt(W * (.1 + Math.random() * .8), 0, hz * .8, 50); }
-    lvDrawBolts(now, o.calm, [170, 230, 255]);
-    lvRain(W, H, dt, .6 + o.inten * .4, -.25);
-  } else if(k === 3){
-    // 🌪️ Vortex: a giant spinning tornado with debris flying around it
-    const gy = H * .82, cx = W / 2 + Math.sin(now / 2400) * W * .07, N = FXQ === 'high' ? 26 : 16, spin = now / 1000 * (1.2 + o.inten * 1.5);
-    ctx.drawImage(lvSky('lsky3', [[0, '#050309'], [.5, '#1c1030'], [.8, '#3a2448'], [1, '#0a0a0a']]), 0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + P * .3; ctx.drawImage(glowSprite([150, 90, 255]), cx - W * .3, H * .05, W * .6, H * .6); ctx.globalAlpha = 1;
-    for(let i = 0; i < N; i++){
-      const f = i / (N - 1), y = gy - f * H * .78, rx = W * (.025 + f * f * .3) * (1 + P * .04), wob = Math.sin(spin * 1.3 + f * 4) * W * .03 * f, a0 = spin * (2 - f) + i;
-      ctx.strokeStyle = `rgba(${Math.round(180 + f * 40)},${Math.round(140 + f * 30)},255,${.12 + f * .25})`; ctx.lineWidth = 2 + f * 5;
-      ctx.beginPath(); ctx.ellipse(cx + wob, y, rx, rx * .2, 0, a0, a0 + Math.PI * 1.4); ctx.stroke();
-    }
+    if(o.inten > .6){ ctx.strokeStyle = `rgba(200,230,255,${(o.inten - .6) * .5})`; ctx.lineWidth = 1.5; ctx.beginPath(); for(let i = 0; i < 18; i++){ const a = i / 18 * 6.283 + now / 3000, r0 = ((now / 260 + i * .37) % 1) * Math.max(W, H) * .6; ctx.moveTo(cx + Math.cos(a) * r0, hz + Math.sin(a) * r0 * .5); ctx.lineTo(cx + Math.cos(a) * (r0 + 60), hz + Math.sin(a) * (r0 + 60) * .5); } ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over';
-    if(!LV.debris) LV.debris = Array.from({length:70}, () => ({a:Math.random() * 6.28, h:Math.random(), s:2 + Math.random() * 5}));
-    ctx.fillStyle = 'rgba(20,12,30,.9)';
-    for(const d of LV.debris){ d.a += dt * (3 - d.h * 1.8) * (1 + o.inten); d.h += dt * .04; if(d.h > 1) d.h = 0; const rx = W * (.04 + d.h * d.h * .34); ctx.fillRect(cx + Math.cos(d.a) * rx, gy - d.h * H * .78 + Math.sin(d.a) * rx * .2, d.s, d.s * .7); }
-    if(o.bar !== LV.lastBar && o.bar >= 0){ LV.lastBar = o.bar; if(o.inten > .55 || o.bar % 2 === 0) lvBolt(cx + (Math.random() - .5) * W * .3, H * .05, gy * (.6 + Math.random() * .3), 50); }
-    lvDrawBolts(now, o.calm, [200, 150, 255]);
-    ctx.fillStyle = '#05040a'; ctx.fillRect(0, gy, W, H - gy);
+    lvDrawBolts(now, o.calm, col);
+    lvRain(W, H, dt, .65 + o.inten * .35, -.35, hz + 6);
+  } else if(k === 3){
+    // 🌪️ Vortex: a giant tornado… and the stage is being pulled into it, piece by piece
+    const gy = H * .8, cx = W / 2 + Math.sin(now / 2400) * W * .06, spin = now / 1000 * (1.1 + o.inten * 1.6), pull = clamp(o.prog * 1.25, 0, 1), top = H * .13, col = [210, 160, 255];
+    LV.funnel = Math.max(0, LV.funnel - dt * 1.2); const fk = 1 + LV.funnel * .35 + P * .04;
+    LV.tilt = pull * .09 + Math.sin(now / 260) * .008 * pull;
+    ctx.drawImage(lvSky('lsky3', [[0, '#050309'], [.5, '#1c1030'], [.8, '#3a2448'], [1, '#0a0a0a']]), 0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .3 + P * .3; ctx.drawImage(glowSprite([150, 90, 255]), cx - W * .32, H * .02, W * .64, H * .6); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    for(let i = 0, n = FXQ === 'high' ? 18 : 11; i < n; i++){ const a = spin * .35 + i * 2.39996, r = W * (.05 + i * .03), s = W * (.09 + i * .006); ctx.globalAlpha = .9; ctx.drawImage(lvCloud(i % 4, 'violet'), cx + Math.cos(a) * r - s, top - H * .04 + Math.sin(a) * r * .3 - s * .47, s * 2, s * .94); }
+    ctx.globalAlpha = 1;
+    const axis = f => cx + Math.sin(spin * .6 + f * 3.2) * W * .045 * f, wid = f => W * (.025 + Math.pow(f, 2.2) * .26) * fk;
+    ctx.fillStyle = grad('lv3body' + H, () => { const g = ctx.createLinearGradient(0, top, 0, gy); g.addColorStop(0, 'rgba(64,44,96,.96)'); g.addColorStop(1, 'rgba(28,18,44,.92)'); return g; });
+    ctx.beginPath(); for(let i = 0; i <= 20; i++){ const f = 1 - i / 20; ctx.lineTo(axis(f) - wid(f), gy - f * (gy - top)); } for(let i = 20; i >= 0; i--){ const f = 1 - i / 20; ctx.lineTo(axis(f) + wid(f), gy - f * (gy - top)); } ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for(let i = 0, N = FXQ === 'high' ? 30 : 18; i < N; i++){ const f = i / (N - 1), y = gy - f * (gy - top), rx = wid(f), a0 = spin * (2.4 - f * 1.4) + i * .9; ctx.strokeStyle = `rgba(${190 + f * 50 | 0},${150 + f * 40 | 0},255,${.08 + f * .16})`; ctx.lineWidth = 2 + f * 6; ctx.beginPath(); ctx.ellipse(axis(f), y, rx, rx * .18 + 2, 0, a0, a0 + 2.2); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+    for(let i = 0; i < 12; i++){ const f = (i + .5) / 12, y = gy - f * (gy - top), sd = i % 2 ? 1 : -1, w = wid(f), s = w * .7 + 20, x = axis(f) + sd * w * (.85 + Math.sin(spin * 2 + i) * .1); ctx.globalAlpha = .7; ctx.drawImage(lvCloud(i % 4, 'violet'), x - s, y - s * .45, s * 2, s * .9); }
+    ctx.globalAlpha = 1;
+    if(nb && (o.inten > .5 || o.bar % 2 === 0)){ const f = .3 + Math.random() * .6; lvBolt(axis(f) + (Math.random() - .5) * wid(f), top, gy - f * (gy - top) * .3, 50, col, false, 2); lvCloudFlash(axis(f), gy - f * (gy - top), 1, col); lvFlash(.25); }
+    lvDrawLights(now, o.calm); lvDrawBolts(now, o.calm, col);
+    // the stage gets pulled in: speakers, lights and truss pieces spiral up around the tornado
+    const maxD = Math.round((FXQ === 'high' ? 26 : 14) * (.25 + pull));
+    if(LV.debris.length < maxD && Math.random() < dt * (1 + pull * 5)) LV.debris.push({ph:0, x0:Math.random() < .5 ? W * (.05 + Math.random() * .15) : W * (.8 + Math.random() * .15), f:0, a:Math.random() * 6.28, kind:Math.floor(Math.random() * 4), s:.7 + Math.random() * .7, rot:Math.random() * 6});
+    for(const d of LV.debris){
+      if(d.ph === 0){ d.f += dt * .5; const e = Math.min(1, d.f); d.x = d.x0 + (axis(0) - d.x0) * e * e; d.y = gy + 6 - Math.sin(e * Math.PI) * 40; if(d.f >= 1){ d.ph = 1; d.f = 0; } }
+      else { d.f += dt * (.06 + o.inten * .06); d.a += dt * (3.2 - d.f * 1.8) * (1 + o.inten); const w = wid(d.f) * 1.25; d.x = axis(d.f) + Math.cos(d.a) * w; d.y = gy - d.f * (gy - top) + Math.sin(d.a) * w * .2; }
+      d.rot += dt * (2 + d.f * 4);
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot); const z = d.s * Math.min(1, W / 900) * (d.ph ? 1 - d.f * .5 : 1); ctx.scale(z, z);
+      ctx.fillStyle = '#120c1e'; ctx.strokeStyle = 'rgba(210,180,255,.5)'; ctx.lineWidth = 1.5;
+      if(d.kind === 0){ ctx.fillRect(-12, -18, 24, 36); ctx.strokeRect(-12, -18, 24, 36); ctx.strokeStyle = 'rgba(210,180,255,.6)'; ctx.beginPath(); ctx.arc(0, -7, 6, 0, 6.283); ctx.moveTo(8, 9); ctx.arc(0, 9, 8, 0, 6.283); ctx.stroke(); }
+      else if(d.kind === 1){ ctx.fillRect(-9, -12, 18, 22); ctx.drawImage(dotSprite(hexToRgb(LIVE_SONGS[2].col)), -9, 4, 18, 18); }
+      else if(d.kind === 2){ ctx.strokeRect(-30, -5, 60, 10); ctx.beginPath(); for(let q = -30; q < 30; q += 10){ ctx.moveTo(q, -5); ctx.lineTo(q + 10, 5); } ctx.stroke(); }
+      else { ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20); }
+      ctx.restore();
+    }
+    compact(LV.debris, d => d.ph === 0 || d.f < 1);
+    ctx.fillStyle = '#06040c'; ctx.fillRect(0, gy, W, H - gy);
+    for(let i = 0, n = FXQ === 'high' ? 10 : 6; i < n; i++){ const a = spin * 1.6 + i / n * 6.283, x = axis(0) + Math.cos(a) * W * .12 * fk, y = gy - 6 + Math.sin(a) * 10, s = W * .07; ctx.globalAlpha = .55; ctx.drawImage(lvCloud(i % 4, 'violet'), x - s, y - s * .45, s * 2, s * .9); }
+    ctx.globalAlpha = 1;
+    lvWind(W, H, dt, .5 + o.inten * .5, 1, H * .2, H * .85);
+    lvRain(W, H, dt, .25 + o.inten * .25, .6, gy);
   } else if(k === 4){
-    // 🌀 The Eye: the calm in the middle of the storm. Stars, the moon, northern lights. No flashes.
-    const p2 = P * .5, cx = W / 2, cy = H * .42;
+    // 🌀 The Eye: inside the eye of the storm. A ring of clouds all around, stars, the moon, northern lights and a calm sea. No flashes.
+    const p2 = P * .45, cx = W / 2, cy = H * .4, mx = W * .74, my = H * .2;
     ctx.drawImage(lvSky('lsky4', [[0, '#020512'], [.5, '#06183a'], [.8, '#0b2a4a'], [1, '#020610']]), 0, 0, W, H);
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(now / 90000);
-    ctx.drawImage(sprite('lstars', 512, 512, (x, w) => { const R = rng('st'); for(let i = 0; i < 260; i++){ const a = R() * 6.28, r = Math.sqrt(R()) * w / 2, s = R() < .1 ? 2 : 1; x.fillStyle = `rgba(255,255,255,${.3 + R() * .7})`; x.fillRect(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r, s, s); } }), -W * .6, -W * .6, W * 1.2, W * 1.2);
-    ctx.restore();
-    const mr = Math.min(W, H) * .06; ctx.drawImage(glowSprite([200, 220, 255]), W * .74 - mr * 3, H * .2 - mr * 3, mr * 6, mr * 6); ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.arc(W * .74, H * .2, mr, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(now / 90000); ctx.drawImage(lvStarsSprite(), -W * .6, -W * .6, W * 1.2, W * 1.2); ctx.restore();
+    const mr = Math.min(W, H) * .06; ctx.drawImage(glowSprite([200, 220, 255]), mx - mr * 4, my - mr * 4, mr * 8, mr * 8); ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(180,195,225,.35)'; for(const [dx, dy, rr] of [[-.3, -.2, .22], [.25, .3, .16], [.1, -.45, .1]]){ ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, rr * mr, 0, 6.283); ctx.fill(); }
     ctx.globalCompositeOperation = 'lighter';
-    for(let q = 0; q < 3; q++){
-      const c = [[56, 240, 160], [62, 200, 255], [150, 110, 255]][q], base = H * (.2 + q * .08); ctx.fillStyle = rgb(c, .09 + p2 * .06); ctx.beginPath();
-      for(let i = 0; i <= 20; i++){ const x = i / 20 * W, y = base + Math.sin(i * .5 + now / 1800 + q * 2) * H * .04; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-      for(let i = 20; i >= 0; i--) ctx.lineTo(i / 20 * W, base + H * .1 + Math.sin(i * .5 + now / 1800 + q * 2) * H * .03);
+    for(let q = 0; q < 4; q++){
+      const c = [[56, 240, 160], [62, 200, 255], [150, 110, 255], [255, 110, 200]][q], base = H * (.16 + q * .07); ctx.fillStyle = rgb(c, .08 + p2 * .06); ctx.beginPath();
+      for(let i = 0; i <= 24; i++){ const x = i / 24 * W, y = base + Math.sin(i * .5 + now / 1800 + q * 2) * H * .04; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      for(let i = 24; i >= 0; i--) ctx.lineTo(i / 24 * W, base + H * .12 + Math.sin(i * .45 + now / 1500 + q * 2) * H * .035);
       ctx.closePath(); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
-    const N = FXQ === 'high' ? 30 : 18, rot = now / 26000;
-    ctx.globalAlpha = .75; for(let i = 0; i < N; i++){ const a = rot + i / N * Math.PI * 2, x = cx + Math.cos(a) * W * .62, y = cy + Math.sin(a) * H * .55, r = W * .2; ctx.drawImage(lvCloud(1), x - r, y - r * .5, r * 2, r); } ctx.globalAlpha = 1;
-    ctx.strokeStyle = `rgba(141,255,138,${.12 + p2 * .25})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, W * .36 * (1 + p2 * .02), H * .3 * (1 + p2 * .02), 0, 0, Math.PI * 2); ctx.stroke();
+    const rot = now / 30000, nA = FXQ === 'high' ? 16 : 11, nB = FXQ === 'high' ? 13 : 9;
+    for(let i = 0; i < nB; i++){ const a = rot * .7 + i / nB * 6.283, s = W * .26; ctx.globalAlpha = .95; ctx.drawImage(lvCloud(i % 4, 'storm'), cx + Math.cos(a) * W * .62 - s, cy + Math.sin(a) * H * .6 - s * .47, s * 2, s * .94); }
+    for(let i = 0; i < nA; i++){ const a = rot + i / nA * 6.283, s = W * .2; ctx.globalAlpha = .9; ctx.drawImage(lvCloud(i % 4, 'moon'), cx + Math.cos(a) * W * .47 - s, cy + Math.sin(a) * H * .46 - s * .47, s * 2, s * .94); }
+    ctx.globalAlpha = 1;
+    if(nb && o.bar % 3 === 0){ const a = Math.random() * 6.283; lvCloudFlash(cx + Math.cos(a) * W * .62, cy + Math.sin(a) * H * .55, .7, [150, 140, 255]); } // silent lightning far away
+    lvDrawLights(now, true);
+    const sea = H * .78; ctx.fillStyle = grad('lv4sea' + H, () => { const g = ctx.createLinearGradient(0, sea, 0, H); g.addColorStop(0, '#0a2038'); g.addColorStop(1, '#01040a'); return g; }); ctx.fillRect(0, sea, W, H - sea);
+    ctx.globalCompositeOperation = 'lighter';
+    for(let i = 0; i < 16; i++){ const y = sea + 4 + i * (H - sea) / 16, w = mr * (1.4 + i * .3) * (.7 + .3 * Math.sin(now / 400 + i * 1.3)); ctx.fillStyle = `rgba(220,230,255,${.28 - i * .014})`; ctx.fillRect(mx - w / 2 + Math.sin(now / 700 + i) * 6, y, w, 2); }
+    if(!LV.motes) LV.motes = Array.from({length:50}, () => ({x:Math.random(), y:Math.random(), v:.01 + Math.random() * .03, p:Math.random() * 6}));
+    for(let i = 0, n = FXQ === 'high' ? 50 : 24; i < n; i++){ const m = LV.motes[i]; m.y -= m.v * dt; if(m.y < -.05){ m.y = 1.05; m.x = Math.random(); } const a = .35 + .35 * Math.sin(now / 500 + m.p) + p2 * .3, x = (m.x + Math.sin(now / 3000 + m.p) * .02) * W, y = m.y * H; ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(dotSprite([180, 255, 210]), x - 4, y - 4, 8, 8); }
+    ctx.globalAlpha = 1;
+    const ss = (now / 7000) % 1; if(ss < .12){ const e = ss / .12, x = W * (.15 + e * .5), y = H * (.08 + e * .12); ctx.strokeStyle = `rgba(255,255,255,${1 - e})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 70, y - 18); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = `rgba(141,255,180,${.1 + p2 * .25})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, W * .36 * (1 + p2 * .02), H * .3 * (1 + p2 * .02), 0, 0, Math.PI * 2); ctx.stroke();
   } else {
-    // ⚡ Stormbreaker: lightning, golden cracks in the sky… and then the sun breaks through
-    const dawn = clamp((o.prog - .72) / .22, 0, 1), hz = H * .7;
+    // ⚡ Stormbreaker: the fiercest storm of the night. Golden cracks spread across the sky… and at 70% the storm BREAKS and the sun comes out
+    const hz = H * .72, brk = lvSmooth(clamp((o.prog - .7) / .08, 0, 1)), dawn = clamp((o.prog - .7) / .22, 0, 1), col = [255, 220, 130];
+    if(brk > 0 && !LV.broke){ LV.broke = true; lvFlash(1); LV.shake = 24; for(let i = 0; i < 3; i++) lvWave(W / 2, H * .4, [255, 220, 130]); for(let i = 0; i < 5; i++) lvStrike(W * (.1 + i * .2), 0, hz, 90, col, i === 2); }
+    if(brk === 0) LV.broke = false;
     ctx.drawImage(lvSky('lsky5a', [[0, '#07020c'], [.6, '#2a0716'], [1, '#5a0d20']]), 0, 0, W, H);
     if(dawn > 0){
       ctx.globalAlpha = dawn; ctx.drawImage(lvSky('lsky5b', [[0, '#1a2a6a'], [.7, '#ff7a3d'], [1, '#ffd23f']]), 0, 0, W, H); ctx.globalAlpha = 1;
-      const sr = Math.min(W, H) * .16, sy = hz + sr - dawn * sr * 1.6; ctx.drawImage(glowSprite([255, 210, 63]), W / 2 - sr * 3, sy - sr * 3, sr * 6, sr * 6); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(W / 2, sy, sr, 0, Math.PI * 2); ctx.fill();
+      const sr = Math.min(W, H) * .16, sy = hz + sr - dawn * sr * 1.7;
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < 14; i++){ ctx.save(); ctx.translate(W / 2, sy); ctx.rotate(Math.PI + (i - 6.5) * .2 + Math.sin(now / 3000 + i) * .03); ctx.globalAlpha = dawn * (.12 + (i % 3) * .05); ctx.drawImage(beamSprite([255, 220, 140]), -70, 0, 140, Math.max(W, H)); ctx.restore(); }
+      ctx.globalAlpha = 1; ctx.drawImage(glowSprite([255, 210, 63]), W / 2 - sr * 3.2, sy - sr * 3.2, sr * 6.4, sr * 6.4); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(W / 2, sy, sr, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.globalCompositeOperation = 'lighter';
-    for(let i = 0; i < 8; i++){ ctx.save(); ctx.translate(W / 2, hz); ctx.rotate(now / 5000 + i * Math.PI / 4); ctx.globalAlpha = Math.min(1, .06 + P * .12 + dawn * .1); ctx.drawImage(beamSprite([255, 210, 63]), -60, 0, 120, Math.max(W, H)); ctx.restore(); }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    if(o.bar !== LV.lastBar && o.bar >= 0){
-      LV.lastBar = o.bar; if(dawn < 1){ lvBolt(W * (.1 + Math.random() * .8), 0, hz, 80); if(o.inten > .6) lvBolt(W * Math.random(), 0, hz * .9, 60); }
-      const pts = []; let x = W * (.1 + Math.random() * .8), y = hz; const dir = Math.random() < .5 ? -1 : 1; for(let i = 0; i < 9; i++){ pts.push([x, y]); x += dir * (10 + Math.random() * 30); y += 8 + Math.random() * 22; }
-      LV.cracks.push({pts, t0:now}); if(LV.cracks.length > 5) LV.cracks.shift();
+    const split = brk * W * .75, ca = 1 - brk * .7;
+    lvClouds(W, H * .02, H * .16, 9, -7 - o.inten * 8, dawn > .3 ? 'gold' : 'blood', ca, 6, now, split);
+    lvClouds(W, H * .14, H * .13, 8, 9 + o.inten * 8, dawn > .3 ? 'gold' : 'blood', ca * .95, 7, now, split * 1.2);
+    lvClouds(W, H * .27, H * .1, 8, -11 - o.inten * 10, 'blood', ca * .9 * (1 - dawn), 8, now, split * 1.4);
+    if(brk < 1){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - brk) * (.25 + P * .35 + o.inten * .2); ctx.drawImage(glowSprite([255, 40, 70]), -W * .2, hz - H * .3, W * 1.4, H * .6); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    lvClouds(W, H * .42, H * .08, 9, 13 + o.inten * 12, 'blood', ca * .75 * (1 - dawn), 3, now, split * 1.6);
+    if(brk < 1 && (nb || (o.inten > .65 && nbeat))) lvStrike(W * (.08 + Math.random() * .84), 0, hz * (.8 + Math.random() * .2), 80, col, nb && o.inten > .65);
+    if(nb && o.prog > .3 && brk < 1) lvCrackGrow(o.inten > .7 ? 2 : 1);
+    lvDrawLights(now, o.calm);
+    if(LV.net.length){
+      const ca2 = (1 - brk) * (.55 + P * .45 + o.prog * .3);
+      if(ca2 > .02){ ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        ctx.beginPath(); for(const c of LV.net){ ctx.moveTo(c.x1, c.y1); ctx.lineTo(c.x2, c.y2); }
+        ctx.strokeStyle = `rgba(255,190,60,${ca2 * .3})`; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = `rgba(255,240,180,${Math.min(1, ca2)})`; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over'; }
     }
-    lvDrawBolts(now, o.calm, [255, 220, 120]);
+    lvDrawBolts(now, o.calm, col);
     ctx.fillStyle = dawn > 0 ? `rgb(${Math.round(10 + dawn * 30)},${Math.round(6 + dawn * 14)},12)` : '#070308'; ctx.fillRect(0, hz, W, H - hz);
-    ctx.lineJoin = 'round';
-    for(const c of LV.cracks){ const a = 1 - (now - c.t0) / 1600; if(a <= 0) continue; ctx.strokeStyle = `rgba(255,210,63,${a})`; ctx.lineWidth = 3 * a + 1; ctx.beginPath(); c.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+    if(dawn > 0){ ctx.fillStyle = `rgba(255,200,90,${dawn * .5})`; ctx.fillRect(0, hz, W, 2); }
+    if(brk > 0){ if(!LV.motes) LV.motes = Array.from({length:50}, () => ({x:Math.random(), y:Math.random(), v:.01 + Math.random() * .03, p:Math.random() * 6}));
+      ctx.globalCompositeOperation = 'lighter'; for(let i = 0, n = FXQ === 'high' ? 50 : 24; i < n; i++){ const m = LV.motes[i]; m.y -= m.v * 4 * dt; if(m.y < -.05){ m.y = 1.05; m.x = Math.random(); } ctx.globalAlpha = brk * (.5 + .5 * Math.sin(now / 300 + m.p)); ctx.drawImage(dotSprite([255, 210, 90]), m.x * W - 4, m.y * H - 4, 8, 8); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    lvWind(W, H, dt, (1 - brk) * (.4 + o.inten * .6), -1, H * .05, H * .7);
+    lvRain(W, H, dt, (1 - brk) * (.5 + o.inten * .5), -.45, hz);
   }
   ctx.restore();
 }
 // the music video behind a concert song
 function drawLiveVideo(t, now, dt){
   const C = G.concert, s = LIVE_SONGS[C.k - 1], b = liveBeatAt(C.k, t), W = CW, H = CH;
-  const o = {pulse:S.lights === 'off' ? b.pulse * .4 : b.pulse, bar:b.bar, inBar:b.inBar, frac:b.frac, prog:clamp(t / G.dur, 0, 1), inten:intensityAt(t), hype:C.hype, calm:S.lights !== 'full'};
+  const o = {pulse:S.lights === 'off' ? b.pulse * .4 : b.pulse, bar:b.bar, beat:b.beat, inBar:b.inBar, frac:b.frac, prog:clamp(t / G.dur, 0, 1), inten:intensityAt(t), hype:C.hype, calm:S.lights !== 'full'};
+  if(G.state === 'play'){
+    while(C.dropI < C.drops.length && t >= C.drops[C.dropI]){ if(t - C.drops[C.dropI] < .4) lvDrop(C.k); C.dropI++; } // a drop: the storm hits
+    if(!C.burst && t >= 0){ C.burst = true; if(t < 1) lvSongBurst(C.k); }
+  }
   liveScene(C.k, t, now, dt, o);
+  lvRig(W, H, now, o, hexToRgb(s.col), LV.tilt, o.calm);
   lvDrawFW(C.fw, dt);
-  ctx.fillStyle = 'rgba(4,2,10,.3)'; ctx.fillRect(0, 0, W, H); // a little darker, so the notes always stand out
+  ctx.fillStyle = 'rgba(4,2,10,.22)'; ctx.fillRect(0, 0, W, H); // a little darker, so the notes always stand out
   lvCrowd(now, o, C.k);
+  lvPost(W, H, dt, o.calm);
   // the mode switch: a ring of light (or a soft fade with calm lights)
   const sa = (now - C.switchAt) / 700;
   if(C.switchAt && sa >= 0 && sa < 1){
@@ -5880,6 +6130,30 @@ function drawLiveVideo(t, now, dt){
   }
   ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.font = '800 11px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillText(`🎬 ${s.title.toUpperCase()} · LIVE MUSIC VIDEO`, W - 12, H - 8);
 }
+// the first seconds of a song: the storm charges up, counts down… and the song bursts out
+function lvDrawSongIntro(C, s, t, now){
+  const W = CW, H = CH, sc = hexToRgb(s.col);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if(t < 0){
+    const left = -t, ch = clamp(1 - left / LEAD, 0, 1), n = Math.ceil(left);
+    ctx.fillStyle = `rgba(3,2,10,${.6 * (1 - ch * .5)})`; ctx.fillRect(0, 0, W, H);
+    if(n <= 3 && n !== C.cd){ C.cd = n; liveThunder(.1 + (3 - n) * .05); lvStrike(W * (.2 + Math.random() * .6), 0, H * .7, 80, sc, false); }
+    ctx.font = '800 14px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(`⚡ THE STORM IS CHARGING · SONG ${C.k}/5`, W / 2, H * .28);
+    const bw = Math.min(420, W * .7); ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(W / 2 - bw / 2, H * .28 + 18, bw, 8, 4); ctx.fill(); ctx.fillStyle = s.col; roundRect(W / 2 - bw / 2, H * .28 + 18, Math.max(8, bw * ch), 8, 4); ctx.fill();
+    ctx.font = `900 ${Math.round(Math.min(46, W / 15))}px Orbitron, sans-serif`; ctx.fillStyle = rgb(sc, .5); ctx.fillText(`${s.icon} ${s.title.toUpperCase()}`, W / 2 + 3, H * .4 + 3); ctx.fillStyle = '#fff'; ctx.fillText(`${s.icon} ${s.title.toUpperCase()}`, W / 2, H * .4);
+    ctx.font = '800 15px Orbitron, sans-serif'; ctx.fillStyle = s.col; ctx.fillText(s.genre.toUpperCase(), W / 2, H * .4 + 40);
+    ctx.font = '700 17px Rajdhani, sans-serif'; ctx.fillStyle = '#d4c6ff'; ctx.fillText(LIVE_DESC[C.k - 1] + (C.watch ? ' · you are watching this one' : ''), W / 2, H * .4 + 66);
+    if(n <= 3){ const f = left % 1, z = 1 + f * .7; ctx.translate(W / 2, H * .6); ctx.scale(z, z); ctx.font = '900 84px Orbitron, sans-serif'; ctx.fillStyle = rgb(sc, .3 + .7 * (1 - f)); ctx.fillText(String(n), 0, 0); }
+  } else {
+    const sl = clamp(1 - t / .25, 0, 1), a = clamp((1.8 - t) / .6, 0, 1);
+    ctx.globalAlpha = a; ctx.save(); ctx.translate(W / 2, H * .36); ctx.scale(1 + sl * 1.4, 1 + sl * 1.4);
+    ctx.font = `900 ${Math.round(Math.min(58, W / 13))}px Orbitron, sans-serif`; ctx.fillStyle = rgb(sc, .6); ctx.fillText(s.title.toUpperCase(), 3, 3); ctx.fillStyle = '#fff'; ctx.fillText(s.title.toUpperCase(), 0, 0);
+    ctx.restore();
+    ctx.font = '800 13px Orbitron, sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.fillText(`🌩️ LIVE-ONLY NOTE SKIN: ${LIVE_SKIN_NAMES[C.k - 1]}`, W / 2, H * .36 + 50);
+  }
+  ctx.restore();
+}
+
 // everything on top of a concert song: LIVE badge, hype meter, warnings, the chant, the solo, the room
 function drawConcertOverlay(t, now){
   const C = G.concert, p = G.players[0], W = CW, H = CH, s = LIVE_SONGS[C.k - 1], md = LIVE_MODES[C.mode];
@@ -5926,7 +6200,7 @@ function drawConcertOverlay(t, now){
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(22, 101, 180, 4); ctx.fillStyle = '#ffd23f'; ctx.fillRect(22, 101, 180 * pr, 4); ctx.textAlign = 'center';
   }
   // watching the encore
-  if(C.watch){ ctx.font = '800 13px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.6)'; roundRect(W / 2 - 250, H - 44, 500, 26, 13); ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.fillText("👀 SECRET ENCORE LOCKED · you're watching (70% average unlocks it)", W / 2, H - 31); }
+  if(C.watch){ ctx.font = '800 13px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.6)'; roundRect(W / 2 - 250, H - 44, 500, 26, 13); ctx.fill(); ctx.fillStyle = '#ffd23f'; ctx.fillText(`👀 SECRET ENCORE LOCKED · you're watching (${Math.round(LIVE_ENC_PCT * 100)}% average unlocks it)`, W / 2, H - 31); }
   // the room: scores, emotes and emote buttons
   G.liveBtns = [];
   if(LIVE.room){
@@ -5938,6 +6212,7 @@ function drawConcertOverlay(t, now){
   }
   lvDrawEmotes(C.emo, now);
   ctx.restore();
+  if(t < 1.8 && G.loops === 0) lvDrawSongIntro(C, s, t, now); // the storm intro of the song
 }
 function lvDrawEmotes(L, now){
   compact(L, e => now - e.t0 < 2600);
@@ -5945,7 +6220,355 @@ function lvDrawEmotes(L, now){
   for(const e of L){ const a = (now - e.t0) / 2600, x = e.x * CW + Math.sin(a * 9) * 14, y = CH * (.85 - a * .55); ctx.globalAlpha = clamp((1 - a) * 2, 0, 1); ctx.drawImage(emojiSprite(e.e), x - 22, y - 22, 44, 44); ctx.font = '700 11px Rajdhani, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(e.from, x, y + 30); }
   ctx.globalAlpha = 1;
 }
-// the venue: the stage between songs (and the trailer before the show)
+
+// ---- DJ VOLT's show between the songs: he appears in a lightning strike, talks, and the storm charges up for the next song ----
+// which line DJ VOLT is saying (the lines are spread over the part, and end before the next song takes over)
+function liveLineInfo(s){
+  let lines = s.kind === 'intro' ? LIVE_LINES.intro : s.kind === 'talk' ? LIVE_LINES['talk' + s.k] : s.kind === 'outro' ? LIVE_LINES.outro : null;
+  if(s.kind === 'encore'){ const run = liveRun(); if(run.encore == null){ run.encore = liveEncoreOK(run); saveLiveRun(); } lines = run.encore ? LIVE_LINES.encoreYes : LIVE_LINES.encoreNo; }
+  if(!lines) return null;
+  const dur = (s.b - s.a) / 1000, t0 = s.kind === 'intro' ? 4.5 : 1.2, t1 = s.kind === 'outro' ? dur - 2 : dur - LIVE_LEAD - .8;
+  return {lines, t0, ld:(t1 - t0) / lines.length};
+}
+function liveLineAt(s, nowMs){
+  const L = liveLineInfo(s); if(!L) return null;
+  const e = (nowMs - s.a) / 1000, i = clamp(Math.floor((e - L.t0) / L.ld), 0, L.lines.length - 1);
+  return {L, i, text:L.lines[i], at:e - L.t0 - i * L.ld};
+}
+function lvPanel(x, y, w, h, col){ ctx.fillStyle = 'rgba(8,5,20,.84)'; roundRect(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2; roundRect(x, y, w, h, 14); ctx.stroke(); }
+function lvWrap(text, x, y, maxW, lh){
+  const words = text.split(' '); let line = '', yy = y;
+  for(const w of words){ const t = line ? line + ' ' + w : w; if(ctx.measureText(t).width > maxW && line){ ctx.fillText(line, x, yy); line = w; yy += lh; } else line = t; }
+  if(line) ctx.fillText(line, x, yy);
+}
+function drawDJVolt(x, y, sc, now, ap, talk, pulse, wave, col){
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  const bob = pulse * 5, hy = -150 + bob, al = ap < 1 ? ap * (.45 + .55 * Math.random()) : 1; // he flickers in like a hologram
+  if(ap > 0){
+    ctx.globalAlpha = al;
+    ctx.fillStyle = '#17142c'; ctx.beginPath(); ctx.moveTo(-74, 10); ctx.quadraticCurveTo(-78, -90 + bob, -34, -108 + bob); ctx.lineTo(34, -108 + bob); ctx.quadraticCurveTo(78, -90 + bob, 74, 10); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(62,240,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(6, -92 + bob); ctx.lineTo(-14, -56 + bob); ctx.lineTo(-1, -56 + bob); ctx.lineTo(-8, -26 + bob); ctx.lineTo(16, -66 + bob); ctx.lineTo(3, -66 + bob); ctx.lineTo(12, -92 + bob); ctx.closePath(); ctx.fill();
+    for(const [dx, h] of [[-18, 34], [0, 48], [18, 34]]){ ctx.beginPath(); ctx.moveTo(dx - 9, hy - 30); ctx.lineTo(dx + 2, hy - 30 - h * .55); ctx.lineTo(dx - 3, hy - 30 - h * .5); ctx.lineTo(dx + 6, hy - 30 - h); ctx.lineTo(dx + 9, hy - 30 - h * .4); ctx.lineTo(dx + 3, hy - 30 - h * .45); ctx.lineTo(dx + 9, hy - 30); ctx.closePath(); ctx.fill(); }
+    const hg = ctx.createRadialGradient(-12, hy - 14, 4, 0, hy, 42); hg.addColorStop(0, '#3a3560'); hg.addColorStop(1, '#0c0a1a'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, hy, 40, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, hy, 47, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    ctx.fillStyle = '#ffd23f'; roundRect(-56, hy - 18, 16, 36, 7); ctx.fill(); roundRect(40, hy - 18, 16, 36, 7); ctx.fill();
+    ctx.fillStyle = '#0c0a1a'; roundRect(-52, hy - 10, 8, 20, 4); ctx.fill(); roundRect(44, hy - 10, 8, 20, 4); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * .7; ctx.drawImage(glowSprite([62, 240, 255]), -54, hy - 30, 108, 58); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = al;
+    ctx.fillStyle = '#0a3a4a'; roundRect(-30, hy - 10, 60, 22, 10); ctx.fill(); ctx.strokeStyle = '#3ef0ff'; ctx.lineWidth = 2.5; roundRect(-30, hy - 10, 60, 22, 10); ctx.stroke();
+    ctx.fillStyle = '#3ef0ff';
+    if(talk){ for(let i = 0; i < 7; i++){ const h = 3 + Math.abs(Math.sin(now / 65 + i * 1.7)) * 14; ctx.fillRect(-24 + i * 7.4, hy + 1 - h / 2, 4.5, h); } } // his visor shows his voice
+    else { ctx.lineWidth = 3; ctx.strokeStyle = '#3ef0ff'; ctx.beginPath(); ctx.moveTo(-17, hy + 5); ctx.lineTo(-11, hy - 3); ctx.lineTo(-5, hy + 5); ctx.moveTo(5, hy + 5); ctx.lineTo(11, hy - 3); ctx.lineTo(17, hy + 5); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  // the DJ booth: two turntables and a light strip
+  ctx.fillStyle = '#0c0a18'; ctx.beginPath(); ctx.moveTo(-160, 0); ctx.lineTo(160, 0); ctx.lineTo(144, 86); ctx.lineTo(-144, 86); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1e1a38'; ctx.fillRect(-166, -8, 332, 12);
+  for(let i = 0; i < 14; i++){ const on = (Math.floor(now / 110) + i) % 14 < 4 + pulse * 6; ctx.fillStyle = on ? rgb(col, .95) : 'rgba(255,255,255,.08)'; ctx.fillRect(-140 + i * 20, 18, 14, 5); }
+  ctx.font = '900 20px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#3ef0ff'; ctx.fillText('DJ VOLT', 0, 50);
+  for(const tx of [-92, 92]){ ctx.fillStyle = '#05040a'; ctx.beginPath(); ctx.ellipse(tx, -10, 40, 10, 0, 0, Math.PI * 2); ctx.fill(); const a = now / 180; ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(tx, -10); ctx.lineTo(tx + Math.cos(a) * 36, -10 + Math.sin(a) * 9); ctx.stroke(); }
+  if(ap > 0){
+    // one hand scratches the record, the other pumps the beat (or waves at the crowd)
+    ctx.globalAlpha = al; ctx.strokeStyle = '#17142c'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 20;
+    const scr = Math.sin(now / 110) * 10;
+    ctx.beginPath(); ctx.moveTo(-60, -92 + bob); ctx.lineTo(-96, -48 + bob); ctx.lineTo(-88 + scr, -14); ctx.stroke();
+    let hx, hy2;
+    if(wave){ const pump = pulse * 16; hx = 96 + Math.sin(now / 240) * 10; hy2 = -230 + pump; ctx.beginPath(); ctx.moveTo(60, -92 + bob); ctx.lineTo(102, -150 + bob + pump * .5); ctx.lineTo(hx, hy2); ctx.stroke(); }
+    else { hx = 90 - scr * .5; hy2 = -14; ctx.beginPath(); ctx.moveTo(60, -92 + bob); ctx.lineTo(98, -48 + bob); ctx.lineTo(hx, hy2); ctx.stroke(); }
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(-88 + scr, -14, 12, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(hx, hy2, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function lvSpeech(cx, bottom, full, typed){
+  ctx.save(); ctx.font = '700 19px Rajdhani, sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const maxW = Math.min(CW * .84, 600), lines = []; let line = '';
+  for(const w of full.split(' ')){ const t = line ? line + ' ' + w : w; if(ctx.measureText(t).width > maxW - 36 && line){ lines.push(line); line = w; } else line = t; }
+  if(line) lines.push(line);
+  const w = Math.min(maxW, Math.max(...lines.map(l => ctx.measureText(l).width)) + 36), h = lines.length * 24 + 40, x = cx - w / 2, y = Math.max(8, bottom - h);
+  ctx.fillStyle = 'rgba(8,5,22,.9)'; roundRect(x, y, w, h, 16); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx - 12, y + h - 1); ctx.lineTo(cx, y + h + 14); ctx.lineTo(cx + 12, y + h - 1); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#3ef0ff'; ctx.lineWidth = 2; roundRect(x, y, w, h, 16); ctx.stroke();
+  ctx.font = '900 11px Orbitron, sans-serif'; ctx.fillStyle = '#3ef0ff'; ctx.fillText('🎤 DJ VOLT', x + 18, y + 10);
+  ctx.font = '700 19px Rajdhani, sans-serif'; ctx.fillStyle = '#fff';
+  let n = typed; lines.forEach((l, i) => { if(n > 0) ctx.fillText(l.slice(0, n), x + 18, y + 28 + i * 24); n -= l.length + 1; });
+  ctx.restore();
+}
+function lvResultCard(r, k, e, W, H){
+  const g = LIVE_SONGS[k - 1], sl = lvSmooth(clamp(Math.min(e / .6, (11 - e) / .6), 0, 1)), w = LV.lay.w, x = LV.lay.lx - (1 - sl) * (w + LV.lay.lx + 10), y = LV.lay.y;
+  if(sl <= 0) return;
+  ctx.save(); ctx.globalAlpha = sl; lvPanel(x, y, w, 98, g.col); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = '800 11px Orbitron, sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.fillText(r.watch ? '👀 YOU WATCHED' : r.quit ? 'YOU LEFT EARLY' : '✓ YOU JUST PLAYED', x + 14, y + 18);
+  ctx.font = '900 16px Orbitron, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`${g.icon} ${g.title.toUpperCase()}`, x + 14, y + 42);
+  if(!r.watch){ const st = liveStars(r.acc); ctx.font = '800 14px Orbitron, sans-serif'; ctx.fillStyle = g.col; ctx.fillText(`${r.score.toLocaleString()} · ${Math.round(r.acc * 100)}%${r.fc ? ' · ⭐ FC' : ''}`, x + 14, y + 66); ctx.fillStyle = '#ffd23f'; ctx.font = '16px sans-serif'; ctx.fillText('★'.repeat(st) + '☆'.repeat(5 - st), x + 14, y + 86); }
+  ctx.restore();
+}
+function lvNextCard(g, k, e, left, W, H){
+  const sl = lvSmooth(clamp((e - 1.5) / .6, 0, 1)) * clamp((left - LIVE_LEAD) / .5, 0, 1), w = LV.lay.w, x = LV.lay.rx - w + (1 - sl) * (w + W - LV.lay.rx + 10), y = LV.lay.y;
+  if(sl <= 0) return;
+  ctx.save(); ctx.globalAlpha = sl; lvPanel(x, y, w, 116, g.col); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = '800 11px Orbitron, sans-serif'; ctx.fillStyle = '#3ef0ff'; ctx.fillText(`UP NEXT · SONG ${k}/5`, x + 14, y + 18);
+  ctx.font = '900 17px Orbitron, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`${g.icon} ${g.title.toUpperCase()}`, x + 14, y + 42);
+  ctx.font = '800 12px Orbitron, sans-serif'; ctx.fillStyle = g.col; ctx.fillText(g.genre.toUpperCase(), x + 14, y + 64);
+  ctx.font = '600 14px Rajdhani, sans-serif'; ctx.fillStyle = '#d4c6ff'; lvWrap(LIVE_DESC[k - 1], x + 14, y + 86, w - 28, 16);
+  ctx.restore();
+}
+function lvChargeBar(ch, left, W, now, col){
+  const bw = Math.min(460, W * .56), x = W / 2 - bw / 2, y = 34, hot = left < LIVE_LEAD + 3;
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 12px Orbitron, sans-serif'; ctx.fillStyle = hot ? `rgba(255,210,63,${.6 + .4 * Math.sin(now / 90)})` : '#fff';
+  ctx.fillText(hot ? '⚡ GET READY! THE STORM IS ABOUT TO BREAK' : `⚡ STORM CHARGE ${Math.round(ch * 100)}%`, W / 2, y - 13);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(x, y, bw, 10, 5); ctx.fill();
+  ctx.fillStyle = rgb(col, 1); roundRect(x, y, Math.max(10, bw * ch), 10, 5); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(glowSprite(col), x + bw * ch - 34, y - 29, 68, 68);
+  ctx.restore();
+}
+// the encore: the lock shakes… and either breaks in a lightning strike, or stays shut
+function lvEncoreLock(s, e, run, W, H, now, dt){
+  const L = liveLineInfo(s); if(!L || e < 1.5) return;
+  const shakeA = L.t0 + L.ld * 2, boom = L.t0 + L.ld * 3 - .2, x = LV.lay.rx - LV.lay.w / 2, y = LV.lay.y + 40, z = Math.min(LV.lay.w * .45, Math.min(W, H) * .15), ok = !!run.encore, a = clamp((e - 1.5) / .8, 0, 1);
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if(!(ok && e >= boom)){
+    const sh = e >= shakeA && e < boom ? (e - shakeA) / (boom - shakeA) : 0, jx = sh ? (Math.random() - .5) * 16 * sh : 0, jy = sh ? (Math.random() - .5) * 8 * sh : 0, fail = !ok && e >= boom;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * clamp(.3 + .2 * Math.sin(now / 200) + sh * .4, 0, 1); ctx.drawImage(glowSprite(fail ? [255, 59, 92] : [255, 210, 63]), x - z * 1.6, y - z * 1.6, z * 3.2, z * 3.2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
+    ctx.drawImage(emojiSprite('🔒'), x - z / 2 + jx, y - z / 2 + jy, z, z);
+    ctx.font = '900 13px Orbitron, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('??? · SECRET ENCORE', x, y + z * .72);
+    if(fail){ ctx.font = '900 15px Orbitron, sans-serif'; ctx.fillStyle = '#ff4d6d'; ctx.fillText('STILL LOCKED', x, y + z * .72 + 26); ctx.font = '700 14px Rajdhani, sans-serif'; ctx.fillStyle = '#d4c6ff'; ctx.fillText("You'll watch it this time", x, y + z * .72 + 46); ctx.fillText(`(it needs a ${Math.round(LIVE_ENC_PCT * 100)}% average)`, x, y + z * .72 + 64); }
+  } else {
+    if(!LV.lockFx){ LV.lockFx = 1; lvStrike(x, 0, y, 50, [255, 220, 130], true); lvWave(x, y, [255, 210, 63]); LV.shake = 20; lvFlash(1); liveThunder(.2); sfx('fanfare');
+      for(let i = 0; i < 18; i++){ const an = Math.random() * 6.283, v = 200 + Math.random() * 400; LV.shards.push({x, y, vx:Math.cos(an) * v, vy:Math.sin(an) * v - 150, r:Math.random() * 6, vr:(Math.random() - .5) * 12, s:6 + Math.random() * 12, life:1}); }
+      for(let i = 0; i < 4; i++) lvFirework(LIVE.fw, W * (.2 + Math.random() * .6), H * (.12 + Math.random() * .25), [[255, 210, 63], [255, 59, 92], [255, 255, 255]][i % 3]); }
+    const pop = clamp((e - boom) / .3, 0, 1), sz = 1 + (1 - pop) * .6;
+    ctx.save(); ctx.translate(x, y - 10); ctx.scale(sz, sz); ctx.font = `900 ${Math.round(Math.min(30, LV.lay.w / 8))}px Orbitron, sans-serif`; ctx.fillStyle = '#ffd23f'; ctx.fillText('🔓 UNLOCKED!', 0, 0); ctx.restore();
+    ctx.font = `900 ${Math.round(Math.min(22, LV.lay.w / 11))}px Orbitron, sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText('⚡ STORMBREAKER', x, y + 40);
+    ctx.font = '800 11px Orbitron, sans-serif'; ctx.fillStyle = '#ffb3c4'; ctx.fillText(LIVE_SONGS[4].genre.toUpperCase(), x, y + 66);
+  }
+  ctx.fillStyle = '#ffd23f';
+  for(const sd of LV.shards){ sd.x += sd.vx * dt; sd.y += sd.vy * dt; sd.vy += 600 * dt; sd.r += sd.vr * dt; sd.life -= dt * .7; if(sd.life <= 0) continue; ctx.globalAlpha = sd.life; ctx.save(); ctx.translate(sd.x, sd.y); ctx.rotate(sd.r); ctx.beginPath(); ctx.moveTo(-sd.s, -sd.s * .4); ctx.lineTo(sd.s, 0); ctx.lineTo(-sd.s * .3, sd.s * .6); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  compact(LV.shards, sd => sd.life > 0);
+  ctx.restore();
+}
+function lvIntroLogo(e, W, H){
+  if(e < .3 && !LV.introFx){ LV.introFx = true; for(let i = 0; i < 3; i++) lvStrike(W * (.2 + i * .3), 0, H * .5, 80, [255, 210, 63], i === 1); lvFlash(1); LV.shake = 16; liveThunder(.2); }
+  const a = clamp(Math.min(e / .3, (5 - e) / .7), 0, 1), z = 1 + clamp(1 - e / .35, 0, 1) * 1.2;
+  if(a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 16px Orbitron, sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.fillText(`⚡ BEATSTORM LIVE #${liveShow().ed}${LIVE.test ? ' · 🧪 TEST' : ''}`, W / 2, H * .3 - 52);
+  ctx.translate(W / 2, H * .3); ctx.scale(z, z);
+  ctx.font = `900 ${Math.round(Math.min(64, W / 11))}px Orbitron, sans-serif`;
+  const g = ctx.createLinearGradient(-W * .3, 0, W * .3, 0); g.addColorStop(0, '#7af5ff'); g.addColorStop(.5, '#b56cff'); g.addColorStop(1, '#ff7ab6');
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText('EYE OF THE STORM', 4, 4); ctx.fillStyle = g; ctx.fillText('EYE OF THE STORM', 0, 0);
+  ctx.restore();
+}
+function drawLiveInterlude(P, now, dt){
+  const W = CW, H = CH, s = P.seg, e = (P.now - s.a) / 1000, dur = (s.b - s.a) / 1000, left = dur - e, run = liveRun(), calm = S.lights !== 'full';
+  const key = s.kind + s.k + s.a;
+  if(LV.cineSeg !== key){ LV.cineSeg = key; lvReset(); LV.typed = 0; LV.lineI = -1; LV.djBolt = e > 2; LV.lockFx = 0; LV.shards.length = 0; LV.introFx = e > .3; LV.outroFw = 0; }
+  const nx = s.kind === 'outro' ? null : P.T.find(x => x.kind === 'song' && x.a >= s.b - 1000), nk = nx ? nx.k : 0, ns = nk ? LIVE_SONGS[nk - 1] : null;
+  const col = ns ? hexToRgb(ns.col) : [255, 210, 63], ch = nk ? Math.pow(clamp(e / (dur - LIVE_LEAD), 0, 1), 1.7) : 0;
+  const bf = P.now / 1000 * 2, pulse = Math.exp(-(bf % 1) * 5) * (S.lights === 'off' ? .4 : 1), bar = Math.floor(bf / 4), beat = Math.floor(bf);
+  const o = {pulse, bar, beat, inten:.45 + ch * .55, hype:Math.max(LIVE.hype, .4 + ch * .5), calm, prog:0};
+  const nb = bar !== LV.lastBar; LV.lastBar = bar;
+  ctx.save();
+  if(LV.shake > .3 && !calm){ ctx.translate(W / 2, H / 2); ctx.scale(1.04, 1.04); ctx.translate(-W / 2 + (Math.random() - .5) * LV.shake, -H / 2 + (Math.random() - .5) * LV.shake); }
+  LV.shake = Math.max(0, LV.shake - dt * 30);
+  // the storm turns around the eye: faster, brighter and more electric while it charges up for the next song
+  ctx.drawImage(lvSky('lcine', [[0, '#03020a'], [.55, '#0d0a22'], [1, '#1a1235']]), 0, 0, W, H);
+  const cx = W / 2, cy = H * .3, spin = now / 1000 * (.12 + ch * 1.1), tone = s.kind === 'outro' ? 'moon' : ['storm', 'night', 'violet', 'moon', 'blood'][(nk || 1) - 1];
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, .16 + ch * .55 + pulse * .08); const gs = Math.min(W, H) * (.5 + ch * .5); ctx.drawImage(glowSprite(col), cx - gs, cy - gs * .7, gs * 2, gs * 1.4); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  for(let i = 0, n = FXQ === 'high' ? 20 : 12; i < n; i++){ const a = spin + i * 2.39996, r = W * (.08 + i * .032), s2 = W * (.1 + i * .005); ctx.globalAlpha = .9; ctx.drawImage(lvCloud(i % 4, tone), cx + Math.cos(a) * r - s2, cy + Math.sin(a) * r * .38 - s2 * .47, s2 * 2, s2 * .94); }
+  ctx.globalAlpha = 1;
+  if(ch > .35){ ctx.globalCompositeOperation = 'lighter'; for(let i = 0; i < 4; i++){ const f = 1 - ((now / (900 - ch * 500) + i / 4) % 1), r = f * Math.min(W, H) * .6; ctx.strokeStyle = rgb(col, (1 - f) * (ch - .35) * 1.2); ctx.lineWidth = 2 + (1 - f) * 4; ctx.beginPath(); ctx.ellipse(cx, cy, r, r * .4, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; }
+  if(nb && s.kind !== 'outro' && Math.random() < .3 + ch * .8){ lvStrike(W * (.1 + Math.random() * .8), 0, H * (.5 + Math.random() * .25), 80, col, ch > .8); if(now - LV.thunderAt > 1800){ LV.thunderAt = now; liveThunder(.04 + ch * .08); } }
+  if(ch > .75 && Math.random() < dt * (ch - .7) * 10) lvBolt(cx + (Math.random() - .5) * W * .3, cy - H * .1, cy + H * .1, 40, col, false, 1);
+  lvDrawLights(now, calm); lvDrawBolts(now, calm, col);
+  ctx.restore();
+  lvRig(W, H, now, o, col, 0, calm);
+  // DJ VOLT arrives in a lightning strike
+  const sc = Math.min(W / 1100, H / 760) * 1.15, djY = H * .72, side = (W - 360 * sc) / 2 - 24;
+  LV.lay = side >= 190 ? {w:Math.min(300, side), lx:14, rx:W - 14, y:Math.max(H * .4, djY - 230 * sc)} : {w:Math.min(300, W * .44), lx:14, rx:W - 14, y:70};
+  const appearAt =s.kind === 'intro' ? 3.6 : .3, ap = clamp((e - appearAt) / .8, 0, 1);
+  if(e >= appearAt && !LV.djBolt){ LV.djBolt = true; lvStrike(cx, 0, djY - 170 * sc, 40, [62, 240, 255], true); lvWave(cx, djY - 80 * sc, [62, 240, 255]); liveThunder(.12); }
+  const line = ap >= 1 ? liveLineAt(s, P.now) : null, typed = line ? Math.min(line.text.length, Math.floor(Math.max(0, line.at) * 38)) : 0, talking = !!line && typed < line.text.length;
+  if(line && line.i !== LV.lineI){ LV.lineI = line.i; LV.typed = 0; }
+  if(talking && typed >= LV.typed + 3){ LV.typed = typed; liveBlip(); }
+  drawDJVolt(cx, djY, sc, now, ap, talking, pulse, s.kind === 'outro' || ch > .7, col);
+  if(s.kind === 'outro' && left > 3 && now - LV.outroFw > 650){ LV.outroFw = now; lvFirework(LIVE.fw, W * (.12 + Math.random() * .76), H * (.08 + Math.random() * .3), [[255, 210, 63], [62, 240, 255], [255, 122, 182], [141, 255, 138]][Math.floor(Math.random() * 4)]); }
+  lvDrawFW(LIVE.fw, dt);
+  lvCrowd(now, o, s.kind === 'talk' && s.k === 3 ? 4 : 0);
+  lvPost(W, H, dt, calm);
+  // what he says, how your last song went, and what's next
+  if(line) lvSpeech(cx, djY - 250 * sc, line.text, typed);
+  const prevK = s.kind === 'talk' ? s.k : s.kind === 'encore' ? 4 : s.kind === 'outro' ? 5 : 0, rr = prevK ? run.songs[prevK] : null;
+  if(rr && e < 11) lvResultCard(rr, prevK, e, W, H);
+  if(ns && s.kind !== 'encore') lvNextCard(ns, nk, e, left, W, H);
+  if(s.kind === 'encore') lvEncoreLock(s, e, run, W, H, now, dt);
+  if(nk) lvChargeBar(ch, left, W, now, col);
+  if(s.kind === 'intro') lvIntroLogo(e, W, H);
+  if(s.kind === 'outro'){
+    const a = clamp(Math.min((e - .5) / .6, (left - 3) / .6), 0, 1);
+    if(a > 0){ ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(Math.min(48, W / 14))}px Orbitron, sans-serif`; ctx.fillStyle = '#ffd23f'; ctx.fillText('THANK YOU, STORM CHASERS!', W / 2, H * .14); ctx.restore(); }
+    if(left < 2.5){ ctx.fillStyle = `rgba(0,0,0,${clamp((2.5 - left) / 2.2, 0, 1)})`; ctx.fillRect(0, 0, W, H); } // fade out… for the teaser
+  }
+  lvRoomStrip(W, H);
+  lvDrawEmotes(LIVE.emo, now);
+}
+// the room's scores in a corner of the show (and how to send emotes)
+function lvRoomStrip(W, H){
+  if(!LIVE.room) return;
+  const R = LIVE.room; ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '700 13px Rajdhani, sans-serif';
+  R.members.slice(0, 4).forEach((m, i) => { const y = H * .1 + 130 + i * 22; ctx.fillStyle = 'rgba(5,3,12,.65)'; roundRect(12, y - 10, 180, 20, 10); ctx.fill(); ctx.fillStyle = m.id === (R.host ? 'host' : R.myId) ? '#3ef0ff' : '#fff'; ctx.fillText(`${m.card.avatar} ${m.name}`, 20, y); ctx.textAlign = 'right'; ctx.fillText(m.sc ? m.sc.toLocaleString() : '', 186, y); ctx.textAlign = 'left'; });
+  ctx.font = '800 10px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText(`EMOTES: 7 ${LIVE_EMOTES[0]}  8 ${LIVE_EMOTES[1]}  9 ${LIVE_EMOTES[2]}  0 ${LIVE_EMOTES[3]}`, 14, H * .1 + 130 + Math.min(4, R.members.length) * 22);
+  ctx.restore();
+}
+
+// ---- the teaser at the very end: the next BEATSTORM LIVE (you can't skip it) ----
+function lvPlanetBody(x, y, R, c0, c1, now){
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .4; ctx.drawImage(glowSprite(hexToRgb(c0)), x - R * 1.5, y - R * 1.5, R * 3, R * 3); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const g = ctx.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R); g.addColorStop(0, c0); g.addColorStop(1, c1);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.clip();
+  for(let i = 0; i < 7; i++){ const by = y - R + (i + .5) * R * 2 / 7 + Math.sin(now / 2000 + i) * R * .03; ctx.fillStyle = `rgba(255,255,255,${.04 + (i % 3) * .03})`; ctx.fillRect(x - R, by - R * .06, R * 2, R * (.05 + (i % 2) * .05)); }
+  const sg = ctx.createRadialGradient(x - R * .45, y - R * .5, R * .2, x - R * .1, y - R * .1, R * 1.5); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.8)'); ctx.fillStyle = sg; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  ctx.restore();
+}
+function lvRings(x, y, R, tilt, back, a){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+  const cols = [[180, 150, 255], [120, 220, 255], [255, 160, 230]];
+  for(let i = 0; i < 5; i++){ const rx = R * (1.35 + i * .13); ctx.strokeStyle = rgb(cols[i % 3], a * (.25 + (i % 2) * .22)); ctx.lineWidth = R * (.035 + (i % 3) * .015); ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * .22, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI); ctx.stroke(); }
+  ctx.restore();
+}
+function lvSpaceStage(x, y, s, now){
+  ctx.save(); ctx.translate(x, y);
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 3; i++){ ctx.save(); ctx.rotate(Math.PI + (i - 1) * .35 + Math.sin(now / 500 + i) * .15); ctx.globalAlpha = .35; ctx.drawImage(beamSprite([[122, 245, 255], [255, 255, 255], [255, 122, 217]][i]), -s * .3, 0, s * .6, s * 4); ctx.restore(); }
+  ctx.globalAlpha = 1; ctx.drawImage(glowSprite([181, 108, 255]), -s * 1.4, -s * .8, s * 2.8, s * 1.6);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#1a1636'; ctx.beginPath(); ctx.ellipse(0, 0, s, s * .26, 0, 0, Math.PI * 2); ctx.fill();
+  for(let i = 0; i < 10; i++){ const a = i / 10 * 6.283 + now / 400; ctx.fillStyle = ['#7af5ff', '#ff7ad9', '#ffd23f'][i % 3]; ctx.fillRect(Math.cos(a) * s * .9 - 1.5, Math.sin(a) * s * .23 - 1.5, 3, 3); }
+  ctx.restore();
+}
+function drawOrbitTeaser(e, now, dt){
+  const W = CW, H = CH, cx = W / 2, cy = H / 2, m = Math.min(W, H), calm = S.lights !== 'full';
+  ctx.fillStyle = '#010006'; ctx.fillRect(0, 0, W, H);
+  const fade = clamp(e / 2, 0, 1) * clamp((LIVE_TEASE - e) / 2, 0, 1);
+  const warp = e > 17 && e < 23.2 ? lvSmooth(clamp((e - 17) / 1.6, 0, 1)) * (1 - lvSmooth(clamp((e - 22.4) / .8, 0, 1))) : 0;
+  // stars flying past (and warp speed)
+  if(!LV.tstars) LV.tstars = Array.from({length:260}, () => ({x:(Math.random() - .5) * 2, y:(Math.random() - .5) * 2, z:Math.random()}));
+  const spd = .04 + warp * 1.5 + (e > 3.5 && e < 17 ? .05 : 0);
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0, n = FXQ === 'high' ? 260 : 140; i < n; i++){
+    const s = LV.tstars[i]; s.z -= dt * spd;
+    if(s.z <= .02){ s.z = 1; s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; }
+    const k = 1 / s.z, x = cx + s.x * k * m * .25, y = cy + s.y * k * m * .25;
+    if(x < -50 || x > W + 50 || y < -50 || y > H + 50){ s.z = 1; continue; }
+    const b = clamp((1 - s.z) * 1.3, 0, 1) * fade;
+    if(warp > .05){ const k2 = 1 / (s.z + .05 + warp * .1), x2 = cx + s.x * k2 * m * .25, y2 = cy + s.y * k2 * m * .25; ctx.strokeStyle = `rgba(${180 + 75 * b | 0},${200 + 55 * b | 0},255,${b})`; ctx.lineWidth = 1 + b * 2; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x, y); ctx.stroke(); }
+    else { ctx.fillStyle = `rgba(255,255,255,${b})`; const sz = .6 + b * 2; ctx.fillRect(x, y, sz, sz); }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  const txt = (t, y, size, col, a) => { if(a <= 0) return; ctx.globalAlpha = a; ctx.font = `900 ${Math.round(size)}px Orbitron, sans-serif`; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(t, cx + 3, y + 3); ctx.fillStyle = col; ctx.fillText(t, cx, y); ctx.globalAlpha = 1; };
+  const win = (a, b, f) => clamp(Math.min((e - a) / (f || .5), (b - e) / (f || .5)), 0, 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // 1. an incoming transmission
+  if(e < 3.8){
+    for(let i = 0; i < 3; i++){ const f = ((now / 1400 + i / 3) % 1), r = f * m * .5; ctx.strokeStyle = `rgba(122,245,255,${(1 - f) * .5 * fade})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+    const msg = '📡 INCOMING TRANSMISSION…', n = Math.floor(clamp((e - .4) * 18, 0, msg.length));
+    ctx.font = '800 18px Orbitron, sans-serif'; ctx.fillStyle = `rgba(122,245,255,${win(.2, 3.6)})`; ctx.fillText(msg.slice(0, n) + (Math.floor(now / 300) % 2 ? '_' : ''), cx + (Math.random() < .06 ? (Math.random() - .5) * 12 : 0), cy);
+  }
+  // 2. a ringed planet rises… and a stage is flying around it
+  if(e > 3.2 && e < 18){
+    const rise = lvSmooth(clamp((e - 3.2) / 4.5, 0, 1)), out = lvSmooth(clamp((e - 16.8) / 1.2, 0, 1)), R = m * .3 * (1 + out * 2.5), px = cx, py = H * 1.35 - rise * H * .72 + out * H * .2, tilt = -.22, pa = 1 - out;
+    const ang = (e - 9) * .6, sx = Math.cos(ang) * R * 1.75, sy = Math.sin(ang) * R * 1.75 * .22, rx = px + sx * Math.cos(tilt) - sy * Math.sin(tilt), ry = py + sx * Math.sin(tilt) + sy * Math.cos(tilt), behind = Math.sin(ang) < 0, showStage = e > 9.5;
+    ctx.globalAlpha = pa;
+    lvRings(px, py, R, tilt, true, 1);
+    if(showStage && behind) lvSpaceStage(rx, ry, m * .05, now);
+    lvPlanetBody(px, py, R, '#8a6aff', '#120a3a', now);
+    lvRings(px, py, R, tilt, false, 1);
+    if(showStage && !behind) lvSpaceStage(rx, ry, m * .06, now);
+    ctx.globalAlpha = 1;
+    txt('THE STORM HAS PASSED…', H * .2, Math.min(30, W / 22), '#ffffff', win(4.6, 9.2, .7) * fade);
+    txt('…BUT THE MUSIC IS GOING FURTHER', H * .2, Math.min(28, W / 24), '#7af5ff', win(10.5, 16.2, .7));
+  }
+  // 3. warp speed: new worlds fly past
+  if(e > 17.6 && e < 23.2){
+    for(const [t0, c0, c1, dx, dy] of [[18, '#ff9a6a', '#5a1030', -1, .4], [19.4, '#7af5ff', '#0a3a5a', 1, -.5], [20.8, '#b8ff7a', '#1a4a10', -.8, -.6], [22, '#ffd23f', '#5a3a00', .7, .5]]){
+      const f = (e - t0) / 1.4; if(f < 0 || f > 1) continue; const ez = Math.pow(f, 2.2), R = m * (.02 + ez * .55);
+      lvPlanetBody(cx + dx * W * .75 * ez, cy + dy * H * .75 * ez, R, c0, c1, now);
+    }
+    const beatW = [[18, 19.6, 'NEW SONGS'], [19.8, 21.4, 'NEW WORLDS'], [21.5, 23, 'ZERO GRAVITY']];
+    for(const [a, b, t] of beatW){ const w = win(a, b, .15); if(w > 0){ const z = 1 + (1 - clamp((e - a) / .2, 0, 1)) * .6; ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy); txt(t, cy, Math.min(56, W / 12), '#ffffff', w); ctx.restore(); } }
+  }
+  // 4. the logo
+  if(e >= 23){
+    if(!LV.tImpact){ LV.tImpact = true; lvFlash(1); LV.shake = 0; }
+    const la = clamp((e - 23) / .4, 0, 1) * clamp((LIVE_TEASE - .4 - e) / 1.6, 0, 1), z = 1 + (1 - lvSmooth(clamp((e - 23) / .5, 0, 1))) * .5, ty = H * .46;
+    const oa = (e - 23) * 1.3, orx = Math.min(W * .42, 460), ory = orx * .2, opx = cx + Math.cos(oa) * orx, opy = ty + Math.sin(oa) * ory, back = Math.sin(oa) < 0;
+    ctx.globalAlpha = la; ctx.strokeStyle = 'rgba(122,245,255,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, ty, orx, ory, -.08, Math.PI, Math.PI * 2); ctx.stroke();
+    if(back) lvPlanetBody(opx, opy, m * .03, '#ff7ad9', '#3a0a3a', now);
+    ctx.font = '800 15px Orbitron, sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.fillText('⚡ THE NEXT BEATSTORM LIVE', cx, ty - m * .14);
+    ctx.save(); ctx.translate(cx, ty); ctx.scale(z, z);
+    ctx.font = `900 ${Math.round(Math.min(86, W / 8.5))}px Orbitron, sans-serif`;
+    const gr = ctx.createLinearGradient(-W * .3, -30, W * .3, 30); gr.addColorStop(0, '#7af5ff'); gr.addColorStop(.5, '#b56cff'); gr.addColorStop(1, '#ff7ad9');
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(LIVE_NEXT, 5, 5); ctx.fillStyle = gr; ctx.fillText(LIVE_NEXT, 0, 0);
+    ctx.restore();
+    ctx.globalAlpha = la; ctx.strokeStyle = 'rgba(122,245,255,.45)'; ctx.beginPath(); ctx.ellipse(cx, ty, orx, ory, -.08, 0, Math.PI); ctx.stroke();
+    if(!back) lvPlanetBody(opx, opy, m * .035, '#ff7ad9', '#3a0a3a', now);
+    ctx.globalAlpha = 1;
+    txt('COMING SOON', ty + m * .15, Math.min(24, W / 30), '#ffffff', la * win(25.2, 40, .5) * (.75 + .25 * Math.sin(now / 300)));
+    txt('🪐 SEE YOU IN ORBIT', ty + m * .24, Math.min(18, W / 38), '#7af5ff', la * win(30.5, 40, .6));
+    ctx.globalCompositeOperation = 'lighter';
+    for(let i = 0; i < 20; i++){ const a = i * 2.4 + now / 2000, r = orx * (.6 + (i % 5) * .12), sp = .5 + .5 * Math.sin(now / 250 + i * 3); ctx.globalAlpha = la * sp; ctx.drawImage(dotSprite([200, 240, 255]), cx + Math.cos(a) * r - 3, ty + Math.sin(a) * r * .35 - 3, 6, 6); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  } else LV.tImpact = false;
+  // the frame: you can't skip this one
+  ctx.textAlign = 'left'; ctx.font = '800 11px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText('📡 TEASER · THE NEXT BEATSTORM LIVE', 14, 18);
+  ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(0, H - 4, W, 4); ctx.fillStyle = '#7af5ff'; ctx.fillRect(0, H - 4, W * clamp(e / LIVE_TEASE, 0, 1), 4);
+  lvPost(W, H, dt, calm);
+}
+
+// ---- sounds of the show: thunder, the storm charging up, DJ VOLT's voice, and the teaser music (all made right here) ----
+function liveNoiseBuf(){ if(!CROWD_NOISE){ const n = actx.sampleRate * 2; CROWD_NOISE = actx.createBuffer(1, n, actx.sampleRate); const d = CROWD_NOISE.getChannelData(0); for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return CROWD_NOISE; }
+function liveThunder(vol, when){
+  if(!actx || actx.state !== 'running') return;
+  const t = when || actx.currentTime, s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = liveNoiseBuf(); s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(1100, t); f.frequency.exponentialRampToValueAtTime(130, t + 2.2);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .03); g.gain.exponentialRampToValueAtTime(vol * .45, t + .45); g.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + 2.7);
+}
+function liveRumble(sec){
+  if(!actx || actx.state !== 'running' || sec < .5) return;
+  const t = actx.currentTime, s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  s.buffer = liveNoiseBuf(); s.loop = true; f.type = 'lowpass'; f.Q.value = 4; f.frequency.setValueAtTime(110, t); f.frequency.exponentialRampToValueAtTime(1800, t + sec);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.08, t + sec * .9); g.gain.exponentialRampToValueAtTime(.0001, t + sec + .35);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + sec + .4);
+}
+function liveBlip(){
+  if(!actx || actx.state !== 'running') return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'square'; o.frequency.value = 300 + Math.random() * 220; g.gain.setValueAtTime(.016, t); g.gain.exponentialRampToValueAtTime(.0001, t + .055);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + .06);
+}
+// the teaser music: a spacey synth track (100 BPM) that builds up, warps, and hits on the logo
+function liveTeaserAudio(off){
+  if(!actx || actx.state !== 'running') return null;
+  const now = actx.currentTime, T0 = now - off, at = x => T0 + x, out = actx.createGain(), N = m => 440 * Math.pow(2, (m - 69) / 12);
+  out.gain.setValueAtTime(.6, now); out.gain.setValueAtTime(.6, Math.max(now, at(LIVE_TEASE - 3))); out.gain.linearRampToValueAtTime(.0001, Math.max(now + .1, at(LIVE_TEASE))); out.connect(master);
+  const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
+  const tone = (type, freq, st, len, vol, cut) => { const a = at(st); if(a + len < now) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = freq; let last = o;
+    if(cut){ const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; o.connect(f); last = f; }
+    const s0 = Math.max(now, a); g.gain.setValueAtTime(.0001, s0); g.gain.linearRampToValueAtTime(vol, Math.max(s0 + .005, a + Math.min(.6, len * .3))); g.gain.linearRampToValueAtTime(.0001, a + len); last.connect(g); g.connect(out); o.start(s0); o.stop(a + len + .05); };
+  // the pad (gets brighter), the arpeggio (from 10 s, double speed in the warp), the kick (warp + logo), a riser and the big hit
+  for(let i = 0; 3 + i * 2.4 < LIVE_TEASE - 1; i++){ const st = 3 + i * 2.4; for(const mm of chords[i % 4]) for(const det of [0, .4]) tone('sawtooth', N(mm) * Math.pow(2, det / 12), st, 2.5, .016, 500 + Math.min(1, st / 23) * 1800); }
+  for(let st = 10; st < 31; ){ const fast = st >= 17 && st < 23, ch = chords[Math.floor((st - 3) / 2.4) % 4], i = Math.round(st / .15); tone('triangle', N(ch[i % 3] + 12 + (i % 6 > 2 ? 12 : 0)), st, .14, .05); st += fast ? .15 : .3; }
+  for(let st = 17; st < 31; st += st < 23 ? .6 : 1.2){ const a = at(st); if(a < now) continue; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(140, a); o.frequency.exponentialRampToValueAtTime(42, a + .28); g.gain.setValueAtTime(.32, a); g.gain.exponentialRampToValueAtTime(.0001, a + .32); o.connect(g); g.connect(out); o.start(a); o.stop(a + .35); }
+  if(at(17) > now){ const a = at(13.5), s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = liveNoiseBuf(); s.loop = true; f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(300, Math.max(now, a)); f.frequency.exponentialRampToValueAtTime(5000, at(17)); g.gain.setValueAtTime(.0001, Math.max(now, a)); g.gain.exponentialRampToValueAtTime(.07, at(17)); g.gain.exponentialRampToValueAtTime(.0001, at(17.2)); s.connect(f); f.connect(g); g.connect(out); s.start(Math.max(now, a)); s.stop(at(17.3)); }
+  if(at(23) > now){ liveThunder(.28, at(23)); tone('sine', 50, 23, 3, .3); }
+  return out;
+}
+function liveTeaserStop(){ if(LIVE.tease){ try{ LIVE.tease.disconnect(); }catch(e){} LIVE.tease = null; } }
+
+// the venue: the stage before the show, DJ VOLT between songs, a song you're not playing, the teaser, and the trailer
 function lvScreenText(P){
   if(P.ph === 'soon') return 'SOON'; if(P.ph === 'doors') return 'DOORS OPEN'; if(P.ph === 'over') return 'THANK YOU!';
   const s = P.seg; return !s ? '' : s.kind === 'encore' ? 'ENCORE?' : s.kind === 'outro' ? 'THANK YOU!' : 'DJ VOLT';
@@ -5956,29 +6579,35 @@ function drawLiveVenue(now, dt){
   if(LIVE.trailerAt && now - LIVE.trailerAt < 30000){
     const e = (now - LIVE.trailerAt) / 1000, idx = Math.min(4, Math.floor(e / 6)), k = idx + 1, lt = e % 6;
     const b = liveBeatAt(2, LIVE.aud && LIVE.audK === 2 ? LIVE.aud.currentTime : 45 + e);
-    const o = {pulse:S.lights === 'off' ? b.pulse * .4 : b.pulse, bar:b.bar, inBar:b.inBar, frac:b.frac, prog:[.8, .5, .6, .5, .9][idx], inten:.8, hype:.8, calm:S.lights !== 'full'};
-    if(LV.trK !== k){ LV.trK = k; LV.bolts.length = 0; LV.lastBar = -1; }
-    liveScene(k, lt, now, dt, o); lvDrawFW(LIVE.fw, dt); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H); lvCrowd(now, o, k);
+    const o = {pulse:S.lights === 'off' ? b.pulse * .4 : b.pulse, bar:b.bar, beat:b.beat, inBar:b.inBar, frac:b.frac, prog:[.8, .5, .6, .5, .9][idx], inten:.8, hype:.8, calm:S.lights !== 'full'};
+    if(LV.trK !== k){ LV.trK = k; lvReset(); if(k !== 4) lvSongBurst(k); }
+    liveScene(k, lt, now, dt, o); lvRig(W, H, now, o, hexToRgb(LIVE_SONGS[k - 1].col), LV.tilt, o.calm); lvDrawFW(LIVE.fw, dt); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(0, 0, W, H); lvCrowd(now, o, k); lvPost(W, H, dt, o.calm);
     if(Math.random() < dt * 1.5) lvFirework(LIVE.fw, W * (.15 + Math.random() * .7), H * (.1 + Math.random() * .3), [[255, 210, 63], [62, 240, 255], [255, 122, 182]][Math.floor(Math.random() * 3)]);
-    const txt = [['⚡ BEATSTORM LIVE', 'EYE OF THE STORM'], ['5 ORIGINAL SONGS', 'A MUSIC VIDEO FOR EVERY SONG'], ['THE MODE SWITCHES MID-SONG', 'HIGHWAY · DANCE · PULSE'], ['BRING UP TO 3 FRIENDS', 'ONE SHARED HYPE METER'], ['ONE NIGHT ONLY', liveDateText(P.c.start).toUpperCase()]][idx];
+    const txt = [['⚡ BEATSTORM LIVE', 'EYE OF THE STORM'], ['5 ORIGINAL SONGS', 'A STORM MUSIC VIDEO FOR EVERY SONG'], ['THE MODE SWITCHES MID-SONG', 'HIGHWAY · DANCE · PULSE'], ['BRING UP TO 3 FRIENDS', 'ONE SHARED HYPE METER'], ['ONE NIGHT ONLY', liveDateText(P.c.start).toUpperCase()]][idx];
     const a = clamp(Math.min(lt / .4, (6 - lt) / .4), 0, 1);
     ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `900 ${Math.round(Math.min(56, W * .9 / (txt[0].length * .85)))}px Orbitron, sans-serif`; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(txt[0], W / 2 + 3, H * .42 + 3); ctx.fillStyle = '#fff'; ctx.fillText(txt[0], W / 2, H * .42);
     ctx.font = `800 ${Math.min(24, W / 30)}px Orbitron, sans-serif`; ctx.fillStyle = '#ffd23f'; ctx.fillText(txt[1], W / 2, H * .42 + 52); ctx.globalAlpha = 1;
     return;
   }
-  // a song is on stage right now: you see its video
-  if(P.seg && P.seg.kind === 'song'){
-    const k = P.seg.k, t = (P.now - P.seg.a) / 1000, b = liveBeatAt(k, t);
-    const o = {pulse:S.lights === 'off' ? b.pulse * .4 : b.pulse, bar:b.bar, inBar:b.inBar, frac:b.frac, prog:clamp(t / liveDur(k), 0, 1), inten:.6, hype:LIVE.hype, calm:S.lights !== 'full'};
-    if(LV.trK !== k + 10){ LV.trK = k + 10; LV.bolts.length = 0; LV.lastBar = -1; }
-    liveScene(k, t, now, dt, o); lvDrawFW(LIVE.fw, dt); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, W, H); lvCrowd(now, o, k); lvDrawEmotes(LIVE.emo, now);
+  if(P.ph === 'live' && P.seg){
+    if(P.seg.kind === 'teaser'){ drawOrbitTeaser((P.now - P.seg.a) / 1000, now, dt); return; }
+    if(P.seg.kind !== 'song'){ drawLiveInterlude(P, now, dt); return; }
+    // a song is on stage right now (one you're not playing): you see its video
+    const k = P.seg.k, t = (P.now - P.seg.a) / 1000, b = liveBeatAt(k, t), vi = lvVenueInfo(k, t);
+    const o = {pulse:S.lights === 'off' ? b.pulse * .4 : b.pulse, bar:b.bar, beat:b.beat, inBar:b.inBar, frac:b.frac, prog:clamp(t / liveDur(k), 0, 1), inten:vi.inten, hype:LIVE.hype, calm:S.lights !== 'full'};
+    if(LV.trK !== k + 10){ LV.trK = k + 10; lvReset(); }
+    if(vi.dropT > 0 && vi.dropT !== LV.vDrop){ if(LV.vDrop !== -99 && t - vi.dropT < 1) lvDrop(k); LV.vDrop = vi.dropT; }
+    liveScene(k, t, now, dt, o); lvRig(W, H, now, o, hexToRgb(LIVE_SONGS[k - 1].col), LV.tilt, o.calm); lvDrawFW(LIVE.fw, dt); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H); lvCrowd(now, o, k); lvPost(W, H, dt, o.calm); lvDrawEmotes(LIVE.emo, now);
+    if(liveCine(P)){ const g = LIVE_SONGS[k - 1]; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 14px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; roundRect(W / 2 - 260, H * .12 - 16, 520, 32, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(`${g.icon} ON STAGE: ${g.title.toUpperCase()} · you'll jump in with the next song`, W / 2, H * .12); lvRoomStrip(W, H); }
     return;
   }
   // the stage
   const live = P.ph === 'live', pl = live ? Math.exp(-((sec * 100 / 60) % 1) * 5) * (S.lights === 'off' ? .4 : 1) : .25 + .15 * Math.sin(sec * 1.5);
   ctx.drawImage(lvSky('lvenue', [[0, '#020108'], [.6, '#0d0820'], [1, '#1b1035']]), 0, 0, W, H);
-  ctx.globalAlpha = .45; for(let i = 0; i < 7; i++){ const x = ((i * .29 + now / 120000) % 1.3 - .15) * W, r = W * .18; ctx.drawImage(lvCloud(1), x - r, H * .02 + (i % 3) * H * .04, r * 2, r * .8); } ctx.globalAlpha = 1;
+  lvClouds(W, H * .04, H * .12, 7, -1.2, 'storm', .8, 9, now);
+  if(Math.random() < dt * .25) lvCloudFlash(W * (.1 + Math.random() * .8), H * .08, .7);
+  lvDrawLights(now, true);
   const lit = live ? 1 : P.ph === 'doors' ? .55 : .3, cols = [[255, 210, 63], [62, 240, 255], [181, 108, 255]];
   ctx.globalCompositeOperation = 'lighter';
   for(let i = 0; i < 6; i++){ ctx.save(); ctx.translate(W * (.12 + i * .152), H * .1); ctx.rotate(Math.sin(now / (1700 + i * 230) + i) * .45); ctx.globalAlpha = Math.min(1, (.05 + pl * .1) * lit); ctx.drawImage(beamSprite(cols[i % 3]), -50, 0, 100, H * .95); ctx.restore(); }
@@ -5995,12 +6624,8 @@ function drawLiveVenue(now, dt){
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(sh * .11)}px Orbitron, sans-serif`; ctx.fillText(lvScreenText(P), ex, sy + sh * .86);
   ctx.restore();
   ctx.strokeStyle = `rgba(255,210,63,${.35 + pl * .4})`; ctx.lineWidth = 2; roundRect(sx - 6, sy - 6, sw + 12, sh + 12, 10); ctx.stroke();
-  // DJ VOLT's booth
-  const by = H * .6, bw = Math.min(W * .22, 260), bob = live ? pl * 6 : 0;
-  if(P.ph !== 'soon'){ ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(W / 2, by - 50 + bob, 16, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(W / 2 - 22, by - 34 + bob, 44, 40); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, by - 52 + bob, 19, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
-  ctx.fillStyle = '#0c0a18'; ctx.beginPath(); ctx.moveTo(W / 2 - bw / 2, by); ctx.lineTo(W / 2 + bw / 2, by); ctx.lineTo(W / 2 + bw / 2 - 16, by + 54); ctx.lineTo(W / 2 - bw / 2 + 16, by + 54); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = `rgba(255,210,63,${.5 + pl * .5})`; ctx.fillRect(W / 2 - bw / 2 + 10, by + 8, bw - 20, 3);
-  ctx.fillStyle = 'rgba(62,240,255,.85)'; ctx.font = '900 13px Orbitron, sans-serif'; ctx.fillText('DJ VOLT', W / 2, by + 32);
+  // DJ VOLT's booth (he's there once the doors open)
+  drawDJVolt(W / 2, H * .62, Math.min(W / 1100, H / 760) * .8, now, P.ph === 'soon' ? 0 : 1, false, live ? pl : 0, false, [255, 210, 63]);
   lvDrawFW(LIVE.fw, dt);
   lvCrowd(now, {pulse:pl, hype:LIVE.hype, inten:live ? .6 : .1}, P.ph === 'over' ? 4 : 0);
   lvDrawEmotes(LIVE.emo, now);
@@ -6010,10 +6635,15 @@ function drawLiveVenue(now, dt){
 function liveCaption(P){
   const s = P.seg; if(!s) return '';
   if(s.kind === 'song'){ const g = LIVE_SONGS[s.k - 1]; return s.k === 5 && !(liveRun().encore || P.ph === 'over') ? '⚡ THE SECRET ENCORE IS ON STAGE!' : `${g.icon} ON STAGE NOW: ${g.title.toUpperCase()} · ${g.genre}`; }
-  let lines = s.kind === 'intro' ? LIVE_LINES.intro : s.kind === 'talk' ? LIVE_LINES['talk' + s.k] : s.kind === 'outro' ? LIVE_LINES.outro : null;
-  if(s.kind === 'encore'){ const run = liveRun(); if(run.encore == null){ run.encore = liveEncoreOK(run); saveLiveRun(); } lines = run.encore ? LIVE_LINES.encoreYes : LIVE_LINES.encoreNo; }
-  if(!lines) return '';
-  return '🎤 DJ VOLT: ' + lines[Math.min(lines.length - 1, Math.floor((P.now - s.a) / (s.b - s.a) * lines.length))];
+  if(s.kind === 'teaser') return '📡 A TEASER FOR THE NEXT BEATSTORM LIVE…';
+  const L = liveLineAt(s, P.now);
+  return L ? '🎤 DJ VOLT: ' + L.text : '';
+}
+// the show takes the whole screen once you're in a lobby (and always for the teaser at the end)
+function liveCine(P){
+  if(LIVE.trailerAt && performance.now() - LIVE.trailerAt < 30000) return '';
+  if(P.ph === 'live' && P.seg && P.seg.kind === 'teaser') return 'teaser';
+  return P.ph === 'live' && LIVE.lobby && !LIVE.hud ? 'show' : '';
 }
 function liveNextText(P){
   const run = liveRun();
@@ -6021,6 +6651,7 @@ function liveNextText(P){
   if(P.ph === 'doors') return LIVE.lobby ? 'Songs start by themselves. Stay on this screen!' : 'Pick a lobby below to get in';
   if(P.ph === 'over') return 'The show is over. Thanks for coming!';
   const nx = P.T.find(s => s.kind === 'song' && s.a > P.now);
+  if(P.seg && P.seg.kind === 'teaser') return 'Your show poster comes right after this.';
   if(LIVE.playing) return '🎮 Loading your song…';
   if(!nx) return P.seg && P.seg.kind === 'song' ? 'The last song is on!' : 'That was the last song!';
   const g = LIVE_SONGS[nx.k - 1], name = nx.k === 5 && !run.encore ? '??? (secret encore)' : `${g.icon} ${g.title}`;
@@ -6029,14 +6660,14 @@ function liveNextText(P){
 }
 function liveViewKey(P){
   const run = liveRun();
-  return [P.ph, P.seg ? P.seg.kind + P.seg.k : '', LIVE.lobby, LIVE.view, LIVE.room ? LIVE.room.code : '', Object.keys(run.songs).join(''), P.c.ed, P.c.start, !!LIVE.test, LIVE.mode, liveDiff(), LIVE.busy, LIVE.msg, run.encore, !!LIVE.trailerAt].join('|');
+  return [P.ph, P.seg ? P.seg.kind + P.seg.k : '', LIVE.lobby, LIVE.view, LIVE.room ? LIVE.room.code : '', Object.keys(run.songs).join(''), P.c.ed, P.c.start, !!LIVE.test, LIVE.mode, liveDiff(), LIVE.busy, LIVE.msg, run.encore, !!LIVE.trailerAt, liveCine(P), LIVE.hud].join('|');
 }
 function liveSetlistHTML(P){
   const run = liveRun(), unlocked = run.encore || run.songs[5] || P.ph === 'over';
   return `<div class="lvset">${LIVE_SONGS.map(g => {
     const r = run.songs[g.k], now = P.seg && P.seg.kind === 'song' && P.seg.k === g.k, secret = g.encore && !unlocked;
     const st = r ? (r.watch ? '👀 watched' : r.hit ? `✓ ${r.score.toLocaleString()} · ${Math.round(r.acc * 100)}%` : r.quit ? 'left early' : '—') : now ? '<b class="lvnow">● ON STAGE</b>' : '';
-    return `<div class="lvsong ${now ? 'on' : ''} ${secret ? 'secret' : ''}" style="--sc:${g.col}"><span class="lvi">${secret ? '🔒' : g.icon}</span><span class="lvn">${secret ? '??? · SECRET ENCORE' : esc(g.title)}<small>${secret ? '70% average on songs 1-4 unlocks it' : esc(g.genre)}</small></span><span class="lvst">${st}</span></div>`;
+    return `<div class="lvsong ${now ? 'on' : ''} ${secret ? 'secret' : ''}" style="--sc:${g.col}"><span class="lvi">${secret ? '🔒' : g.icon}</span><span class="lvn">${secret ? '??? · SECRET ENCORE' : esc(g.title)}<small>${secret ? '50% average on songs 1-4 unlocks it' : esc(g.genre)}</small></span><span class="lvst">${st}</span></div>`;
   }).join('')}</div>`;
 }
 function liveModeHTML(guest){
@@ -6054,7 +6685,7 @@ function liveLobbyHTML(P){
     ${LIVE.msg ? `<div class="hint">${esc(LIVE.msg)}</div>` : '<div class="hint">Everyone needs the same game file. The room follows the host\'s clock, so you all hear the same song at the same time.</div>'}</div>`;
   return `${room}<div class="lvstep"><h3>🎮 ${LIVE.lobby === 'solo' ? 'SOLO LOBBY' : guest ? 'FRIENDS LOBBY (GUEST)' : 'FRIENDS LOBBY (HOST)'}</h3>${liveModeHTML(guest)}
     <div class="lvready">✅ You're in! Songs start by themselves. Stay on this screen.</div>
-    <button class="btn sm" id="lvChange">↩ CHANGE LOBBY</button></div>`;
+    ${P.ph === 'live' ? '<button class="btn sm primary" id="lvToShow">▶ BACK TO THE SHOW</button> ' : ''}<button class="btn sm" id="lvChange">↩ CHANGE LOBBY</button></div>`;
 }
 function liveRoomHTML(){
   const R = LIVE.room; if(!R) return '';
@@ -6083,7 +6714,7 @@ function livePosterHTML(P){
     <div class="ptotal"><small>YOUR SCORE</small>${total.toLocaleString()}</div>
     <div class="psongs">${songs.map(g => { const r = run.songs[g.k]; return `<div style="--sc:${g.col}"><span>${g.icon} ${esc(g.title)}</span><span>${r.watch ? '👀 watched' : r.hit ? `${r.score.toLocaleString()} · ${Math.round(r.acc * 100)}% · ${LIVE_MODES[r.mode].icon}${r.fc ? ' · ⭐ FC' : ''}` : 'left early'}</span></div>`; }).join('') || '<div><span>You didn\'t play a song this time.</span></div>'}</div>
     ${best ? `<div class="pbest"><small>YOUR BEST MOMENT</small>${esc(best.text)}</div>` : ''}
-    <div class="penc">${run.encore ? '🔓 You unlocked the secret encore!' : '🔒 The secret encore stayed locked (70% average unlocks it)'}</div>
+    <div class="penc">${run.encore ? '🔓 You unlocked the secret encore!' : '🔒 The secret encore stayed locked (50% average unlocks it)'}</div>
     ${att ? liveStubHTML(c.ed, att) + `<div class="pcardwrap">${cardHTML(Object.assign(profileCard(), {banner:'live_' + c.ed}))}</div>` : c.test ? '<div class="hint">Test shows don\'t give rewards.</div>' : ''}</div>`;
 }
 function liveReplayHTML(P){
@@ -6097,6 +6728,13 @@ function renderLive(){
   const P = livePhase(), c = P.c, run = liveRun(), tr = LIVE.trailerAt && performance.now() - LIVE.trailerAt < 30000;
   LIVE.lastKey = liveViewKey(P);
   $('#live').classList.toggle('trailer', !!tr);
+  const cine = liveCine(P); $('#live').classList.toggle('cine', !!cine);
+  if(cine){ // the show fills the screen: just a small menu button (and nothing at all during the teaser: you watch it to the end)
+    box.innerHTML = `<div class="lvhead">${cine === 'show' ? '<button class="btn sm" id="lvHud">☰ SHOW MENU</button>' : ''}${LIVE.test ? '<button class="btn sm" id="lvSkip">⏭ SKIP (TEST)</button>' : ''}</div>`;
+    const b1 = $('#lvHud'); if(b1) b1.onclick = () => { sfx('click'); LIVE.hud = true; renderLive(); };
+    const b2 = $('#lvSkip'); if(b2) b2.onclick = () => { const P2 = livePhase(), nx = P2.T.find(s => s.a > P2.now + 3500); if(LIVE.test){ LIVE.test.start -= (nx ? nx.a : P2.seg.b) - P2.now - 3000; LIVE.lastKey = ''; renderLive(); } };
+    return;
+  }
   const phl = {soon:'COMING SOON', doors:'🚪 DOORS OPEN', live:'🔴 LIVE NOW', over:'SHOW OVER'}[P.ph];
   let main = '';
   if(tr) main = `<button class="btn" id="lvStopTr">✕ STOP THE TRAILER</button>`;
@@ -6109,7 +6747,7 @@ function renderLive(){
       <div class="lvnext" id="liveNext">${esc(liveNextText(P))}</div></div>`;
     let body = '';
     if(P.ph === 'soon') body = `<button class="btn primary" id="lvTrailer">▶ WATCH THE TRAILER</button>
-      <div class="lvstep"><h3>🎟️ WHY BE THERE</h3><ul class="lvlist"><li>🏳️ The dated <b>I WAS THERE</b> banner</li><li>🎫 A ticket stub on your profile</li><li>🌩️ A concert skin for each mode: Storm Cloud notes, Thunder Arrows and the Eye of the Storm orb</li><li>🪙 ×1.5 coins and XP for every song</li><li>🔒 A secret encore… if you play well enough</li></ul><div class="hint">You can only get these by playing during the show.</div></div>`;
+      <div class="lvstep"><h3>🎟️ WHY BE THERE</h3><ul class="lvlist"><li>🏳️ The dated <b>I WAS THERE</b> banner</li><li>🎫 A ticket stub on your profile</li><li>🌩️ Live-only note skins: every song has its own storm notes, arrows and orbs, only at this show</li><li>🎤 DJ VOLT between the songs, and a storm music video for every song</li><li>📡 A first look at the next show at the very end</li><li>🪙 ×1.5 coins and XP for every song</li><li>🔒 A secret encore… if you play well enough</li></ul><div class="hint">You can only get these by playing during the show.</div></div>`;
     else if(P.ph === 'doors' || P.ph === 'live') body = liveLobbyHTML(P);
     else body = Object.keys(run.songs).length ? `<button class="btn primary" id="lvPoster">🎟️ SEE YOUR SHOW POSTER</button>` : '<div class="hint">The show is over. You can still replay the songs below.</div>';
     const test = LIVE.test ? `<div class="lvstep"><h3>🧪 TEST SHOW</h3><div class="adrow"><button class="btn sm" id="lvSkip">⏭ SKIP TO THE NEXT PART</button><button class="btn sm danger" id="lvEndTest">END THE TEST</button></div></div>` : '';
@@ -6125,6 +6763,7 @@ function renderLive(){
   on('lvSolo', () => { sfx('click'); LIVE.lobby = 'solo'; if(LIVE.room) liveLeaveRoom(true); renderLive(); });
   on('lvFriends', () => { sfx('click'); LIVE.lobby = 'friends'; LIVE.msg = ''; renderLive(); });
   on('lvChange', () => { sfx('back'); LIVE.lobby = null; renderLive(); });
+  on('lvToShow', () => { sfx('click'); LIVE.hud = false; renderLive(); });
   on('lvHost', liveHost);
   on('lvJoin', () => liveJoin($('#lvCode').value));
   on('lvLeave', () => { liveLeaveRoom(); toast('You left the concert room.'); });
@@ -6172,9 +6811,18 @@ function liveTick(){
       const sg = P.seg && P.seg.kind === 'song' ? P.seg : null, at = sg ? (P.now - sg.a) / 1000 : 0;
       if(sg && at < liveDur(sg.k) - .5 && !(LIVE.lobby && liveNextSong(P) === sg)) liveAudioPlay(sg.k, at); else if(LIVE.audK) liveAudioStop();
     }
-    if(P.ph === 'live' && P.seg && P.seg.kind !== 'song' && Math.random() < .025) liveCheer(.025 + Math.random() * .03, 1.6);
+    const sk = P.ph === 'live' && P.seg ? P.seg.kind : '';
+    if(sk && sk !== 'song' && sk !== 'teaser' && Math.random() < .025) liveCheer(.025 + Math.random() * .03, 1.6);
+    // the teaser plays its own music; the storm rumbles up just before the next song
+    if(sk === 'teaser' && !LIVE.tease) LIVE.tease = liveTeaserAudio((P.now - P.seg.a) / 1000);
+    if(sk !== 'teaser' && LIVE.tease) liveTeaserStop();
+    if(sk && sk !== 'song' && sk !== 'teaser' && sk !== 'outro' && LIVE.rumbleFor !== P.seg.a){ const left = (P.seg.b - P.now) / 1000; if(left < LIVE_LEAD + 4 && left > LIVE_LEAD){ LIVE.rumbleFor = P.seg.a; liveRumble(left - LIVE_LEAD + 2.5); } }
     LIVE.hype += ((P.ph === 'live' ? .6 : P.ph === 'doors' ? .3 : .15) - LIVE.hype) * .05;
   } else if(LIVE.audK){ liveAudioStop(); LIVE.trailerAt = 0; }
+  if(LIVE.tease && (screen !== 'live' || G)) liveTeaserStop();
+  // the show just ended: your poster opens by itself
+  if(LIVE.lastPh === 'live' && P.ph === 'over'){ LIVE.hud = false; if(Object.keys(liveRun().songs).length){ LIVE.view = 'poster'; if(screen === 'live' && !G) renderLive(); } }
+  LIVE.lastPh = P.ph;
   // get the next song ready before it starts
   if((screen === 'live' || (G && G.concert && G.concert.live)) && actx && P.ph !== 'over' && P.ph !== 'soon'){
     const run = liveRun(), nx = P.T.find(s => s.kind === 'song' && !run.songs[s.k] && s.k !== LIVE.playing && s.b - P.now > 12000);
@@ -6586,7 +7234,13 @@ async function startGame(rec, mode, picks, practice, online, battle){
     tour:!online && !practice && !rp && !bossRun && !ghost && mode === 'solo' ? TOURRUN : null, replay:rp, replayI:0, recEv:null, recMeta:null, edTest, boss:null,
     ghost, ghostI:0, noBest:!!(ghost && ghost.chart)};
   TOURRUN = null; // a gig only counts for the song started from the Tour screen
-  if(cRun){ G.concert = concertSetup(cRun); if(cRun.watch) G.auto = true; }
+  if(cRun){
+    G.concert = concertSetup(cRun); if(cRun.watch) G.auto = true;
+    // the show's own look: notes, arrows and orbs you can only see at the show (they change with every song), a stormy highway and lightning hits
+    const sk = 'lv' + cRun.k, sc = hexToRgb(LIVE_SONGS[cRun.k - 1].col);
+    G.skin = sk; G.arrowSkin = sk; G.orbSkin = sk; G.hit = 'lightning';
+    G.theme = {name:'Eye of the Storm', price:0, floor:[5, 7, 20], rail:sc, div:[190, 210, 255], tex:['grid', 'grid', 'stars', 'stars', 'embers'][cRun.k - 1]};
+  }
   if(rp){
     // rebuild the exact chart the replay was played on (controller-friendly notes depend on these)
     const padPrev = LAST_PAD.slice(), chPrev = S.padChords;
@@ -7572,7 +8226,7 @@ function themePattern(tex){
 function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 // each kind of note is painted once into a small image (glow, rim, center, shine), then just copied
 function gemSprite(l, od, grey, skin){
-  skin = SKINS[skin] ? skin : 'classic';
+  skin = SKINS[skin] || LV_SKIN_RE.test(skin) ? skin : 'classic';
   return sprite(`gem${skin}${l}${od ? 1 : 0}${grey ? 1 : 0}`, 320, 160, x => paintGem(x, l, od, grey, skin, 160, 80, 100));
 }
 // paints one note in the chosen skin; r is the half-width, the height is squashed to fit the highway's perspective
@@ -7680,6 +8334,7 @@ function paintGem(x, l, od, grey, skin, cx, cy, r){
       x.fillStyle = grey ? '#777' : '#ffe14a'; x.beginPath(); x.moveTo(r * .12, -r * .72); x.lineTo(-r * .3, r * .08); x.lineTo(r * .02, r * .08); x.lineTo(-r * .14, r * .8); x.lineTo(r * .34, -r * .14); x.lineTo(r * .04, -r * .14); x.lineTo(r * .3, -r * .72); x.closePath(); x.fill();
       x.strokeStyle = '#fff'; x.lineWidth = r * .05; x.stroke(); break;
     }
+    case 'lv1': case 'lv2': case 'lv3': case 'lv4': case 'lv5': paintLiveGem(x, +skin[2], base, light, r, grey); break; // ⚡ BEATSTORM LIVE: only during the show
     case 'galaxy': {
       x.fillStyle = '#0b0620'; x.beginPath(); x.arc(0, 0, r * .9, 0, Math.PI * 2); x.fill();
       x.lineWidth = r * .14; x.strokeStyle = base; x.stroke();
@@ -7689,6 +8344,58 @@ function paintGem(x, l, od, grey, skin, cx, cy, r){
     }
   }
   x.restore();
+}
+// ⚡ BEATSTORM LIVE: the 5 note skins you only see during the show (one for each song)
+const LV_SKIN_RE = /^lv[1-5]$/;
+const LV_ART = [['#3a2350', '#120a22', '#ff7ab6'], ['#10244a', '#050b1c', '#3ef0ff'], ['#2a1450', '#0b0518', '#b56cff'], ['#0b2a44', '#030c18', '#8dff8a'], ['#4a0a1c', '#160309', '#ffd23f']];
+function lvGlyph(x, k, s, col, grey){
+  // the song's symbol: 1 a cloud, 2 a lightning bolt, 3 a spiral, 4 a moon, 5 a cracked sun
+  const gold = grey ? '#999' : '#ffd23f';
+  x.save();
+  if(k === 1){ x.fillStyle = col; for(const [dx, dy, rr] of [[-.42, .12, .34], [-.06, -.16, .44], [.36, 0, .36], [.02, .2, .4]]){ x.beginPath(); x.arc(dx * s, dy * s, rr * s, 0, Math.PI * 2); x.fill(); }
+    x.strokeStyle = gold; x.lineWidth = s * .09; x.lineCap = 'round'; for(const dx of [-.3, .05, .38]){ x.beginPath(); x.moveTo(dx * s, s * .62); x.lineTo(dx * s - s * .1, s * .9); x.stroke(); } }
+  else if(k === 2){ x.beginPath(); x.moveTo(s * .2, -s * .95); x.lineTo(-s * .42, s * .12); x.lineTo(s * .02, s * .12); x.lineTo(-s * .2, s * .98); x.lineTo(s * .46, -s * .2); x.lineTo(s * .04, -s * .2); x.lineTo(s * .38, -s * .95); x.closePath(); x.fillStyle = gold; x.fill(); x.lineWidth = s * .07; x.strokeStyle = '#fff'; x.stroke(); }
+  else if(k === 3){ x.lineWidth = s * .14; x.lineCap = 'round'; x.strokeStyle = col; x.beginPath(); for(let i = 0; i <= 30; i++){ const f = i / 30, a = f * Math.PI * 3.4, rr = s * (.08 + f * .82); i ? x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, s * .13, 0, Math.PI * 2); x.fill(); }
+  else if(k === 4){ x.fillStyle = '#f2f6ff'; x.beginPath(); x.arc(0, 0, s * .62, 0, Math.PI * 2); x.fill(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(s * .28, -s * .16, s * .55, 0, Math.PI * 2); x.fill(); x.globalCompositeOperation = 'source-over';
+    x.fillStyle = col; for(const [dx, dy, rr] of [[.55, .45, .1], [.7, -.55, .07], [.25, .75, .06]]){ x.beginPath(); x.arc(dx * s, dy * s, rr * s, 0, Math.PI * 2); x.fill(); } }
+  else { x.fillStyle = gold; x.beginPath(); for(let i = 0; i < 16; i++){ const a = i * Math.PI / 8, rr = i % 2 ? s * .48 : s * .9; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill();
+    x.strokeStyle = grey ? '#333' : '#5a0a1c'; x.lineWidth = s * .09; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-s * .35, -s * .3); x.lineTo(-s * .05, -s * .02); x.lineTo(-s * .2, s * .14); x.lineTo(s * .22, s * .42); x.moveTo(-s * .05, -s * .02); x.lineTo(s * .3, -s * .18); x.stroke(); }
+  x.restore();
+}
+function paintLiveGem(x, k, base, light, r, grey){
+  const A = LV_ART[k - 1], dark = grey ? '#222' : A[1], acc = grey ? '#777' : A[2];
+  const g = x.createRadialGradient(-r * .3, -r * .35, r * .05, 0, 0, r * .95); g.addColorStop(0, grey ? '#444' : A[0]); g.addColorStop(1, dark);
+  if(k === 5){ x.beginPath(); for(let i = 0; i < 8; i++){ const a = -Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? r * .82 : r; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); }
+  else { x.beginPath(); x.arc(0, 0, r * .92, 0, Math.PI * 2); }
+  x.fillStyle = g; x.fill();
+  x.lineWidth = r * .2; x.strokeStyle = base; x.stroke();          // your lane's color stays easy to see
+  x.lineWidth = r * .06; x.strokeStyle = k === 5 ? (grey ? '#999' : '#ffd23f') : acc; x.stroke();
+  if(k === 2){ x.strokeStyle = light; x.lineWidth = r * .05; x.beginPath(); for(let i = 0; i <= 24; i++){ const a = i / 24 * Math.PI * 2, rr = r * (i % 2 ? .62 : .74); i ? x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.stroke(); }
+  lvGlyph(x, k, r * .58, k === 4 ? acc : light, grey);
+  x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse(-r * .34, -r * .5, r * .26, r * .12, -.5, 0, Math.PI * 2); x.fill();
+}
+function paintLiveArrow(x, k, col, s, path){
+  const A = LV_ART[k - 1], g = x.createLinearGradient(0, -s, 0, s);
+  g.addColorStop(0, A[0]); g.addColorStop(1, A[1]); path(); x.fillStyle = g; x.fill();
+  x.save(); path(); x.clip(); x.rotate(-ARROW_ROT[3]); lvGlyph(x, k, s * .42, col, false); x.restore();
+  path(); x.lineJoin = 'round'; x.lineWidth = 11; x.strokeStyle = col; x.stroke();
+  x.lineWidth = 3.5; x.strokeStyle = k === 5 ? '#ffd23f' : '#fff'; x.stroke();
+}
+function drawLiveOrb(x, cx, cy, R, col, k, now){
+  const A = LV_ART[k - 1];
+  const g = x.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R); g.addColorStop(0, A[0]); g.addColorStop(1, A[1]);
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
+  x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); x.translate(cx, cy);
+  if(k === 2){ // crackling electricity inside
+    x.strokeStyle = 'rgba(200,245,255,.85)'; x.lineWidth = 2; const sd = Math.floor(now / 70);
+    for(let j = 0; j < 3; j++){ let a = (sd * 1.7 + j * 2.1) % 6.283; x.beginPath(); x.moveTo(Math.cos(a) * R * .2, Math.sin(a) * R * .2); for(let q = 1; q <= 4; q++){ const rr = R * (.2 + q * .2), w = Math.sin(sd * 3.1 + j * 5 + q * 7) * .45; x.lineTo(Math.cos(a + w) * rr, Math.sin(a + w) * rr); } x.stroke(); }
+  } else if(k === 3){ x.rotate(now / 380); lvGlyph(x, 3, R * .95, col, false); }
+  else if(k === 4){ const p = .5 + .5 * Math.sin(now / 600); x.globalAlpha = .35 + p * .35; x.drawImage(glowSprite(hexToRgb(col)), -R, -R, R * 2, R * 2); x.globalAlpha = 1; }
+  else if(k === 5){ x.rotate(now / 1400); x.globalCompositeOperation = 'lighter'; for(let i = 0; i < 6; i++){ x.rotate(Math.PI / 3); x.globalAlpha = .28; x.drawImage(beamSprite([255, 210, 63]), -R * .25, 0, R * .5, R * 1.1); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  else { x.translate(Math.sin(now / 900) * R * .08, 0); x.globalAlpha = .55; lvGlyph(x, 1, R * .7, col, false); x.globalAlpha = 1; }
+  x.restore();
+  x.lineWidth = 5; x.strokeStyle = col; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+  x.lineWidth = 2; x.strokeStyle = k === 5 ? '#ffd23f' : A[2]; x.beginPath(); x.arc(cx, cy, R - 4, 0, Math.PI * 2); x.stroke();
 }
 function drawGem(x, y, rx, ry, l, od, alpha, grey){
   ctx.globalAlpha = alpha;
@@ -8398,7 +9105,7 @@ function drawGame(t, now, dt){
   ctx.textAlign = 'right'; ctx.fillText(`${fmtTime(Math.max(0, t))} / ${fmtTime(G.dur)}   ESC = ${G.online || liveSong() ? 'menu' : 'pause'}`, CW - 14, 12);
   if(S.lyrics && G.lyrics) drawLyrics(t);
   const ti = t - G.introAt;
-  if(!G.practice && ti < 1.5 && G.loops === 0 && !G.legend){
+  if(!G.practice && !G.concert && ti < 1.5 && G.loops === 0 && !G.legend){ // (a concert song has its own storm intro)
     const al = clamp(Math.min((ti + LEAD) / .5, (1.5 - ti) / .8), 0, 1), slide = (1 - al) * 40;
     ctx.globalAlpha = al; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `900 ${Math.min(52, CW / 16)}px Orbitron, sans-serif`;
