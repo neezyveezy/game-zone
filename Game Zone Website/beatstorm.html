@@ -513,6 +513,7 @@ a.btn{text-decoration:none;display:inline-block}
 .lvhype .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.lvhype .bar i{display:block;height:100%;background:linear-gradient(90deg,#3ef0ff,#ffd23f,#ff3b5c);transition:width .8s}
 .lvemos{display:flex;gap:6px;justify-content:center}.lvemos .btn{font-size:20px;padding:4px 10px}
 #live.trailer .lvmain{width:auto}
+.lvdrow{display:flex;align-items:center;gap:8px;margin-top:6px}.lvdrow>span{width:92px;flex:none;font-family:var(--head);font-size:11px;font-weight:800;letter-spacing:1px}.lvdrow .seg{flex:1}.lvdrow .seg button{padding-left:4px;padding-right:4px;font-size:11px}
 #live.cine .lvcols{display:none}#live.cine #liveBox2{justify-content:flex-end;pointer-events:none}#live.cine .lvhead{justify-content:flex-end;pointer-events:auto;margin-bottom:14px}#live.cine .lvhead .btn{background:rgba(5,3,12,.6);opacity:.75}#live.cine .lvhead .btn:hover{opacity:1}
 @media (max-width:760px){.lvcols{flex-direction:column;overflow-y:auto}.lvroom{width:100%;margin:0}.lvmain{max-height:none;overflow:visible}.lvpick{grid-template-columns:1fr}.lvtitle{font-size:24px}}
 .pcard .pbstamp{position:absolute;right:10px;top:5px;font-family:var(--head);font-size:9px;font-weight:900;letter-spacing:1.5px;color:#ffd23f;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -5256,6 +5257,10 @@ const LIVE = {clockOff:0, playing:0, room:null, mode:'highway', diff:null, test:
 const liveNow = () => Date.now() + LIVE.clockOff;
 const liveShow = () => LIVE.test || liveCfg();
 const liveDiff = () => DIFFS.includes(LIVE.diff) ? LIVE.diff : (S.pick && DIFFS.includes(S.pick[0]) ? S.pick[0] : 'medium');
+// a difficulty for each game mode (great at Highway, still learning Dance…). Saved, so it's remembered next time.
+const liveDiffOf = m => { const d = S.liveDiffs && S.liveDiffs[m]; return DIFFS.includes(d) ? d : liveDiff(); };
+const liveDiffs = () => ({highway:liveDiffOf('highway'), dance:liveDiffOf('dance'), pulse:liveDiffOf('pulse')});
+function liveSetDiff(m, d){ if(!LIVE_MODES[m] || !DIFFS.includes(d)) return; S.liveDiffs = Object.assign({}, S.liveDiffs, {[m]:d}); saveSettings(); sfx('click'); renderLive(); }
 const liveStars = a => a >= .97 ? 5 : a >= .9 ? 4 : a >= .8 ? 3 : a >= .65 ? 2 : a >= .4 ? 1 : 0;
 // the show's running order (times in ms on the show clock)
 let LIVE_TL = {start:null, T:null};
@@ -5390,22 +5395,28 @@ function concertSetup(r){
     solo:sb - sa >= 8 ? {a:sa, b:sb, on:false, done:false, res:null} : null,
     hype:.2, lastMiss:0, fwN:0, fwAt:0, fw:[], emo:[], switchAt:0, warn:null, joinedAt:0, sendT:0, lastNow:0};
   G.alt = home === 'highway' ? null : home;
-  const d = G.picks[0].diff; G.pulse = {cx:CW / 2, cy:CH / 2, trail:[], fx:[], down:false, diff:d, app:PULSE_APP[d] || 1.1};
+  const d0 = G.picks[0].diff; C.diffs = Object.assign({highway:d0, dance:d0, pulse:d0}, r.diffs); // each game mode has its own difficulty
+  const d = C.diffs.pulse; G.pulse = {cx:CW / 2, cy:CH / 2, trail:[], fx:[], down:false, diff:d, app:PULSE_APP[d] || 1.1};
   return C;
 }
 // split the notes into the parts of the song: each part has the notes of its own game mode
 function concertPrep(p){
-  const C = G.concert, src = p.notes, L0 = p.lanes; p.L0 = L0;
+  const C = G.concert, L0 = p.lanes; p.L0 = L0; if(!p.src) p.src = p.notes; // (p.src: the highway notes, kept for a restart)
+  // the notes of each mode come from the chart of that mode's difficulty
+  const srcs = {}, srcOf = m => { const d = m === 'highway' ? p.diff0 || p.diff : C.diffs[m]; if(m === 'highway' || d === (p.diff0 || p.diff)) return {notes:p.src, lanes:L0, d};
+    if(!srcs[d]){ const ch = chartOf(G.an, p.inst || 'lead', d); srcs[d] = {notes:ch.notes.map(n => ({t:n[0], lane:n[1], len:n[2], ph:n[3] - 1, j:0, hold:0})).sort((a, b) => a.t - b.t || a.lane - b.lane), lanes:DCFG[d].lanes, d}; }
+    return srcs[d]; };
+  if(!p.diff0) p.diff0 = p.diff;
   const ca = C.chantA - .7, cb = C.chantB + .7, out = [];
   C.parts.forEach((pt, i) => {
-    const a = i ? pt.a + 1.4 : -1, b = i < C.parts.length - 1 ? pt.b - 1 : 1e9;
+    const a = i ? pt.a + 1.4 : -1, b = i < C.parts.length - 1 ? pt.b - 1 : 1e9, S0 = srcOf(pt.m);
     let ns = [];
-    for(const n of src){
+    for(const n of S0.notes){
       if(n.t < a || n.t >= b || (C.chant.length && n.t >= ca && n.t <= cb)) continue;
-      const m = Object.assign({}, n); if(m.len > 0 && m.t + m.len > b - .2){ m.len = b - .2 - m.t; if(m.len < .25) m.len = 0; }
+      const m = Object.assign({}, n, {j:0, hold:0}); if(m.ph >= 0) m.ph += i * 100000; if(m.len > 0 && m.t + m.len > b - .2){ m.len = b - .2 - m.t; if(m.len < .25) m.len = 0; }
       ns.push(m);
     }
-    if(pt.m === 'dance' && L0 === 5){
+    if(pt.m === 'dance' && S0.lanes === 5){
       const o2 = [];
       for(const n of ns){
         let l = n.lane === 4 ? 3 : n.lane; const busy = new Set();
@@ -5414,7 +5425,7 @@ function concertPrep(p){
         n.lane = l; o2.push(n);
       }
       ns = o2;
-    } else if(pt.m === 'pulse') ns = buildPulse(ns, p.diff);
+    } else if(pt.m === 'pulse') ns = buildPulse(ns, S0.d);
     for(const n of ns) n.m = pt.m;
     for(const n of ns) out.push(n);
   });
@@ -5428,7 +5439,8 @@ function concertPrep(p){
 function concertSetMode(m, quiet){
   const C = G.concert;
   G.alt = m === 'highway' ? null : m; C.mode = m;
-  G.players.forEach(p => { resetLanes(p, m === 'highway' ? p.L0 || p.lanes : m === 'dance' ? 4 : 1); p.geo = G.alt ? altGeo() : geomFor(p.i, G.players.length); });
+  G.players.forEach(p => { if(C.diffs) p.diff = C.diffs[m] || p.diff; // the HUD shows this mode's difficulty
+    resetLanes(p, m === 'highway' ? p.L0 || p.lanes : m === 'dance' ? 4 : 1); p.geo = G.alt ? altGeo() : geomFor(p.i, G.players.length); });
   TOUCH.ptrs.clear(); if(G.pulse) G.pulse.down = false;
   buildKeymap();
   if(!quiet){ C.switchAt = performance.now(); sfx('whoosh'); liveCheer(.05, 1.1); toastInGame(`${LIVE_MODES[m].icon} ${LIVE_MODES[m].name} MODE!`); }
@@ -5558,8 +5570,9 @@ async function liveStartSong(seg, P){
   try{ rec = await liveRec(k); }
   catch(e){ console.warn('live', e); LIVE.playing = 0; LIVE.fail[k] = true; toast(`Couldn't load this song of the show (${liveSongFile(k)} must be next to the game).`); return; }
   if(screen !== 'live' || G || starting){ LIVE.playing = 0; return; } // you left the venue while it loaded
-  CONCERTRUN = {k, live:true, test:!!P.c.test, watch, mode:LIVE.mode, at:performance.now() + (seg.a - liveNow())};
-  startGame(rec, 'solo', [{inst:'lead', diff:liveDiff()}]);
+  const diffs = liveDiffs();
+  CONCERTRUN = {k, live:true, test:!!P.c.test, watch, mode:LIVE.mode, diffs, at:performance.now() + (seg.a - liveNow())};
+  startGame(rec, 'solo', [{inst:'lead', diff:diffs.highway}]);
 }
 async function liveReplaySong(k){
   if(LIVE.playing || starting || G) return;
@@ -5568,8 +5581,9 @@ async function liveReplaySong(k){
   let rec; try{ rec = await liveRec(k); }catch(e){ setLoading(null); LIVE.playing = 0; toast(`Couldn't load this song (${liveSongFile(k)} must be next to the game).`); return; }
   setLoading(null);
   if(screen !== 'live' || G || starting){ LIVE.playing = 0; return; }
-  CONCERTRUN = {k, live:false, replay:true, mode:LIVE.mode, at:null};
-  startGame(rec, 'solo', [{inst:'lead', diff:liveDiff()}]);
+  const diffs = liveDiffs();
+  CONCERTRUN = {k, live:false, replay:true, mode:LIVE.mode, diffs, at:null};
+  startGame(rec, 'solo', [{inst:'lead', diff:diffs.highway}]);
 }
 const liveReplayOK = P => P.ph === 'over' || P.c.ed > 1 || !!(PROF.live && PROF.live.att && Object.keys(PROF.live.att).length);
 const liveEncoreReplayOK = () => !!((LIVE.run && LIVE.run.encore) || (PROF.live && PROF.live.att && Object.values(PROF.live.att).some(a => a.encore)));
@@ -6647,7 +6661,7 @@ function liveNextText(P){
 }
 function liveViewKey(P){
   const run = liveRun();
-  return [P.ph, P.seg ? P.seg.kind + P.seg.k : '', LIVE.lobby, LIVE.view, LIVE.room ? LIVE.room.code : '', Object.keys(run.songs).join(''), P.c.ed, P.c.start, !!LIVE.test, LIVE.mode, liveDiff(), LIVE.busy, LIVE.msg, run.encore, !!LIVE.trailerAt, liveCine(P), LIVE.hud].join('|');
+  return [P.ph, P.seg ? P.seg.kind + P.seg.k : '', LIVE.lobby, LIVE.view, LIVE.room ? LIVE.room.code : '', Object.keys(run.songs).join(''), P.c.ed, P.c.start, !!LIVE.test, LIVE.mode, Object.values(liveDiffs()).join(','), LIVE.busy, LIVE.msg, run.encore, !!LIVE.trailerAt, liveCine(P), LIVE.hud].join('|');
 }
 function liveSetlistHTML(P){
   const run = liveRun(), unlocked = run.encore || run.songs[5] || P.ph === 'over';
@@ -6659,7 +6673,7 @@ function liveSetlistHTML(P){
 }
 function liveModeHTML(guest){
   return `<div class="field"><label>GAME MODE <span>${guest ? '👑 only the host can choose' : 'every song switches modes in the middle'}</span></label><div class="seg" id="lvMode">${Object.entries(LIVE_MODES).map(([k, m]) => `<button data-m="${k}" class="${LIVE.mode === k ? 'on' : ''}" ${guest ? 'disabled' : ''}>${m.icon} ${m.name}</button>`).join('')}</div></div>
-    <div class="field"><label>DIFFICULTY <span>everyone picks their own</span></label><div class="seg" id="lvDiff">${DIFFS.map(d => `<button data-d="${d}" class="${liveDiff() === d ? 'on' : ''}">${d.toUpperCase()}</button>`).join('')}</div></div>`;
+    <div class="field"><label>DIFFICULTY FOR EACH MODE <span>everyone picks their own</span></label>${Object.entries(LIVE_MODES).map(([m, md]) => `<div class="lvdrow"><span>${md.icon} ${md.name}</span><div class="seg lvDiff">${DIFFS.map(d => `<button data-dm="${m}" data-d="${d}" class="${liveDiffOf(m) === d ? 'on' : ''}">${d.toUpperCase()}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
 function liveLobbyHTML(P){
   if(!LIVE.lobby) return `<div class="lvstep"><h3>${P.ph === 'live' ? '🔴 THE SHOW IS LIVE! PICK A LOBBY TO JUMP IN' : '🚪 DOORS ARE OPEN · PICK YOUR LOBBY'}</h3>
@@ -6758,7 +6772,7 @@ function renderLive(){
   on('lvEndTest', () => { LIVE.test = null; LIVE.run = null; LIVE.fail = {}; LIVE.view = null; toast('Test show ended.'); renderLive(); });
   const code = $('#lvCode'); if(code) code.onkeydown = e => { e.stopPropagation(); if(e.key === 'Enter') liveJoin(code.value); };
   box.querySelectorAll('#lvMode button').forEach(b => b.onclick = () => liveSetMode(b.dataset.m));
-  box.querySelectorAll('#lvDiff button').forEach(b => b.onclick = () => { LIVE.diff = b.dataset.d; sfx('click'); renderLive(); });
+  box.querySelectorAll('.lvDiff button').forEach(b => b.onclick = () => liveSetDiff(b.dataset.dm, b.dataset.d));
   box.querySelectorAll('[data-emo]').forEach(b => b.onclick = () => liveEmote(b.dataset.emo));
   box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => liveReplaySong(+b.dataset.rp));
 }
