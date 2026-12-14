@@ -7732,31 +7732,57 @@ const FEST_PALS = [
   [[255, 0, 60], [255, 255, 255], [0, 120, 255]]
 ];
 const PATTERNS = ['sweep', 'fan', 'cross', 'wave', 'chase', 'fan', 'sweep', 'wave'];
-function buildShow(){
-  const an = G.an, ints = G.intens, per = 60 / (an.bpm || 120);
-  const avg = (a, b) => { let s = 0, c = 0; for(let i = Math.max(0, a); i < Math.min(ints.length, b); i++){ s += ints[i]; c++; } return c ? s / c : 0; };
-  const bars = an.beats.filter((b, i) => ((i - an.barPhase) % 4 + 4) % 4 === 0);
-  // a "drop" = the song suddenly gets much busier after a calmer part
-  const drops = [];
-  for(let s = 6; s < ints.length - 4; s++){
-    const before = avg(s - 6, s), after = avg(s, s + 4);
-    if(after > .6 && after - before > .25 && (!drops.length || s - drops[drops.length - 1] > 20)) drops.push(s);
+// in the quiet parts only ONE kind of light is on, in one color (a new one every 8 bars)
+const QUIET_LOOKS = ['wash', 'lasers', 'spots', 'twinkle', 'beam1', 'wash', 'lasers', 'twinkle'];
+// how loud the song is (and how much bass it has), measured once from the audio: 8 values a second, from 0 to 1
+function songLoudness(buf){
+  const d = buf.getChannelData(0), sr = buf.sampleRate, hop = Math.max(1, Math.round(sr / 8)), n = Math.max(1, Math.ceil(d.length / hop));
+  const all = new Float32Array(n), bass = new Float32Array(n), k = 1 - Math.exp(-2 * Math.PI * 150 / (sr / 4));
+  let lp = 0;
+  for(let f = 0; f < n; f++){
+    let s = 0, b = 0, c = 0; const end = Math.min(d.length, (f + 1) * hop);
+    for(let i = f * hop; i < end; i += 4){ const v = d[i]; lp += k * (v - lp); s += v * v; b += lp * lp; c++; }
+    all[f] = Math.sqrt(s / Math.max(1, c)); bass[f] = Math.sqrt(b / Math.max(1, c));
   }
-  // the rough estimate above is smoothed over seconds, so pin each drop to the exact beat
-  // where the notes get much busier (8 beats after it vs. 8 beats before it)
-  const nt = chartOf(an, 'lead', 'expert').notes.map(n => n[0]), bt = an.beats;
+  const norm = a => { const srt = Float32Array.from(a).sort(), lo = srt[Math.floor(n * .08)], hi = srt[Math.min(n - 1, Math.floor(n * .97))]; for(let i = 0; i < n; i++) a[i] = clamp((a[i] - lo) / Math.max(1e-6, hi - lo), 0, 1); };
+  norm(all); norm(bass);
+  return {all, bass};
+}
+function buildShow(){
+  const an = G.an, ints = G.intens, per = 60 / (an.bpm || 120), bl = per * 4;
+  // the song's energy: mostly how loud it is, plus how busy the notes are
+  const L = songLoudness(G.buf), n = L.all.length, E = new Float32Array(n);
+  for(let i = 0; i < n; i++){ let s = 0, c = 0; for(let k = -4; k <= 4; k++){ const v = L.all[i + k]; if(v !== undefined){ s += v + L.bass[i + k] * .5; c += 1.5; } } E[i] = .7 * s / c + .3 * (ints[Math.min(ints.length - 1, i >> 3)] || 0); }
+  const Eat = t => E[clamp(Math.round(t * 8), 0, n - 1)];
+  const mean = (a, b) => { let s = 0, c = 0; for(let i = Math.max(0, Math.round(a * 8)); i < Math.min(n, Math.round(b * 8)); i++){ s += E[i]; c++; } return c ? s / c : 0; };
+  // a "drop" = the song suddenly gets much louder after a calmer moment. Every beat gets a score
+  // (the next 2 bars vs. the 2 bars before, on the raw loudness so the exact beat is found), then the strongest ones win
+  const raw = new Float32Array(n); for(let i = 0; i < n; i++) raw[i] = (L.all[i] + L.bass[i] * .5) / 1.5;
+  const rmean = (a, b) => { let s = 0, c = 0; for(let i = Math.max(0, Math.round(a * 8)); i < Math.min(n, Math.round(b * 8)); i++){ s += raw[i]; c++; } return c ? s / c : 0; };
+  const cand = [], drops = [];
+  for(const b of an.beats){ if(b < bl * 2 || b > G.dur - bl * 2) continue; const after = rmean(b, b + bl * 2), sc = after - rmean(b - bl * 2, b); if(after > .5 && sc > .16) cand.push([sc, b]); }
+  cand.sort((x, y) => y[0] - x[0]);
+  const maxDrops = Math.max(2, Math.round(G.dur / 45)); // only the real big moments (about one every 45 seconds at most)
+  for(const [, b] of cand){ if(drops.length >= maxDrops) break; if(!drops.some(d => Math.abs(d - b) < bl * 12)) drops.push(b); }
+  // the older check (the notes suddenly get much busier), pinned to the exact beat: adds drops the loudness missed
+  const nt = chartOf(an, 'lead', 'expert').notes.map(q => q[0]), bt = an.beats;
   const countIn = (a, b) => lowerBound(nt, b - .02) - lowerBound(nt, a - .02);
-  const refine = s => {
+  const avg = (a, b) => { let s = 0, c = 0; for(let i = Math.max(0, a); i < Math.min(ints.length, b); i++){ s += ints[i]; c++; } return c ? s / c : 0; };
+  for(let s = 6, last = -99; s < ints.length - 4; s++){
+    const before = avg(s - 6, s), after = avg(s, s + 4);
+    if(!(after > .6 && after - before > .25 && s - last > 20)) continue;
+    last = s;
     let best = s, bv = -Infinity;
-    for(let j = 8; j + 8 < bt.length; j++){
-      const b = bt[j]; if(Math.abs(b - s) > 4) continue;
-      const v = countIn(b, bt[j + 8]) - countIn(bt[j - 8], b);
-      if(v > bv){ bv = v; best = b; }
-    }
-    return best;
-  };
-  G.show = {drops:drops.map(refine), per, seed:parseInt(hashStr(G.rec.id), 36) % 997, N:8, fx:Array.from({length:8}, () => ({a:0})),
-    parts:[], fired:-1, crowd:null, crowdW:0, flash:0};
+    for(let j = 8; j + 8 < bt.length; j++){ const b = bt[j]; if(Math.abs(b - s) > 4) continue; const v = countIn(b, bt[j + 8]) - countIn(bt[j - 8], b); if(v > bv){ bv = v; best = b; } }
+    if(drops.length < maxDrops && !drops.some(d => Math.abs(d - best) < bl * 8)) drops.push(best);
+  }
+  drops.sort((a, b) => a - b);
+  // the build-up before each drop: up to 8 bars, only if it really is calmer than the drop
+  const builds = [];
+  drops.forEach((d, k) => { const a = Math.max(d - bl * 8, k ? drops[k - 1] + bl * 8 : 0); if(d - a > bl * 1.5 && mean(a, d) < mean(d, d + bl * 4) - .08) builds.push([a, d]); });
+  G.show = {drops, builds, Eat, per, seed:parseInt(hashStr(G.rec.id), 36) % 997, N:8, fx:Array.from({length:8}, () => ({a:0, on:0})),
+    parts:[], rockets:[], bolts:[], rings:[], fired:-1, crowd:null, crowdW:0, flash:0, lvl:Eat(0), kick:0, kickT:0, bAvg:.3, hat:0, lastBar:-99,
+    pulse:0, energy:0, dropK:0, buildK:0};
 }
 function beatPos(t){
   const b = G.an.beats, per = G.show.per, i = lowerBound(b, t) - 1;
@@ -7772,85 +7798,203 @@ function drawBeam(x, y, ang, len, width, col, alpha){
   ctx.globalAlpha = Math.min(1, alpha * 4); ctx.fillStyle = css(col); ctx.fillRect(-5, 0, 10, 9);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1;
 }
+// particles never pile up past a limit, so big moments can't make the game lag
+function festPush(p){ if(G.show.parts.length < (FXQ === 'high' ? 650 : 260)) G.show.parts.push(p); }
+const festLight = c => [Math.min(255, c[0] + 90), Math.min(255, c[1] + 90), Math.min(255, c[2] + 90)];
 function dropBurst(cols, calm){
-  const P = G.show.parts, cap = FXQ === 'high' ? 1 : .4;
+  const cap = FXQ === 'high' ? 1 : .4;
   for(const side of [0, 1]){
     const x = side ? CW * .95 : CW * .05;
-    for(let k = 0; k < 70 * cap; k++) P.push({kind:'fire', x:x + (Math.random() - .5) * 20, y:CH + 10, vx:(Math.random() - .5) * 120 + (side ? -60 : 60), vy:-(650 + Math.random() * 500), g:900, life:1, decay:.9 + Math.random() * .6, size:6 + Math.random() * 10, col:Math.random() < .5 ? [255, 120, 20] : [255, 210, 60]});
+    for(let k = 0; k < 70 * cap; k++) festPush({kind:'fire', x:x + (Math.random() - .5) * 20, y:CH + 10, vx:(Math.random() - .5) * 120 + (side ? -60 : 60), vy:-(650 + Math.random() * 500), g:900, life:1, decay:.9 + Math.random() * .6, size:6 + Math.random() * 10, col:Math.random() < .5 ? [255, 120, 20] : [255, 210, 60]});
   }
-  for(let k = 0; k < 130 * cap; k++) P.push({kind:'confetti', x:Math.random() * CW, y:-20 - Math.random() * CH * .4, vx:(Math.random() - .5) * 80, vy:60 + Math.random() * 120, g:25, life:1, decay:.16 + Math.random() * .1, size:5 + Math.random() * 5, rot:Math.random() * 6, vr:(Math.random() - .5) * 10, col:cols[Math.floor(Math.random() * cols.length)]});
+  for(let k = 0; k < 130 * cap; k++) festPush({kind:'confetti', x:Math.random() * CW, y:-20 - Math.random() * CH * .4, vx:(Math.random() - .5) * 80, vy:60 + Math.random() * 120, g:25, life:1, decay:.16 + Math.random() * .1, size:5 + Math.random() * 5, rot:Math.random() * 6, vr:(Math.random() - .5) * 10, col:cols[Math.floor(Math.random() * cols.length)]});
   if(!calm && S.lights === 'full') G.show.flash = .45;
 }
-function drawFestival(layer, t, now, dt){
-  const sh = G.show, calm = S.lights === 'calm', bp = beatPos(t), e = intensityAt(t);
-  const pulse = bp.i >= 0 ? Math.exp(-bp.frac * (calm ? 2.5 : 5)) : 0;
-  let dropK = 0;
-  for(let k = 0; k < sh.drops.length; k++){
-    const d = sh.drops[k];
-    if(t >= d && t - d < 8 * sh.per) dropK = 1 - (t - d) / (8 * sh.per);
-    // fire each drop once, even if the computer skipped a few frames around it
-    if(layer === 'back' && t >= d && t - d < 2 && sh.fired < k){ sh.fired = k; dropBurst(festCols(bp.bar), calm); }
+// a firework that is timed to burst exactly on a beat (k beats from now)
+function festRocket(t, bp, k, cols){
+  const sh = G.show; if(sh.rockets.length > 12) return;
+  const bt = G.an.beats, tb = bt[bp.i + k]; if(tb == null) return;
+  const f = Math.max(.35, (tb - t) / (G.rate || 1)), g = 240, x0 = CW * (.06 + Math.random() * .88), y0 = CH + 10, y1 = CH * (.08 + Math.random() * .27);
+  const c1 = cols[1 + Math.floor(Math.random() * 3)], c2 = Math.random() < .4 ? cols[1 + Math.floor(Math.random() * 3)] : null;
+  sh.rockets.push({x:x0, y:y0, vx:(CW / 2 - x0) * (Math.random() * .25) / f, vy:(y1 - y0 - .5 * g * f * f) / f, g, fuse:f, col:c1, col2:c2, ring:Math.random() < .35});
+}
+function festBurst(r){
+  const n = FXQ === 'high' ? 46 : 18, sp = 140 + Math.random() * 100;
+  for(let k = 0; k < n; k++){
+    const a = k / n * Math.PI * 2 + Math.random() * .1, v = sp * (r.ring ? 1 : .55 + Math.random() * .6);
+    festPush({kind:'fire', x:r.x, y:r.y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, g:80, life:1, decay:.55 + Math.random() * .35, size:2.5 + Math.random() * 2.5, col:k % 2 && r.col2 ? r.col2 : r.col});
   }
-  const energy = Math.max(e, dropK), cols = festCols(bp.bar);
+  festPush({kind:'fire', x:r.x, y:r.y, vx:0, vy:0, g:0, life:1, decay:3.2, size:Math.min(70, CW * .05), col:festLight(r.col)});
+}
+// a jagged lightning bolt from the top of the screen (Full lights only)
+function festBolt(){
+  const sh = G.show, x0 = CW * (.08 + Math.random() * .84), y1 = CH * (.45 + Math.random() * .3), seg = 12, dy = y1 / seg, pts = [x0, 0];
+  let x = x0; for(let i = 1; i <= seg; i++){ x += (Math.random() - .5) * CW * .06; pts.push(x, i * dy); }
+  const s = 3 + Math.floor(Math.random() * 5), br = [pts[s * 2], pts[s * 2 + 1]], dir = Math.random() < .5 ? -1 : 1;
+  let bx = br[0], by = br[1]; for(let i = 0; i < 5; i++){ bx += dir * Math.random() * CW * .035; by += dy * .8; br.push(bx, by); }
+  sh.bolts.push({pts, br, life:1}); if(sh.bolts.length > 4) sh.bolts.shift();
+  sh.flash = Math.max(sh.flash, .14);
+}
+// the fans of lasers: all the lines go into one path, so they're drawn in 1-2 calls instead of one per line
+function festLasers(x0, y0, n, spread, base, col, a, hi){
+  if(a < .01 || n < 1) return;
+  const L = Math.hypot(CW, CH) * 1.3;
+  ctx.beginPath();
+  for(let k = 0; k < n; k++){ const an = base + (n > 1 ? (k / (n - 1) - .5) * spread : 0); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(an) * L, y0 + Math.sin(an) * L); }
+  if(hi){ ctx.strokeStyle = rgb(col, .18 * a); ctx.lineWidth = 7; ctx.stroke(); }
+  ctx.strokeStyle = rgb(festLight(col), .85 * a); ctx.lineWidth = 1.6; ctx.stroke();
+}
+// fireworks rockets, lightning and the shock rings of a drop
+function festSky(now, dt){
+  const sh = G.show;
+  for(const r of sh.rockets){ r.vy += r.g * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.fuse -= dt; if(r.fuse <= 0) festBurst(r); }
+  compact(sh.rockets, r => r.fuse > 0);
+  for(const r of sh.rockets){ const sp = dotSprite(festLight(r.col)); for(let k = 0; k < 4; k++){ const s = 5 - k; ctx.globalAlpha = 1 - k * .22; ctx.drawImage(sp, r.x - r.vx * k * .02 - s, r.y - r.vy * k * .02 - s, s * 2, s * 2); } }
+  ctx.globalAlpha = 1;
+  if(sh.bolts.length){
+    ctx.lineJoin = 'round';
+    for(const b of sh.bolts){
+      b.life -= dt * 3.2; if(b.life <= 0) continue;
+      const a = b.life > .55 ? 1 : b.life > .4 ? .35 : b.life * 1.6; // a quick flicker as it fades
+      ctx.beginPath(); for(let i = 0; i < b.pts.length; i += 2) i ? ctx.lineTo(b.pts[i], b.pts[i + 1]) : ctx.moveTo(b.pts[i], b.pts[i + 1]);
+      for(let i = 0; i < b.br.length; i += 2) i ? ctx.lineTo(b.br[i], b.br[i + 1]) : ctx.moveTo(b.br[i], b.br[i + 1]);
+      ctx.strokeStyle = `rgba(150,170,255,${.3 * a})`; ctx.lineWidth = 9; ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${.95 * a})`; ctx.lineWidth = 2.2; ctx.stroke();
+    }
+    compact(sh.bolts, b => b.life > 0);
+  }
+  if(sh.rings.length){
+    for(const r of sh.rings){ const e = (now - r.t0) / 900; if(e < 0 || e > 1) continue; const R = 20 + e * CW * .75; ctx.strokeStyle = rgb(r.col, (1 - e) * .7); ctx.lineWidth = 3 + (1 - e) * 14; ctx.beginPath(); ctx.ellipse(CW / 2, CH * .8, R, R * .28, 0, 0, Math.PI * 2); ctx.stroke(); }
+    compact(sh.rings, r => now - r.t0 < 900);
+  }
+}
+// the moment the drop hits
+function festDrop(t, bp, calm){
+  const sh = G.show, cols = festCols(bp.bar), now = performance.now();
+  dropBurst(cols, calm);
+  sh.rings.push({t0:now, col:cols[1]}, {t0:now + 140, col:cols[2]}, {t0:now + 280, col:[255, 255, 255]});
+  const salvo = FXQ === 'high' ? [1, 2, 2, 3, 4, 4] : [2, 4];
+  for(const k of salvo) festRocket(t, bp, k, cols);
+  if(S.lights === 'full'){ festBolt(); festBolt(); }
+}
+function drawFestival(layer, t, now, dt){
+  const sh = G.show, calm = S.lights === 'calm', full = S.lights === 'full', hi = FXQ === 'high', bp = beatPos(t);
   if(layer === 'back'){
-    // LED wall glow behind the stage
+    // ---- 1. where are we in the song: a quiet part, a build-up, a drop? ----
+    sh.lvl += (sh.Eat(t) - sh.lvl) * Math.min(1, dt * 1.6);
+    let dropK = 0, buildK = 0, toDrop = 99;
+    for(let k = 0; k < sh.drops.length; k++){
+      const d = sh.drops[k];
+      if(t >= d && t - d < 16 * sh.per) dropK = 1 - (t - d) / (16 * sh.per);
+      // fire each drop once, even if the computer skipped a few frames around it
+      if(t >= d && t - d < 2 && sh.fired < k){ sh.fired = k; festDrop(t, bp, calm); }
+    }
+    for(const [a, d] of sh.builds) if(t >= a && t < d){ buildK = (t - a) / (d - a); toDrop = d - t; }
+    // ---- 2. the kick drum and the hi-hats, heard live from the music ----
+    if(specData && analyser){
+      let b = 0, h = 0; const h0 = specData.length * .3 | 0;
+      for(let i = 1; i < 7; i++) b += specData[i];
+      for(let i = h0; i < h0 + 24; i++) h += specData[i];
+      b /= 6 * 255; h /= 24 * 255;
+      if(b > sh.bAvg + .06 && b > .38 && now - sh.kickT > 170){ sh.kickT = now; sh.kick = 1; }
+      sh.bAvg += (b - sh.bAvg) * Math.min(1, dt * 4); sh.hat += (h * 2.2 - sh.hat) * Math.min(1, dt * 12);
+    }
+    sh.kick *= Math.exp(-dt * (calm ? 4 : 9));
+    const beatP = bp.i >= 0 ? Math.exp(-bp.frac * (calm ? 2.5 : 5)) : 0, pulse = Math.max(beatP * .55, sh.kick);
+    const quiet = !dropK && !buildK && sh.lvl < .32, mid = !quiet && !dropK && !buildK && sh.lvl < .6, energy = Math.max(sh.lvl, dropK);
+    sh.pulse = pulse; sh.energy = energy; sh.dropK = dropK; sh.buildK = buildK;
+    const phrase = Math.floor(Math.max(0, bp.bar) / 8), look = QUIET_LOOKS[(phrase * 3 + sh.seed) % QUIET_LOOKS.length], cols = festCols(bp.bar), mono = cols[1 + (phrase + sh.seed) % 3];
+    // the last beat before a drop goes dark, so the drop hits even harder
+    const black = full && buildK && toDrop < sh.per * .95 ? .12 : 1;
+    // build-ups: the lights flash faster and faster (every beat → 8ths → 16ths)
+    const sub = buildK > .75 ? 4 : buildK > .4 ? 2 : 1, subP = bp.i >= 0 ? Math.exp(-((bp.frac * sub) % 1) * 6) : 0;
+    // ---- 3. on the bar lines: fireworks and lightning in the drops and the loudest parts ----
+    if(bp.i >= 0 && bp.bar !== sh.lastBar){
+      if(sh.lastBar !== -99 && G.state === 'play'){
+        if(dropK > 0){ if(full && (dropK > .5 || bp.bar % 2 === 0)) festBolt(); festRocket(t, bp, 4, cols); if(hi && dropK > .4) festRocket(t, bp, 2, cols); }
+        else if(!buildK && sh.lvl > .68 && bp.bar % 4 === 0){ festRocket(t, bp, 4, cols); if(full && sh.lvl > .82 && bp.bar % 8 === 0) festBolt(); }
+      }
+      sh.lastBar = bp.bar;
+    }
+    // ---- 4. the LED wall glow (in some quiet parts it's the only light: one color, slowly breathing) ----
     const R = CW * .6;
-    ctx.globalAlpha = Math.min(1, (calm ? .05 : .08) + .2 * pulse * energy);
-    ctx.drawImage(glowSprite(cols[1]), CW / 2 - R, CH * .16 - R, R * 2, R * 2); ctx.globalAlpha = 1;
-    // moving heads hanging from the truss
-    const pat = PATTERNS[((Math.floor(bp.bar / 2) * 3 + sh.seed) % PATTERNS.length + PATTERNS.length) % PATTERNS.length];
-    const barPos = bp.i >= 0 ? (bp.inBar + bp.frac) / 4 + Math.max(0, bp.bar) : now / 4000;
+    let ga = (calm ? .04 : .06) + .1 * energy + .2 * pulse * energy;
+    if(quiet) ga = look === 'wash' ? .12 + .06 * Math.sin(now / 1400) + .08 * pulse : .04;
+    ctx.globalAlpha = Math.min(1, ga * black); ctx.drawImage(glowSprite(quiet ? mono : cols[1]), CW / 2 - R, CH * .16 - R, R * 2, R * 2);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if(buildK){ const r2 = CW * (.12 + .3 * buildK); ctx.globalAlpha = buildK * buildK * (calm ? .12 : .32) * black; ctx.drawImage(glowSprite([255, 255, 255]), CW / 2 - r2, CH * .35 - r2, r2 * 2, r2 * 2); }
+    ctx.globalAlpha = 1;
+    // ---- 5. twinkling lights: a quiet look of their own, and they sparkle with the hi-hats in loud parts ----
+    const tw = quiet ? (look === 'twinkle' ? .75 : 0) : sh.lvl > .45 && !buildK ? Math.min(1, sh.hat) * .55 : 0;
+    if(tw > .03){
+      const m = hi ? 42 : 18, spr = dotSprite(quiet ? mono : cols[3]), sp = quiet ? 700 : 150;
+      for(let k = 0; k < m; k++){ const a = .5 + .5 * Math.sin(now / sp + k * 2.7); if(a < .35) continue; const x = ((k * .6180339 + sh.seed * .013) % 1) * CW, y = ((k * .7548777 + .1) % 1) * CH * .62, s = 3 + 5 * a; ctx.globalAlpha = tw * a; ctx.drawImage(spr, x - s, y - s, s * 2, s * 2); }
+      ctx.globalAlpha = 1;
+    }
+    // ---- 6. moving heads hanging from the truss: 0-2 in quiet parts, 4 in the middle, all 8 when it's loud ----
+    let act = quiet ? (look === 'spots' ? 2 : look === 'beam1' ? 1 : 0) : mid ? 4 : 8;
+    if(buildK) act = buildK < .5 ? 4 : 8;
+    const pat = PATTERNS[((Math.floor(bp.bar / 2) * 3 + sh.seed) % PATTERNS.length + PATTERNS.length) % PATTERNS.length];
+    const barPos = bp.i >= 0 ? (bp.inBar + bp.frac) / 4 + Math.max(0, bp.bar) : now / 4000, speed = dropK ? 2 : 1;
     for(let i = 0; i < sh.N; i++){
       const fx = sh.fx[i], u = i / (sh.N - 1) - .5;
+      const on = act === 8 || (act === 4 && i % 2 === 0) || (act === 2 && (i === 2 || i === 5)) || (act === 1 && i === 3);
+      fx.on += ((on ? 1 : 0) - fx.on) * Math.min(1, dt * 3); // lights fade in and out instead of popping
       let target;
-      switch(pat){
-        case 'sweep': target = Math.sin(Math.PI * barPos) * .55; break;
-        case 'fan': target = u * 1.3 * (.35 + .65 * Math.abs(Math.sin(Math.PI * barPos))); break;
-        case 'cross': target = (i % 2 ? 1 : -1) * Math.sin(Math.PI * barPos) * .6; break;
-        case 'wave': target = Math.sin(2 * Math.PI * barPos + i * .7) * .45; break;
+      if(quiet) target = Math.sin(now / 2600 + i * 1.3) * .35; // slow, lazy sweeps
+      else switch(pat){
+        case 'sweep': target = Math.sin(Math.PI * barPos * speed) * .55; break;
+        case 'fan': target = u * 1.3 * (.35 + .65 * Math.abs(Math.sin(Math.PI * barPos * speed))); break;
+        case 'cross': target = (i % 2 ? 1 : -1) * Math.sin(Math.PI * barPos * speed) * .6; break;
+        case 'wave': target = Math.sin(2 * Math.PI * barPos * speed + i * .7) * .45; break;
         default: target = u * .7;
       }
-      fx.a += (target - fx.a) * Math.min(1, dt * (calm ? 2.5 : 7));
-      let bright = .3 + .7 * pulse;
-      if(pat === 'chase' && bp.i >= 0){ const step = Math.floor((bp.inBar + bp.frac) * 2) % sh.N; bright = (i === step || i === sh.N - 1 - step) ? 1 : .15; }
-      if(e < .35 && dropK === 0 && i % 2) bright *= .25; // fewer lights in the quiet parts
-      const alpha = (calm ? .55 : 1) * (.05 + .17 * energy) * bright * (bp.i < 0 ? .4 : 1);
-      drawBeam(CW * (i + .5) / sh.N, -16, fx.a, CH * 1.5, 30 + 170 * (.35 + .65 * energy), cols[(i + Math.max(0, bp.bar)) % cols.length], alpha);
+      // build-ups: every light slowly turns to point at the middle of the stage
+      if(buildK){ const conv = -Math.atan2(CW / 2 - CW * (i + .5) / sh.N, CH * .75); target += (conv - target) * Math.min(1, buildK * 1.4); }
+      fx.a += (target - fx.a) * Math.min(1, dt * (calm ? 2.5 : quiet ? 2 : dropK ? 10 : 7));
+      if(fx.on < .02) continue;
+      let bright = buildK ? .25 + .75 * subP : .3 + .7 * pulse;
+      if(pat === 'chase' && !quiet && !buildK && bp.i >= 0){ const step = Math.floor((bp.inBar + bp.frac) * 2) % sh.N; bright = (i === step || i === sh.N - 1 - step) ? 1 : .15; }
+      const alpha = (calm ? .55 : 1) * (.05 + .17 * energy + (quiet ? .1 : 0)) * bright * fx.on * black * (bp.i < 0 ? .4 : 1);
+      drawBeam(CW * (i + .5) / sh.N, -16, fx.a, CH * 1.5, (30 + 170 * (.35 + .65 * energy)) * (dropK ? 1.15 : 1), quiet ? mono : cols[(i + Math.max(0, bp.bar)) % cols.length], alpha);
     }
-    // lasers from the stage floor in the loud parts
-    if(energy > .55 && bp.i >= 0){
-      const n = calm ? 4 : FXQ === 'high' ? 9 : 5, lc = cols[2], la = (calm ? .4 : 1) * Math.min(1, (energy - .55) * 3) * (.45 + .55 * pulse);
-      const spread = 1.1 + .5 * Math.sin(now / (calm ? 1500 : 650)), twist = Math.sin(now / 900) * .3;
-      for(let k = 0; k < n; k++){
-        const a = -Math.PI / 2 + (k / (n - 1) - .5) * spread + twist, x0 = CW / 2, y0 = CH * 1.02, L = CH * 1.6;
-        const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L;
-        if(FXQ === 'high'){ ctx.strokeStyle = rgb(lc, .18 * la); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
-        ctx.strokeStyle = rgb([Math.min(255, lc[0] + 90), Math.min(255, lc[1] + 90), Math.min(255, lc[2] + 90)], .85 * la); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      }
+    // ---- 7. lasers: a few slow ones in some quiet parts, a closing curtain in build-ups, big fans in loud parts and drops ----
+    if(bp.i >= 0){
+      let ln = 0, la = 0, spread = 1.1 + .5 * Math.sin(now / (calm ? 1500 : 650)), twist = Math.sin(now / 900) * .3, lc = cols[2];
+      if(quiet){ if(look === 'lasers'){ ln = 3; la = .6; spread = .5 + .2 * Math.sin(now / 2200); twist = Math.sin(now / 3000) * .45; lc = mono; } }
+      else if(buildK){ ln = hi ? 9 : 5; la = .3 + .7 * buildK; spread = 1.2 * (1 - buildK) + .06; twist = 0; }
+      else if(dropK || sh.lvl > .55){ ln = calm ? 4 : hi ? 9 : 5; la = Math.min(1, Math.max(dropK, (sh.lvl - .5) * 3)); }
+      else if(phrase % 2){ ln = 5; la = .45; spread = .8; }
+      const a = (calm ? .4 : 1) * la * (.45 + .55 * (buildK ? subP : pulse)) * black;
+      festLasers(CW / 2, CH * 1.02, ln, spread, -Math.PI / 2 + twist, lc, a, hi);
+      // in the drops, two more fans cross over from the sides of the stage
+      if(dropK > 0 && !calm){ const s2 = Math.sin(now / 420) * .3, n2 = hi ? 6 : 3, a2 = Math.min(1, dropK * 2) * (.4 + .6 * pulse); festLasers(-10, CH * .62, n2, .7, -.3 + s2, cols[1], a2, hi); festLasers(CW + 10, CH * .62, n2, .7, Math.PI + .3 - s2, cols[3], a2, hi); }
     }
+    // ---- 8. fireworks, lightning and shock rings ----
+    festSky(now, dt);
     ctx.restore();
     if(G.stage !== 'classic') drawStageBack(G.stage, t, now, dt, energy, pulse, bp, cols, calm);
     // the truss the lights hang from
     ctx.fillStyle = 'rgba(30,26,40,.9)'; ctx.fillRect(0, 0, CW, 10);
-    for(let i = 0; i < sh.N; i++){ ctx.fillStyle = '#16121f'; ctx.fillRect(CW * (i + .5) / sh.N - 9, 4, 18, 14); }
+    ctx.fillStyle = '#16121f'; for(let i = 0; i < sh.N; i++) ctx.fillRect(CW * (i + .5) / sh.N - 9, 4, 18, 14);
     return;
   }
-  // ---- front layer: pyro, confetti, crowd and flashes (still behind the highway) ----
+  // ---- front layer: pyro, confetti, firework sparks, the crowd and flashes (still behind the highway) ----
+  const energy = sh.energy, pulse = sh.pulse, dropK = sh.dropK, cols = festCols(bp.bar);
   for(const p of sh.parts){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= p.decay * dt; if(p.kind === 'confetti'){ p.rot += p.vr * dt; p.vx += Math.sin(now / 300 + p.y * .02) * 4 * dt; } }
   compact(sh.parts, p => p.life > 0 && p.y < CH + 40);
-  // fire: soft pre-rendered dots, added on top of each other for the glow
+  // fire and sparks: soft pre-rendered dots, added on top of each other for the glow
   ctx.globalCompositeOperation = 'lighter';
   for(const p of sh.parts) if(p.kind === 'fire'){ const r = p.size * (.6 + p.life * .9); ctx.globalAlpha = p.life; ctx.drawImage(dotSprite(p.col), p.x - r, p.y - r, r * 2, r * 2); }
   // confetti: a flat rectangle whose width changes looks like it's spinning (no rotation needed)
   ctx.globalCompositeOperation = 'source-over';
   for(const p of sh.parts) if(p.kind !== 'fire'){ const w = Math.max(1, p.size * Math.abs(Math.cos(p.rot))); ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.fillStyle = css(p.col); ctx.fillRect(p.x - w / 2, p.y - p.size / 4, w, p.size / 2); }
   ctx.globalAlpha = 1;
-  // the crowd
+  // the crowd: more hands go up the louder it gets, and everyone jumps in the drops
   if(!sh.crowd || sh.crowdW !== CW){ sh.crowdW = CW; const step = FXQ === 'high' ? 19 : 26; sh.crowd = Array.from({length:Math.ceil(CW / step)}, (_, i) => ({x:i * step + Math.random() * 10, s:.75 + Math.random() * .55, arm:Math.random(), ph:Math.random()})); }
-  const up = energy > .5 ? .5 : .12, bodies = new Path2D(), arms = new Path2D(), hands = [], heads = [];
+  const up = energy > .5 ? .5 : energy > .3 ? .2 : .06, bodies = new Path2D(), arms = new Path2D(), hands = [], heads = [];
   for(const c of sh.crowd){
-    const s = c.s, bob = pulse * 6 * s * (.4 + energy) * (.6 + .4 * Math.sin(c.ph * 6)), top = CH - 30 * s - bob;
+    const s = c.s, bob = pulse * 6 * s * (.4 + energy) * (.6 + .4 * Math.sin(c.ph * 6)) * (dropK > .3 ? 1.6 : 1), top = CH - 30 * s - bob;
     bodies.roundRect ? bodies.roundRect(c.x - 12 * s, top, 24 * s, 40 * s, 10 * s) : bodies.rect(c.x - 12 * s, top, 24 * s, 40 * s);
     bodies.moveTo(c.x + 8 * s, top - 9 * s); bodies.arc(c.x, top - 9 * s, 8 * s, 0, Math.PI * 2);
     heads.push(c.x, top - 9 * s, s);
@@ -7862,7 +8006,7 @@ function drawFestival(layer, t, now, dt){
   // strobes and the big flash: Full only, and never more than 3 flashes per second
   if(S.lights === 'full'){
     let a = sh.flash; sh.flash = Math.max(0, sh.flash - dt * 2.2);
-    if(dropK > 0 && bp.i >= 0){ const every = sh.per < 1 / 3 ? 2 : 1; if(bp.i % every === 0) a = Math.max(a, .2 * dropK * Math.exp(-bp.frac * 14)); }
+    if(dropK > .5 && bp.i >= 0){ const every = sh.per < 1 / 3 ? 2 : 1; if(bp.i % every === 0) a = Math.max(a, .2 * (dropK * 2 - 1) * Math.exp(-bp.frac * 14)); }
     if(a > .01){ ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(0, 0, CW, CH); }
   }
 }
@@ -7873,12 +8017,17 @@ function drawStageBack(st, t, now, dt, energy, pulse, bp, cols, calm){
   if(st === 'lasers' && energy > .35 && bp.i >= 0){
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const la = (calm ? .35 : .8) * Math.min(1, (energy - .35) * 2.5) * (.5 + .5 * pulse);
-    for(const side of [0, 1]){
-      const x0 = side ? CW + 10 : -10, y0 = CH * .55;
-      for(let k = 0; k < (hi ? 7 : 4); k++){
-        const a = (side ? Math.PI : 0) + (side ? 1 : -1) * (-.55 + k * .14 + Math.sin(now / 700 + k) * .12), L = CW * 1.2;
-        ctx.strokeStyle = rgb(k % 2 ? [60, 255, 120] : [80, 220, 255], .7 * la); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); ctx.stroke();
+    ctx.lineWidth = 1.5;
+    for(const odd of [0, 1]){ // one path per color: 2 draw calls instead of one per laser
+      ctx.beginPath();
+      for(const side of [0, 1]){
+        const x0 = side ? CW + 10 : -10, y0 = CH * .55;
+        for(let k = odd; k < (hi ? 7 : 4); k += 2){
+          const a = (side ? Math.PI : 0) + (side ? 1 : -1) * (-.55 + k * .14 + Math.sin(now / 700 + k) * .12), L = CW * 1.2;
+          ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a) * L, y0 + Math.sin(a) * L);
+        }
       }
+      ctx.strokeStyle = rgb(odd ? [60, 255, 120] : [80, 220, 255], .7 * la); ctx.stroke();
     }
     ctx.restore();
   }
@@ -8423,7 +8572,8 @@ function drawBG(t, now, dt){
   // album art background (blurred cover behind the stage)
   if(G && G.art && S.artBg){ const s = Math.max(CW, CH) * 1.1; ctx.globalAlpha = od ? .25 : .5; ctx.drawImage(G.art, (CW - s) / 2, (CH - s) / 2, s, s); ctx.globalAlpha = 1; }
   if(!G) drawSeasonDeco(now, dt);
-  const boost = od ? 0 : pulse * .18 + en * .15; // the beat brightens the middle of the stage
+  const lv = show ? .35 + .65 * G.show.lvl : 1; // quiet parts of the song are darker, loud parts brighter
+  const boost = od ? 0 : (pulse * .18 + en * .15) * lv; // the beat brightens the middle of the stage
   if(boost > .01){ const R = Math.max(CW, CH) * .5; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, boost * 1.6); ctx.drawImage(glowSprite(pal[0].map(v => Math.round(v * .5))), CW / 2 - R, CH * .37 - R, R * 2, R * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if(show) drawFestival('back', t, now, dt);
   else if(FXQ === 'high' && !(G && S.lights === 'off')){
@@ -8443,7 +8593,7 @@ function drawBG(t, now, dt){
   if(G && analyser && G.state !== 'ended'){
     analyser.getByteFrequencyData(specData);
     let lowE = 0; for(let i = 0; i < 6; i++) lowE += specData[i]; G.energy += (lowE / 6 / 255 - G.energy) * .25;
-    const n = FXQ === 'high' ? 48 : 24, bw = CW / n / 2, c0 = rgb(pal[0], .14), c1 = rgb(pal[1], .14);
+    const n = FXQ === 'high' ? 48 : 24, bw = CW / n / 2, ba = .05 + .11 * lv, c0 = rgb(pal[0], ba), c1 = rgb(pal[1], ba);
     ctx.globalCompositeOperation = 'lighter';
     for(let i = 0; i < n; i++){
       const v = specData[Math.floor(i * specData.length * .7 / n)] / 255, h = v * v * CH * .35;
