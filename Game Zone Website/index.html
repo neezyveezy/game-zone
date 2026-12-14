@@ -753,6 +753,61 @@
     text-shadow: 0 3px 0 #2a1c33, 0 0 22px rgba(227,183,92,.7); opacity: 0; white-space: nowrap; }
   .hx-pop.go { animation: ff-big 1.8s ease-out forwards; }
 
+  /* ================= PARALLEL PARKING PRO: a street sign, asphalt and one tight spot ================= */
+  .t-park {
+    --c: #ffd23f; --card-bg: linear-gradient(180deg, #2a5fd0, #163a8c); --card-fg: #ffffff; --card-muted: #cfdcff;
+    --font-title: "Bungee", "Rubik", system-ui, sans-serif; --font-body: "Rubik", system-ui, sans-serif;
+    --btn-bg: linear-gradient(180deg, #ffe066, #ffc21a); --btn-fg: #16181c; --btn-r: 10px; --btn-shadow: 0 4px 0 #a37b00;
+  }
+  .t-park h2 { font-size: 1.7rem; font-weight: 400; line-height: 1.05; }
+  .t-park h2 .pk-p { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; margin-right: 8px; vertical-align: -.12em; border-radius: 6px;
+    background: #fff; color: #2456c4; font-size: .85em; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #2456c4; }
+  .t-park h2 b { font-weight: 400; color: #ffd23f; }
+  .t-park .tag { color: #ffd23f; }
+  .t-park .play { font-family: "Rubik", sans-serif; font-weight: 700; }
+  .art-park { background: #3b3e44; }
+  .art-park canvas { width: 100%; height: 100%; display: block; }
+  .pk-hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+  .pk-hud span { padding: 3px 9px; border-radius: 999px; background: rgba(20,22,26,.84); font: 600 11px "Rubik", sans-serif; color: #c9ced8; white-space: nowrap; }
+  .pk-hud b { color: #ffd23f; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pk-pop { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); pointer-events: none; padding: 6px 14px 4px; border-radius: 12px; background: #fff;
+    color: #2456c4; font: 400 18px "Bungee", sans-serif; box-shadow: 0 10px 24px rgba(0,0,0,.45); opacity: 0; white-space: nowrap; text-align: center; }
+  .pk-pop small { display: block; color: #f2b600; font-size: 15px; letter-spacing: 2px; }
+  .pk-pop.go { animation: ff-big 2s ease-out forwards; }
+
+  /* ================= WORD LADDER: letter tiles climbing coral rungs ================= */
+  .t-ladder {
+    --c: #ffd23f; --card-bg: linear-gradient(180deg, #ff6f5e, #e2483a); --card-fg: #2a0f17; --card-muted: #5a2430;
+    --font-title: "Fredoka", "Nunito", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif;
+    --btn-bg: linear-gradient(180deg, #ffe066, #ffd23f); --btn-fg: #2a0f17; --btn-r: 14px; --btn-shadow: 0 4px 0 #a8801a;
+  }
+  .t-ladder h2 { font-size: 2.2rem; font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 3px 0 rgba(42,15,23,.35); }
+  .t-ladder h2 b { color: #ffd23f; font-weight: 700; }
+  .t-ladder .tag { color: #2a0f17; font-weight: 800; }
+  .t-ladder .play { font-family: "Fredoka", sans-serif; font-weight: 700; }
+  .art-ladder { background: #ff6150; }
+  .art-ladder canvas { width: 100%; height: 100%; display: block; }
+  .wl-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; padding: 6px 14px; border-radius: 14px; background: #ffd23f;
+    color: #2a0f17; font: 700 20px "Fredoka", sans-serif; box-shadow: 0 8px 0 rgba(42,15,23,.25); opacity: 0; white-space: nowrap; }
+  .wl-pop.go { animation: ff-big 1.8s ease-out forwards; }
+
+  /* ================= LOGO SKETCH: a whiteboard, a timer and a wobbly pen ================= */
+  .t-sketch {
+    --c: #ff4d6d; --card-bg: radial-gradient(ellipse at 15% 0%, #43339a, transparent 60%), radial-gradient(ellipse at 110% 10%, #7a2b6d, transparent 55%), #1b1640;
+    --card-fg: #ffffff; --card-muted: #cfc8ff;
+    --font-title: "Fredoka", "Nunito", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif;
+    --btn-bg: linear-gradient(180deg, #ff6b86, #ff4d6d); --btn-fg: #fff; --btn-r: 14px; --btn-shadow: 0 4px 0 #c22d4b;
+  }
+  .t-sketch h2 { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+  .t-sketch h2 b { color: #ffc93c; font-weight: 700; }
+  .t-sketch .tag { color: #ffc93c; }
+  .t-sketch .play { font-family: "Fredoka", sans-serif; font-weight: 700; }
+  .art-sketch { background: #1b1640; }
+  .art-sketch canvas { width: 100%; height: 100%; display: block; }
+  .ls-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; padding: 6px 14px; border-radius: 14px; background: #16a34a;
+    color: #fff; font: 700 20px "Fredoka", sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.4); opacity: 0; white-space: nowrap; }
+  .ls-pop.go { animation: ff-big 1.8s ease-out forwards; }
+
   /* ================= AFTER HOURS: a dark office corridor, and something in it ================= */
   .t-hours {
     --c: #ff3b2c; --card-bg: linear-gradient(180deg, #0d0c0b, #040405); --card-fg: #e6e1d3; --card-muted: #8c897d;
@@ -1418,6 +1473,12 @@ const GAMES = [
     description: "A stock exchange for video games. Buy games you think will blow up, short the ones about to flop, catch hot IPOs and beat 7 rival traders before the season ends." },
   { title: "Hexfall", file: "hexfall.html", theme: "hex", tag: "Card Duel",
     description: "Pick a wizard and shed your hand before three rivals do. Match elements, chain cards for mana, cast your spell, and don't forget to call \"Hex!\" on your last card." },
+  { title: "Parallel Parking Pro", file: "parallel-parking-pro.html", theme: "park", tag: "Parking · 150 Levels",
+    description: "Park everything from a golf cart to a city bus, dock boats from a jet ski to a ferry and taxi planes into their gates. Night, rain, ice, fog and wind. Don't touch anything!" },
+  { title: "Word Ladder", file: "word-ladder.html", theme: "ladder", tag: "Word Puzzle · Online",
+    description: "Climb from the top word to the goal by changing one letter at a time. Every step has to be a real word. Hit par, or race friends with a room code." },
+  { title: "Logo Sketch", file: "logo-sketch.html", theme: "sketch", tag: "Drawing · Online",
+    description: "Over 750 famous logos. Draw one from memory before the timer runs out and see how close you got. Play solo or with friends in a room, in teams if you like." },
   // Example of adding another game later:
   // { title: "My New Game", file: "my-new-game.html", emoji: "🚀", color: "#22e4ff", tag: "Action", description: "..." },
 ];
@@ -1640,6 +1701,25 @@ const THEMES = {
       <canvas width="320" height="200"></canvas>
       <div class="hx-pop"></div>
     </div>`, init: hexDuel },
+
+  park: { color: "#ffd23f", titleHTML: '<span class="pk-p">P</span>Parallel <b>Parking</b> Pro', art: () => `
+    <div class="art art-park">
+      <canvas width="320" height="200"></canvas>
+      <div class="pk-hud"><span class="pk-lv">Street 1</span><span>Moves <b class="pk-mv">0</b> · Bumps <b>0</b></span></div>
+      <div class="pk-pop"></div>
+    </div>`, init: parkingCard },
+
+  ladder: { color: "#ffd23f", titleHTML: "Word <b>Ladder</b>", art: () => `
+    <div class="art art-ladder">
+      <canvas width="320" height="200"></canvas>
+      <div class="wl-pop"></div>
+    </div>`, init: ladderCard },
+
+  sketch: { color: "#ff4d6d", titleHTML: "Logo<b>Sketch</b>", art: () => `
+    <div class="art art-sketch">
+      <canvas width="320" height="200"></canvas>
+      <div class="ls-pop"></div>
+    </div>`, init: sketchCard },
 };
 
 const $ = s => document.querySelector(s);
@@ -3058,6 +3138,234 @@ function hexDuel(card) {
     c.textAlign = "left"; c.textBaseline = "alphabetic";
   }
   newDuel();
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* the newer card scenes match the canvas to the card's real shape, so nothing gets stretched */
+function fitArt(cv) {
+  const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return cv.width;
+  const w = Math.max(240, Math.min(720, Math.round(cv.height * r.width / r.height)));
+  if (cv.width !== w) cv.width = w;
+  return w;
+}
+
+/* ---------- Parallel Parking Pro: a car squeezes backwards into a tight street spot ---------- */
+function parkingCard(card) {
+  const art = card.querySelector(".art-park"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = cv.height;
+  let W = fitArt(cv);
+  const popEl = art.querySelector(".pk-pop"), lvEl = art.querySelector(".pk-lv"), mvEl = art.querySelector(".pk-mv");
+  const RIDES = [{ n: "Compact car", col: "#ff5a4e", len: 36 }, { n: "Taxi", col: "#ffc21a", len: 44 }, { n: "Sports car", col: "#e0262f", len: 42 },
+    { n: "Sedan", col: "#3a8dde", len: 44 }, { n: "Golf cart", col: "#f4f4ef", len: 28 }, { n: "Pickup", col: "#3f8f4f", len: 48 }];
+  const ZOOM = 1.35, CURB = 150, SPOT_Y = 128, LANE_Y = 88, FRONT_X = 236, BACK_X = 94;   // parked cars in front and behind the spot
+  let ride, phase, t, x, y, h, lvl = 0, moves = 0, wheel = 0, sx;
+  const pop = (a, b) => { popEl.innerHTML = `${a}<small>${b}</small>`; popEl.className = "pk-pop"; void popEl.offsetWidth; popEl.className = "pk-pop go"; };
+  const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  function reset() {
+    ride = RIDES[lvl % RIDES.length]; lvl++; moves = 0; phase = 0; t = 0;
+    x = 160 - W / 2 / ZOOM - 40; y = LANE_Y; h = 0; sx = (FRONT_X + BACK_X) / 2;
+    lvEl.textContent = `Street ${lvl} · ${ride.n}`; mvEl.textContent = moves;
+  }
+  // the reverse S-curve into the spot: parked = where it ends up, from = where it stops next to the front car
+  const curve = k => { const fx = FRONT_X + 6, tx = sx, e = ease(k); return { x: fx + (tx - fx) * e, y: LANE_Y + (SPOT_Y - LANE_Y) * (1 - Math.cos(Math.PI * k)) / 2 }; };
+  function step() {
+    t++;
+    if (phase === 0) {   // drive up alongside the front car
+      x += 2.2; wheel += 2.2; if (x >= FRONT_X + 6) { x = FRONT_X + 6; phase = 1; t = 0; moves++; mvEl.textContent = moves; }
+    } else if (phase === 1) { if (t > 22) { phase = 2; t = 0; moves++; mvEl.textContent = moves; } }
+    else if (phase === 2) {   // reverse in
+      const k = Math.min(1, t / 110), a = curve(k), b = curve(Math.min(1, k + .01));
+      x = a.x; y = a.y; wheel -= 1.2;
+      if (k < .99) h = Math.atan2(a.y - b.y, a.x - b.x); else h *= .8;   // reversing: the nose points away from where it's going
+      if (k >= 1) { phase = 3; t = 0; h = 0; pop(lvl % 3 ? "Parked!" : "Perfect!", lvl % 3 ? "★★★" : "★★★ 100%"); }
+    } else if (t > 130) reset();
+  }
+  function car(px, py, ang, col, len, lit) {
+    const w = len < 30 ? 14 : 18;
+    c.save(); c.translate(px, py); c.rotate(ang);
+    c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.roundRect(-len / 2 + 2, -w / 2 + 3, len, w, 5); c.fill();
+    c.fillStyle = col; c.beginPath(); c.roundRect(-len / 2, -w / 2, len, w, 5); c.fill();
+    c.fillStyle = "rgba(20,30,45,.75)"; c.beginPath(); c.roundRect(len * .08, -w / 2 + 3, len * .2, w - 6, 2); c.fill();
+    c.beginPath(); c.roundRect(-len * .36, -w / 2 + 3, len * .14, w - 6, 2); c.fill();
+    c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(-len * .2, -w / 2 + 3, len * .26, w - 6);
+    c.fillStyle = "#fff6c8"; c.fillRect(len / 2 - 3, -w / 2 + 2, 3, 4); c.fillRect(len / 2 - 3, w / 2 - 6, 3, 4);
+    c.fillStyle = lit ? "#ffffff" : "#c0262c"; c.fillRect(-len / 2, -w / 2 + 2, 3, 4); c.fillRect(-len / 2, w / 2 - 6, 3, 4);
+    c.restore();
+  }
+  function draw() {
+    W = fitArt(cv);
+    c.fillStyle = "#3b3e44"; c.fillRect(0, 0, W, H);
+    // zoom in on the street: scene x 160 sits in the middle, y 112 a little below it
+    c.save(); c.translate(W / 2, H / 2 + 8); c.scale(ZOOM, ZOOM); c.translate(-160, -112);
+    const L = 160 - W / 2 / ZOOM - 20, Rt = 160 + W / 2 / ZOOM + 20, B = 112 + H / ZOOM;
+    // road markings
+    c.fillStyle = "#e9e3c9"; for (let i = Math.floor(L / 44); i * 44 < Rt; i++) c.fillRect(i * 44 - 10, 60, 24, 3);
+    // the parking lane, curb and sidewalk
+    c.fillStyle = "#34373c"; c.fillRect(L, 110, Rt - L, 40);
+    c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(L, 110); c.lineTo(Rt, 110); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "#c9c4b8"; c.fillRect(L, CURB, Rt - L, 5); c.fillStyle = "#8d8a84"; c.fillRect(L, CURB + 5, Rt - L, B - CURB);
+    c.fillStyle = "rgba(0,0,0,.12)"; for (let i = Math.floor(L / 26) * 26; i < Rt; i += 26) c.fillRect(i, CURB + 5, 1, B - CURB);
+    // the target spot glows until you're in it
+    const inSpot = phase === 3;
+    c.strokeStyle = inSpot ? "#46c35a" : "#ffd23f"; c.lineWidth = 2; c.setLineDash([5, 4]);
+    c.strokeRect(sx - 30, SPOT_Y - 13, 60, 26); c.setLineDash([]);
+    if (!inSpot) { c.fillStyle = "rgba(255,210,63,.12)"; c.fillRect(sx - 30, SPOT_Y - 13, 60, 26); }
+    // a little tree and a fire hydrant on the sidewalk
+    c.fillStyle = "#c0262c"; c.beginPath(); c.arc(sx + 2, CURB + 14, 4, 0, 7); c.fill();
+    c.fillStyle = "#2f6b33"; c.beginPath(); c.arc(40, CURB + 26, 13, 0, 7); c.fill(); c.fillStyle = "#3e8a44"; c.beginPath(); c.arc(37, CURB + 23, 8, 0, 7); c.fill();
+    c.fillStyle = "#2f6b33"; c.beginPath(); c.arc(290, CURB + 28, 12, 0, 7); c.fill();
+    // parked cars and yours
+    car(BACK_X - 8, SPOT_Y, 0, "#6c7480", 46); car(FRONT_X + 10, SPOT_Y, 0, "#8a5cc9", 46);
+    car(BACK_X - 64, SPOT_Y, 0, "#d9d9d9", 44); car(FRONT_X + 66, SPOT_Y, 0, "#2f9e8f", 42);
+    car(BACK_X - 120, SPOT_Y, 0, "#3a8dde", 44); car(FRONT_X + 122, SPOT_Y, 0, "#e07a2f", 46);
+    car(x, y, h, ride.col, ride.len, phase === 2);
+    if (ride.col === "#ffc21a") { c.save(); c.translate(x, y); c.rotate(h); c.fillStyle = "#16181c"; c.fillRect(-4, -3, 8, 6); c.restore(); }
+    c.restore();
+  }
+  reset();
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Word Ladder: tiles climb one changed letter at a time ---------- */
+function ladderCard(card) {
+  const art = card.querySelector(".art-ladder"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = cv.height;
+  let W = fitArt(cv), LX;
+  const popEl = art.querySelector(".wl-pop");
+  const PUZZLES = [["cold", "cord", "word", "ward", "warm"], ["game", "gone", "zone"], ["lead", "load", "goad", "gold"], ["fish", "dish", "dash", "bash", "bass"]];
+  const pop = s => { popEl.textContent = s; popEl.className = "wl-pop"; void popEl.offsetWidth; popEl.className = "wl-pop go"; };
+  let pz = -1, rows, shown, wait, born;
+  const RH = 34, TS = 28, GAP = 5;
+  function next() { pz = (pz + 1) % PUZZLES.length; rows = PUZZLES[pz]; shown = 1; wait = 50; born = 0; }
+  function step() {
+    born++;
+    if (--wait > 0) return;
+    if (shown < rows.length) { shown++; born = 0; wait = 46; if (shown === rows.length) { pop(`Solved at par · ${rows.length - 1} steps`); wait = 140; } }
+    else next();
+  }
+  function tile(x, y, ch, bg, fg, s, border) {
+    c.save(); c.translate(x + TS / 2, y + TS / 2); c.scale(s, s);
+    c.fillStyle = "rgba(42,15,23,.25)"; c.beginPath(); c.roundRect(-TS / 2, -TS / 2 + 3, TS, TS, 7); c.fill();
+    c.fillStyle = bg; c.beginPath(); c.roundRect(-TS / 2, -TS / 2, TS, TS, 7); c.fill();
+    if (border) { c.strokeStyle = border; c.lineWidth = 2; c.stroke(); }
+    c.fillStyle = fg; c.font = "700 19px Fredoka, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(ch.toUpperCase(), 0, 1);
+    c.restore();
+  }
+  function draw() {
+    W = fitArt(cv); LX = W / 2 - (4 * TS + 3 * GAP) / 2;
+    c.fillStyle = "#ff6150"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "rgba(255,255,255,.08)"; for (let i = 0; i * 52 < W; i++) { c.beginPath(); c.arc(30 + i * 52, 30 + (i % 2) * 140, 22, 0, 7); c.fill(); }
+    // which rows fit: the goal always sits at the bottom, the climb scrolls up above it
+    const goal = rows[rows.length - 1], solved = shown === rows.length;
+    const visible = rows.slice(0, shown), maxRows = solved ? 5 : 4, list = visible.slice(-maxRows);
+    const all = solved ? list : [...list, null, goal];
+    const total = all.length * RH - (solved ? 0 : RH * .45), top = (H - total) / 2;
+    // rails
+    c.fillStyle = "#c9774f"; c.beginPath(); c.roundRect(LX - 22, 4, 8, H - 8, 4); c.fill(); c.beginPath(); c.roundRect(W - LX + 14, 4, 8, H - 8, 4); c.fill();
+    let yy = top;
+    all.forEach((w, i) => {
+      if (w === null) { c.fillStyle = "rgba(42,15,23,.5)"; c.font = "800 14px Nunito, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("·  ·  ·", W / 2, yy + RH * .2); yy += RH * .55; return; }
+      c.fillStyle = "#e0a07a"; c.fillRect(LX - 18, yy + RH / 2 - 3, W - 2 * LX + 36, 6);
+      const idx = rows.indexOf(w), prev = idx > 0 ? rows[idx - 1] : null, isGoal = w === goal && (solved || i === all.length - 1), isStart = idx === 0;
+      const fresh = idx === shown - 1 && idx > 0 && !(isGoal && !solved), s = fresh ? Math.min(1, .6 + born / 10 * .4) + Math.max(0, Math.sin(Math.min(born, 14) / 14 * Math.PI)) * .08 : 1;
+      [...w].forEach((ch, k) => {
+        const x = LX + k * (TS + GAP), changed = prev && prev[k] !== ch && !(isGoal && !solved && i === all.length - 1);
+        let bg = "#fff", fg = "#2a0f17", bd = null;
+        if (isStart) { bg = "#2a0f17"; fg = "#fff"; }
+        else if (isGoal) { bg = "#17b3a3"; fg = "#fff"; }
+        else if (changed) { bg = "#ffd23f"; }
+        else if (ch === goal[k]) bd = "#17b3a3";
+        tile(x, yy + (RH - TS) / 2, ch, bg, fg, s, bd);
+      });
+      yy += RH;
+    });
+  }
+  next();
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Logo Sketch: a pen races the clock to doodle on the whiteboard ---------- */
+function sketchCard(card) {
+  const art = card.querySelector(".art-sketch"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = cv.height;
+  let W = fitArt(cv), BX, CX;
+  const popEl = art.querySelector(".ls-pop");
+  const BY = 26, BS = 150, CY = BY + BS / 2;
+  const pop = s => { popEl.textContent = s; popEl.className = "ls-pop"; void popEl.offsetWidth; popEl.className = "ls-pop go"; };
+  // each doodle: a list of strokes (point lists) with a color and width, plus optional fills drawn first
+  const circ = (cx, cy, r, n = 40) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(i / n * Math.PI * 2 - Math.PI / 2), cy + r * Math.sin(i / n * Math.PI * 2 - Math.PI / 2)]);
+  const star = (cx, cy, r) => Array.from({ length: 11 }, (_, i) => { const a = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * .45 : r; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; });
+  const DOODLES = [
+    { fill: [["#ffc93c", circ(0, 0, 44)]], strokes: [["#ff4d6d", 7, circ(0, 0, 44)], ["#1d1a33", 6, [[-26, 10], [-8, -18], [6, 6], [26, -24]]]], score: 91 },
+    { fill: [["#5b4bd6", star(0, 0, 52)]], strokes: [["#1d1a33", 5, star(0, 0, 52)], ["#ffffff", 5, circ(0, 2, 12, 20)]], score: 84 },
+    { fill: [["#16a34a", [[-50, 40], [-10, -30], [12, 6], [28, -16], [54, 40], [-50, 40]]], ["#ffc93c", circ(-26, -26, 13)]],
+      strokes: [["#1d1a33", 5, [[-50, 40], [-10, -30], [12, 6], [28, -16], [54, 40], [-50, 40]]], ["#ff4d6d", 6, [[-56, 52], [56, 52]]]], score: 77 },
+  ];
+  let d = -1, doodle, prog, total, timer, phase, wait, filled;
+  const lens = st => st.reduce((a, p, i) => i ? a + Math.hypot(p[0] - st[i - 1][0], p[1] - st[i - 1][1]) : 0, 0);
+  function next() { d = (d + 1) % DOODLES.length; doodle = DOODLES[d]; prog = 0; total = doodle.strokes.reduce((a, s) => a + lens(s[2]), 0); timer = 1; phase = 0; wait = 30; filled = 0; }
+  function step() {
+    if (phase === 0) { if (--wait <= 0) phase = 1; }
+    else if (phase === 1) { filled = Math.min(1, filled + .06); if (filled >= 1) phase = 2; timer -= .0016; }
+    else if (phase === 2) { prog += 3.2; timer -= .0016; if (prog >= total) { phase = 3; wait = 130; pop(`${doodle.score}% match!`); } }
+    else if (--wait <= 0) next();
+  }
+  function penAt() {
+    let left = prog;
+    for (const [, , st] of doodle.strokes) for (let i = 1; i < st.length; i++) {
+      const L = Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]);
+      if (left <= L) { const k = left / L; return [st[i - 1][0] + (st[i][0] - st[i - 1][0]) * k, st[i - 1][1] + (st[i][1] - st[i - 1][1]) * k]; }
+      left -= L;
+    }
+    const s = doodle.strokes[doodle.strokes.length - 1][2]; return s[s.length - 1];
+  }
+  function draw() {
+    W = fitArt(cv); BX = Math.max(104, W / 2 - BS / 2); CX = BX + BS / 2;
+    const bg = c.createRadialGradient(40, 0, 10, 40, 0, 260); bg.addColorStop(0, "#43339a"); bg.addColorStop(1, "#1b1640"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // prompt and timer
+    c.fillStyle = "#cfc8ff"; c.font = "600 11px Fredoka, sans-serif"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillText(`Round ${d + 1}/3`, 12, 18);
+    c.fillStyle = "#fff"; c.font = "700 14px Fredoka, sans-serif"; c.fillText("Draw: ", 12, 36); c.fillStyle = "#ffc93c"; c.fillText("the logo!", 12 + c.measureText("Draw: ").width, 36);
+    const secs = Math.max(0, Math.ceil(timer * 30));
+    c.fillStyle = secs <= 10 ? "#ff4d6d" : "#fff"; c.beginPath(); c.roundRect(W - 52, 8, 42, 28, 9); c.fill();
+    c.fillStyle = secs <= 10 ? "#fff" : "#1d1a33"; c.font = "700 17px Fredoka, sans-serif"; c.textAlign = "center"; c.fillText(secs, W - 31, 28);
+    c.fillStyle = "rgba(255,255,255,.15)"; c.beginPath(); c.roundRect(12, H - 14, W - 24, 6, 3); c.fill();
+    const tg = c.createLinearGradient(12, 0, W - 12, 0); tg.addColorStop(0, "#ffc93c"); tg.addColorStop(1, "#ff4d6d");
+    c.fillStyle = tg; c.beginPath(); c.roundRect(12, H - 14, (W - 24) * Math.max(0, timer), 6, 3); c.fill();
+    // the whiteboard
+    c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.roundRect(BX + 2, BY + 4, BS, BS, 12); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.roundRect(BX, BY, BS, BS, 12); c.fill();
+    c.save(); c.beginPath(); c.roundRect(BX, BY, BS, BS, 12); c.clip(); c.translate(CX, CY);
+    // fills fade in like the fill bucket
+    c.globalAlpha = filled; for (const [col, pts] of doodle.fill) { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); } c.globalAlpha = 1;
+    // strokes draw on with the pen
+    let left = prog; c.lineCap = c.lineJoin = "round";
+    for (const [col, w, st] of doodle.strokes) {
+      if (left <= 0) break;
+      c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(st[0][0], st[0][1]);
+      for (let i = 1; i < st.length && left > 0; i++) {
+        const L = Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]);
+        if (left >= L) c.lineTo(st[i][0], st[i][1]); else { const k = left / L; c.lineTo(st[i - 1][0] + (st[i][0] - st[i - 1][0]) * k, st[i - 1][1] + (st[i][1] - st[i - 1][1]) * k); }
+        left -= L;
+      }
+      c.stroke();
+    }
+    c.restore();
+    // the pen, or a bucket while filling
+    if (phase === 1 || phase === 2) {
+      const [px, py] = phase === 1 ? [0, 0] : penAt(), x = CX + px, y = CY + py;
+      c.save(); c.translate(x, y); c.rotate(-.7);
+      if (phase === 1) { c.font = "22px serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("🪣", 0, 0); }
+      else { c.fillStyle = "#ff4d6d"; c.fillRect(2, -4, 30, 8); c.fillStyle = "#ffc93c"; c.fillRect(26, -4, 8, 8); c.fillStyle = "#f4d7b0"; c.beginPath(); c.moveTo(2, -4); c.lineTo(-6, 0); c.lineTo(2, 4); c.fill(); c.fillStyle = "#1d1a33"; c.beginPath(); c.moveTo(-3, -1.5); c.lineTo(-6, 0); c.lineTo(-3, 1.5); c.fill(); }
+      c.restore();
+    }
+    // the palette on the right
+    ["#1d1a33", "#ff4d6d", "#ffc93c", "#16a34a", "#5b4bd6", "#00a4ef"].forEach((col, i) => {
+      c.fillStyle = col; c.beginPath(); c.arc(W - 30 + (i % 2) * 18 - 9, 74 + Math.floor(i / 2) * 22, 7, 0, 7); c.fill();
+      c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1.5; c.stroke();
+    });
+    // tools on the left
+    ["🖌️", "⬤", "▭", "🪣"].forEach((s, i) => { c.fillStyle = i === (phase === 1 ? 3 : 0) ? "#ff4d6d" : "rgba(255,255,255,.12)"; c.beginPath(); c.roundRect(14 + (i % 2) * 34, 62 + Math.floor(i / 2) * 34, 28, 28, 8); c.fill();
+      c.fillStyle = "#fff"; c.font = "14px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s, 28 + (i % 2) * 34, 77 + Math.floor(i / 2) * 34); });
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+  }
+  next();
   cardLoop(cv, () => { step(); draw(); });
 }
 
@@ -4899,6 +5207,21 @@ const GAME_INFO = {
       "After a number card, chain more: the same number, or the next number in the same element.", "Every card gives mana. Fill it up and cast your wizard's spell.",
       "On your last card, call \"Hex!\" or draw 2. The first wizard with an empty hand wins."],
     history: [["2026-12-02", "Hexfall is out", "A card duel for four wizards, with chains, mana, spells and changing weather."]] },
+  "parallel-parking-pro.html": {
+    how: ["Pick Street, Harbor or Airport at the top. Every mode has 50 levels that unlock one by one.", "Drive with the arrow keys or WASD: up is gas, down is reverse, left and right steer, Space brakes. On a phone, use the buttons under the road.",
+      "Get the whole vehicle inside the glowing spot and stop. Boats have no brakes, so ease off early!", "Every park is scored on accuracy, time, moves and bumps. Don't touch anything for 3 stars.",
+      "Later levels add night, rain, black ice, fog, wind, currents, ducks, kids and baggage carts. R restarts, Enter goes to the next level."],
+    history: [["2026-12-14", "Parallel Parking Pro is out", "150 levels of parking: 15 street vehicles, 10 boats and a whole airport of planes and a helicopter."]] },
+  "word-ladder.html": {
+    how: ["Turn the top word into the green goal word, one step at a time.", "Each step changes exactly one letter, and every step has to be a real four-letter word.",
+      "Yellow shows the letter you changed. A teal outline means that letter already matches the goal.", "Par is the fewest steps possible. Stuck? Hint shows which letter to change, press it again for the word.",
+      "Play with friends: Create room and send the code. Race for the fewest steps, or build one ladder together in Team mode."],
+    history: [["2026-12-14", "Word Ladder is out", "A word puzzle at easy, medium or hard, with hints, par and online rooms for racing or teaming up."]] },
+  "logo-sketch.html": {
+    how: ["Type your name, pick the logos (all or one category), the rounds and the draw time.", "From memory: you only see the name. Peek first: you see the logo for a few seconds, then draw it.",
+      "Use the brush, line, rectangle, circle and fill bucket tools. Colors count too!", "When time runs out you see how close your drawing is to the real logo.",
+      "Multiplayer: Create a room and share the code. Everyone draws the same logo, and you can play Red vs Blue in teams."],
+    history: [["2026-12-14", "Logo Sketch is out", "Draw over 750 famous logos from memory against the clock, solo or with friends."]] },
 };
 // screenshots taken from each game (more can be added in the admin panel)
 const SHOTS = {
@@ -5073,6 +5396,8 @@ const GAME_CREDIT_LINES = {
   "totally-legit-solutions.html": ["3D graphics with three.js"],
   "flopfight3d.html": ["3D graphics with three.js", "Online play with PeerJS"],
   "type-or-sink.html": ["Online play with PeerJS"],
+  "word-ladder.html": ["Online play with PeerJS"],
+  "logo-sketch.html": ["Logo shapes from Simple Icons (CC0) · Every logo belongs to its own brand", "Online play with PeerJS"],
 };
 function banLeftText(now) {
   const r = BAN.rec; if (!r.until) return "This ban is permanent.";
@@ -5218,7 +5543,7 @@ document.addEventListener("click", e => { if (BAN.on && !BAN.preview && !e.targe
    on legal.html changes, then everyone is asked once more.
    ===================================================================== */
 const TERMS_KEY = "gz-terms-agreed";
-const TERMS_FALLBACK = "December 8, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
+const TERMS_FALLBACK = "December 14, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
 let termsVersion = TERMS_FALLBACK, termsTimer = 0;
 const termsOpen = () => !$("#terms").hidden;
 function readAgreed() { try { return localStorage.getItem(TERMS_KEY); } catch (e) { return null; } }

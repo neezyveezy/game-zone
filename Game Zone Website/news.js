@@ -16,6 +16,18 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { game: "parallel-parking-pro.html", date: "2026-12-14",
+    title: "New game: Parallel Parking Pro 🅿️",
+    text: "150 levels of parking: squeeze in cars and buses, dock boats in the marina and taxi planes to their gates. Night, rain, ice and fog. Don't touch anything!" },
+
+  { game: "word-ladder.html", date: "2026-12-14",
+    title: "New game: Word Ladder 🪜",
+    text: "Change one letter at a time to climb from the start word to the goal. Hit par, or race your friends with a room code." },
+
+  { game: "logo-sketch.html", date: "2026-12-14",
+    title: "New game: Logo Sketch 🎨",
+    text: "Over 750 famous logos. Draw them from memory before the timer runs out and see how close you got. Solo, with friends, or in teams." },
+
   { date: "2026-12-07",
     title: "Profiles, friends & Game Zone Wrapped 🎁",
     text: "Make your own 👤 Profile, add friends with their profile code and see what they're playing. Switch on notifications, and watch your Game Zone Wrapped: your whole year on Game Zone, all December long!" },
