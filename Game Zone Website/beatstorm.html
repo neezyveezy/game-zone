@@ -528,6 +528,26 @@ a.btn{text-decoration:none;display:inline-block}
 .lvlist{margin:0;padding-left:4px;list-style:none;display:flex;flex-direction:column;gap:6px;font-weight:600}
 .lvrp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .lvroom{width:260px;display:flex;flex-direction:column;gap:8px;margin-left:auto}
+/* 🪐 the ORBIT TOUR lobby: deep-space glass panels, neon cyan and pink, twinkling stars and a planet on the poster */
+#live.orbit .lvposter,#live.orbit .lvstep,#live.orbit .lvroom{background:linear-gradient(160deg,rgba(6,10,38,.9),rgba(26,12,58,.88));border:1px solid rgba(62,240,255,.4);box-shadow:0 0 22px rgba(62,240,255,.12),inset 0 0 26px rgba(255,122,217,.07);border-radius:20px}
+#live.orbit .lvposter,#live.orbit .lvstep{flex-shrink:0}
+#live.orbit .lvposter{position:relative;overflow:hidden;border-color:rgba(255,122,217,.6);background:radial-gradient(circle at 88% 18%,rgba(200,160,255,.55) 0 7%,rgba(120,80,220,.25) 7.5% 9%,transparent 9.5%),radial-gradient(ellipse at 88% 18%,transparent 11%,rgba(122,245,255,.35) 11.5% 12.5%,transparent 13%),linear-gradient(160deg,rgba(4,6,30,.94),rgba(30,10,64,.92))}
+#live.orbit .lvposter::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#bfe8ff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 72% 80%,#ffd6f5,transparent),radial-gradient(1.5px 1.5px at 8% 85%,#fff,transparent),radial-gradient(1px 1px at 45% 12%,#fff,transparent),radial-gradient(1px 1px at 65% 55%,#bfe8ff,transparent);animation:orbTwinkle 3s ease-in-out infinite alternate}
+@keyframes orbTwinkle{from{opacity:.35}to{opacity:1}}
+#live.orbit .lvkick{color:#ff7ad9;text-shadow:0 0 10px rgba(255,122,217,.6)}
+#live.orbit .lvtitle{font-size:34px;background:linear-gradient(90deg,#7af5ff,#b56cff,#ff7ad9,#7af5ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:orbShine 4s linear infinite;filter:drop-shadow(0 0 10px rgba(122,245,255,.35))}
+@keyframes orbShine{to{background-position:-200% 0}}
+#live.orbit .lvcd{color:#7af5ff;text-shadow:0 0 14px rgba(62,240,255,.8),0 0 30px rgba(181,108,255,.5)}
+#live.orbit .lvstep h3{color:#7af5ff;text-shadow:0 0 8px rgba(62,240,255,.5)}
+#live.orbit .lvbig{position:relative;overflow:hidden;border-color:rgba(62,240,255,.45);background:radial-gradient(circle at 85% 110%,rgba(255,122,217,.35),transparent 45%),radial-gradient(circle at 10% -10%,rgba(62,240,255,.3),transparent 45%),rgba(8,10,40,.7)}
+#live.orbit .lvbig::after{content:'';position:absolute;right:-30px;bottom:-30px;width:90px;height:90px;border-radius:50%;border:2px solid rgba(122,245,255,.35);transform:rotate(-20deg) scaleY(.35);animation:orbSpin 6s linear infinite}
+@keyframes orbSpin{to{transform:rotate(340deg) scaleY(.35)}}
+#live.orbit .lvbig:hover{border-color:#ff7ad9;box-shadow:0 0 22px rgba(255,122,217,.45)}
+#live.orbit .lvsong{background:rgba(10,14,50,.6);border-left-width:4px;box-shadow:inset 0 0 14px rgba(0,0,0,.4)}
+#live.orbit .lvsong.on{background:color-mix(in srgb,var(--sc) 22%,rgba(10,14,50,.6));box-shadow:0 0 16px color-mix(in srgb,var(--sc) 40%,transparent)}
+#live.orbit .lvready{background:rgba(62,240,255,.1);border-color:rgba(62,240,255,.5);color:#bff6ff}
+#live.orbit .seg button.on{background:linear-gradient(90deg,#3ef0ff,#b56cff);color:#05030c}
+#live.orbit .lvstat{border-color:rgba(62,240,255,.6);color:#7af5ff}
 .lvcode{font-family:var(--head);font-size:30px;font-weight:900;letter-spacing:6px;text-align:center;color:#3ef0ff}
 .lvmem{display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);font-weight:700}.lvmem.me{border:1px solid #3ef0ff}
 .lvhype{display:flex;flex-direction:column;gap:4px;font-family:var(--head);font-size:11px;letter-spacing:2px}
@@ -837,7 +857,7 @@ a.btn{text-decoration:none;display:inline-block}
   <ul>
     <li>🎤 <b>BEATSTORM LIVE #3: ORBIT TOUR</b>, tonight! 5 songs, 5 stops in space, with Captain Nova as your pilot. The countdown is on the main menu</li>
     <li>🧭 <b>Choose the route</b>: your room votes where to play the next song. Same song, a different world</li>
-    <li>⛽ <b>Fill the fuel tank</b> together for 🚀 WARP (double points), and draw your own ✨ <b>constellation</b> with long streaks</li>
+    <li>⛽ <b>Fill the fuel tank</b> together for a big bonus, and draw your own ✨ <b>constellation</b> with long streaks</li>
     <li>🎫 <b>Only for people who are there</b>: the ORBIT TOUR banner, a boarding pass, planet note skins, the 👨‍🚀 Astronaut dancer and the 🌌 Visited All Planets title</li>
     <li>🗺️ A <b>star map</b>, a <b>mission report</b> after the show, and a <b>replay week</b></li>
   </ul>
@@ -4428,7 +4448,7 @@ const UPDATES = [
     '<b>🪐 BEATSTORM LIVE #3: ORBIT TOUR</b>: a live concert through space at one set time. 5 songs (🚀 Liftoff, 🌙 Zero Gravity, ☄️ Meteor Rush, 🌌 Nebula and 💥 Supernova), each a stop on the tour, with 👨‍🚀 Captain Nova talking between the stops.',
     '<b>🧭 Choose the route</b>: before songs 2-5, your room votes where to play the next song (Moon Base or Space Station, Meteor Field or Comet Ride, Nebula Clouds or Black Hole Edge, Front Row Seat or Ring Planet View). Same song, a different music video.',
     '<b>🎬 9 new music videos</b>: leaving Earth from a rooftop (wave goodbye!), the moon, a space station, meteors, a comet, a nebula, a black hole, a star that explodes and a giant ringed planet.',
-    '<b>⛽ The fuel tank</b>: hitting notes fills it (in a room, everyone fills it together). When it\'s full: 🚀 WARP, double points for 8 bars. <b>✨ Constellations</b>: every 15 notes in a row adds a star to your own constellation in the sky.',
+    '<b>⛽ The fuel tank</b>: hitting notes fills it (in a room, everyone fills it together). When it\'s full, everyone gets a +5,000 bonus and a ⛽ stamp on their boarding pass. <b>✨ Constellations</b>: every 15 notes in a row adds a star to your own constellation in the sky.',
     '<b>🎫 Only for people who are there</b>: the I WAS THERE · ORBIT TOUR banner, a boarding pass with a stamp for every planet, the planet note skins (notes, arrows and orbs), the 👨‍🚀 Astronaut dancer, and the 🌌 Visited All Planets title for playing all 5 stops.',
     '<b>🗺️ Star map, 📜 mission report and 🔁 replay week</b>: see the planets you visited, your whole night stop by stop, and play the songs again for 7 days after the show. Stay to the very end for a first look at the next show… 🌃'
   ]},
@@ -5344,7 +5364,7 @@ const LIVE_MODES = {highway:{icon:'🛣️', name:'HIGHWAY'}, dance:{icon:'💃'
 const LIVE_ORDER = {highway:['dance', 'pulse'], dance:['pulse', 'highway'], pulse:['highway', 'dance']};
 // 👨‍🚀 CAPTAIN NOVA's lines (text bubbles). In the breaks: line 2-4 are the route vote, and line 5 depends on the route you picked.
 const LIVE_LINES = {
-  intro:['Attention, passengers! This is CAPTAIN NOVA. Welcome aboard the ORBIT TOUR!', "Tonight we're flying through the galaxy. One planet for every song!", 'Hit notes to fill the ⛽ FUEL TANK. When it\'s full, we go to WARP!', 'Long streaks draw your own ✨ constellation in the sky.', 'One minute to launch… no, ONE SECOND! Hold on tight!'],
+  intro:['Attention, passengers! This is CAPTAIN NOVA. Welcome aboard the ORBIT TOUR!', "Tonight we're flying through the galaxy. One planet for every song!", 'Hit notes to fill the ⛽ FUEL TANK. A full tank is a big bonus for the crew!', 'Long streaks draw your own ✨ constellation in the sky.', 'One minute to launch… no, ONE SECOND! Hold on tight!'],
   talk1:['We made it off the ground! Earth is behind us now.', "Crew, it's your call. PICK OUR ROUTE!", 'Last seconds to vote!', 'Route locked in. Setting course!'],
   talk2:['That was smooth flying. My robot heart is floating!', "Crew, it's your call. PICK OUR ROUTE!", 'Last seconds to vote!', 'Route locked in. Setting course!'],
   talk3:['Whoa! We made it through. Not a single scratch!', "Crew, it's your call. PICK OUR ROUTE!", 'Last seconds to vote!', 'Route locked in. Setting course!'],
@@ -5352,7 +5372,7 @@ const LIVE_LINES = {
   outro:['WHAT A FINISH! You just survived a SUPERNOVA!', "Mission complete! I'm proud of you, crew.", 'Check your 📜 mission report and your 🎫 boarding pass. You earned it!', "Wait… I'm picking up a signal… a rooftop… in a neon city…"]
 };
 // short things Captain Nova says during a song (a small bubble in the corner)
-const NOVA_SAYS = {earth:'Look down, everyone. Wave goodbye to Earth! 👋🌍', half:'Fuel tank half full. Keep hitting those notes!', warp:'Tank full! Engaging WARP DRIVE! 🚀', warpEnd:'Warp complete. Nice work, crew!', low:"We're running low on fuel. Come on, crew, you got this!", star:'Look at the sky! Someone just drew a constellation! ✨', crowd:'This crowd is out of this world!', noise:'Make some noise for the galaxy!'};
+const NOVA_SAYS = {earth:'Look down, everyone. Wave goodbye to Earth! 👋🌍', half:'Fuel tank half full. Keep hitting those notes!', full:'Tank full! That\'s a bonus for the whole crew! ⛽🚀', low:"We're running low on fuel. Come on, crew, you got this!", star:'Look at the sky! Someone just drew a constellation! ✨', crowd:'This crowd is out of this world!', noise:'Make some noise for the galaxy!'};
 const LIVE = {clockOff:0, playing:0, room:null, mode:'highway', diff:null, test:null, lobby:null, run:null, an:{}, bufs:new Map(), dec:new Map(), blobs:new Map(), urls:new Map(),
   aud:null, audK:0, fw:[], emo:[], hype:.2, msg:'', busy:false, view:null, trailerAt:0, lastKey:'', fail:{}, emoT:0, hud:false, lastPh:'', rumbleFor:0, tease:null};
 const liveNow = () => Date.now() + LIVE.clockOff;
@@ -5619,9 +5639,9 @@ function concertSongEnd(quit){
   if(C.solo && C.solo.res && C.solo.res.acc >= .9) cands.push({v:150 + C.solo.res.acc * 100, text:`🔦 a ${Math.round(C.solo.res.acc * 100)}% spotlight solo in ${s.title}`});
   const ch = C.chant.filter(x => x.j !== 'x'); if(ch.length >= 3 && ch.every(x => x.j === 'p' || x.j === 'g')) cands.push({v:120, text:`🗣️ chanting "${s.chant}" with the whole crowd in ${s.title}`});
   if(fc) cands.push({v:400, text:`⭐ a FULL COMBO on ${s.title}`});
-  if(C.warpDone) cands.push({v:180, text:`🚀 going to WARP in ${s.title}`}); if(C.stars === (C.starPts || []).length && C.stars) cands.push({v:200, text:`✨ drawing a whole constellation in ${s.title}`});
+  if(C.full) cands.push({v:180, text:`⛽ filling the whole fuel tank in ${s.title}`}); if(C.stars === (C.starPts || []).length && C.stars) cands.push({v:200, text:`✨ drawing a whole constellation in ${s.title}`});
   const best = C.watch ? null : cands.sort((a, b) => b.v - a.v)[0] || null;
-  const res = {k:C.k, score:Math.floor(p.score), acc, combo:p.maxCombo, notes:total, hit, miss:c.m, fc, chant:[C.chantHits, ch.length], solo:C.solo && C.solo.res, mode:C.home, watch:C.watch, quit:!!quit, late:C.joinedAt > 0, best, warp:!!C.warpDone, stars:C.stars || 0, route:liveRoute(C.k)};
+  const res = {k:C.k, score:Math.floor(p.score), acc, combo:p.maxCombo, notes:total, hit, miss:c.m, fc, chant:[C.chantHits, ch.length], solo:C.solo && C.solo.res, mode:C.home, watch:C.watch, quit:!!quit, late:C.joinedAt > 0, best, full:!!C.full, stars:C.stars || 0, route:liveRoute(C.k)};
   G = null; LIVE.playing = 0; cv.style.cursor = '';
   if(C.live) liveSongDone(res, C.test); else liveReplayDone(res);
   // a finished song goes straight on with the show (DJ VOLT, the storm charging up); leaving a song opens the venue menu
@@ -5653,7 +5673,7 @@ function liveAttend(run){
     first = true;
   }
   const played = Object.values(run.songs).filter(x => !x.watch && x.hit > 0), best = played.map(x => x.best).filter(Boolean).sort((x, y) => y.v - x.v)[0];
-  a.planets = played.map(x => x.k).sort(); a.warps = played.filter(x => x.warp).length; a.stars = played.reduce((s, x) => s + (x.stars || 0), 0); a.route = Object.assign({}, run.route);
+  a.planets = played.map(x => x.k).sort(); a.tanks = played.filter(x => x.full).length; a.stars = played.reduce((s, x) => s + (x.stars || 0), 0); a.route = Object.assign({}, run.route);
   a.score = played.reduce((s, x) => s + x.score, 0); a.songs = played.length; a.encore = !!(run.songs[5] && !run.songs[5].watch && run.songs[5].hit > 0); a.mode = LIVE.mode; a.best = best ? best.text : null; a.start = c.start;
   const give = (tab, id) => { if(!PROF.owned[tab].includes(id)) PROF.owned[tab].push(id); };
   give('banner', 'live_' + c.ed);
@@ -5910,7 +5930,7 @@ function orbStarPts(k){
   return pts;
 }
 function orbConcertPrep(C, p){
-  C.fuelGoal = Math.max(20, Math.round(p.notes.length * .38)); C.fuel = 0; C.tank = 0; C.warp = null; C.warpOn = false; C.warpDone = false;
+  C.fuelGoal = Math.max(20, Math.round(p.notes.length * .38)); C.fuel = 0; C.tank = 0; C.full = false; C.fullAt = 0;
   C.said = {}; C.nova = null; C.stars = 0; C.starAt = 15; C.lastCombo = 0; C.starPts = orbStarPts(C.k); C.starFx = 0; C.earthT = C.k === 1 ? (C.drops.find(d => d > 20) || G.dur * .25) : -1;
 }
 function novaSay(C, key){ if(C.said[key] || C.watch) return; C.said[key] = true; C.nova = {text:NOVA_SAYS[key], t0:performance.now()}; liveBlip(); }
@@ -5920,15 +5940,11 @@ function orbConcertTick(C, p, t, now){
   // in a room, the tank is shared: everyone playing this song fills it together
   let tank = C.fuel;
   if(LIVE.room && C.live){ const R = LIVE.room, me = R.host ? 'host' : R.myId, os = R.members.filter(m => m.id !== me && m.k === C.k).map(m => clamp(+m.fu || 0, 0, 1)); if(os.length) tank = (C.fuel + os.reduce((s, v) => s + v, 0)) / (os.length + 1); }
-  C.tank = C.warpDone ? 1 : tank;
-  if(!C.warpDone && tank >= 1 && G.state === 'play'){
-    C.warpDone = true; const bt = G.an.beats, i = lowerBound(bt, t);
-    C.warp = {a:t, b:bt[i + 32] != null ? bt[i + 32] : t + 15}; novaSay(C, 'warp'); sfx('fanfare'); liveCheer(.08, 1.8); concertFireworks(3); toastInGame('🚀 WARP DRIVE! ×2 POINTS');
-  }
-  if(C.warp && t >= C.warp.b){ C.warp = null; C.nova = null; novaSay(C, 'warpEnd'); }
-  C.warpOn = !!C.warp && t >= C.warp.a;
-  if(tank >= .5 && !C.warpDone) novaSay(C, 'half');
-  if(t > G.dur * .55 && tank < .3 && !C.warpDone) novaSay(C, 'low');
+  C.tank = C.full ? 1 : tank;
+  // ⛽ a full tank: a bonus for the crew (+5,000), fireworks and a stamp on your boarding pass
+  if(!C.full && tank >= 1 && G.state === 'play'){ C.full = true; C.fullAt = now; p.score += 5000; novaSay(C, 'full'); sfx('fanfare'); liveCheer(.08, 1.8); concertFireworks(5); toastInGame('⛽ FULL TANK! +5,000'); orbShell(CW / 2, CH * .4, [62, 240, 255], Math.max(CW, CH) * .8, 1200); }
+  if(tank >= .5 && !C.full) novaSay(C, 'half');
+  if(t > G.dur * .55 && tank < .3 && !C.full) novaSay(C, 'low');
   if(C.earthT > 0 && t >= C.earthT) novaSay(C, 'earth');
   if(p.combo >= 100) novaSay(C, 'crowd');
   // ✨ a new star of your constellation for every 15 notes in a row (stars stay, even after a miss)
@@ -5957,9 +5973,10 @@ function orbDrawFuel(C, W, H, now){
   // the tank: next to the crowd meter
   const x = W - 74, y = H * .3, h = H * .34, v = C.tank || 0;
   ctx.fillStyle = 'rgba(5,3,12,.65)'; roundRect(x - 9, y - 6, 18, h + 12, 9); ctx.fill();
-  ctx.fillStyle = C.warpOn ? `hsl(${(now / 4) % 360},100%,65%)` : v >= 1 ? '#ffd23f' : '#3ef0ff'; roundRect(x - 5, y + h * (1 - v), 10, h * v, 5); ctx.fill();
+  const fresh = C.full ? clamp(1 - (now - C.fullAt) / 3000, 0, 1) : 0;
+  ctx.fillStyle = fresh > 0 ? `hsl(${(now / 4) % 360},100%,65%)` : v >= 1 ? '#ffd23f' : '#3ef0ff'; roundRect(x - 5, y + h * (1 - v), 10, h * v, 5); ctx.fill();
   ctx.textAlign = 'center'; ctx.font = '800 10px Orbitron, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(LIVE.room ? '⛽ ROOM' : '⛽', x, y - 16); ctx.fillText('FUEL', x, y + h + 16);
-  if(C.warpOn){ const a = .7 + .3 * Math.sin(now / 90); ctx.font = '900 15px Orbitron, sans-serif'; ctx.fillStyle = `rgba(255,210,63,${a})`; ctx.textAlign = 'right'; ctx.fillText('🚀 WARP · ×2 POINTS', W - 100, y - 16); }
+  if(fresh > 0){ ctx.globalAlpha = Math.min(1, fresh * 2); ctx.font = '900 15px Orbitron, sans-serif'; ctx.fillStyle = '#ffd23f'; ctx.textAlign = 'right'; ctx.fillText('⛽ FULL TANK! +5,000', W - 100, y - 16); ctx.globalAlpha = 1; }
 }
 function orbDrawNova(C, W, H, now){
   const N = C.nova; if(!N) return;
@@ -5994,12 +6011,13 @@ function orbWarpFX(W, H, now, dt, a){
 
 // ---- the music videos ----
 const ORB = {lastBar:-1, lastBeat:-1, scene:'', rocks:[], dust:null, wst:null, flash:0, shake:0, shells:[], tail:[], drops:0};
-function orbReset(){ ORB.lastBar = -1; ORB.lastBeat = -1; ORB.rocks.length = 0; ORB.shells.length = 0; ORB.tail.length = 0; ORB.flash = 0; ORB.shake = 0; }
+function orbReset(){ ORB.lastBar = -1; ORB.lastBeat = -1; ORB.rocks.length = 0; ORB.shells.length = 0; ORB.tail.length = 0; ORB.flash = 0; ORB.shake = 0; if(ORB.fx) ORB.fx.length = 0; if(ORB.fw) ORB.fw.length = 0; }
 // a starfield painted once, then tiled (scrolling = cheap)
 const orbStarTile = () => sprite('orbsf', 512, 512, (x, w) => { const R = rng('orbsf'); for(let i = 0; i < 230; i++){ const sz = R() < .08 ? 2 : 1; x.fillStyle = `rgba(${200 + R() * 55 | 0},${210 + R() * 45 | 0},255,${.25 + R() * .75})`; x.fillRect(R() * w, R() * w, sz, sz); } });
 function orbStars(W, H, ox, oy, a){
   if(a <= 0) return; const T = orbStarTile(), sx = ((ox % 512) + 512) % 512, sy = ((oy % 512) + 512) % 512;
   ctx.globalAlpha = a; for(let x = -sx; x < W; x += 512) for(let y = -sy; y < H; y += 512) ctx.drawImage(T, x, y); ctx.globalAlpha = 1;
+  orbShootingStars(W, H);
 }
 const orbBg = (key, stops) => sprite('orbbg' + key, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
 // a planet (cached per size bucket and colors, so it isn't re-painted every frame)
@@ -6163,14 +6181,141 @@ function orbScene(k, route, t, now, dt, o){
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   if(nb && o.inten > .75 && Math.random() < .25) orbShell(W / 2, H * .4, hexToRgb(LIVE_SONGS[k - 1].col), Math.max(W, H) * .5, 900);
+  orbExtras(k, route, t, now, dt, o, nb, nbeat); // ✨ the moving things of this place
   orbDrawShells(now);
   ctx.restore();
   if(ORB.flash > .01){ if(!o.calm){ ctx.fillStyle = `rgba(235,240,255,${Math.min(.45, ORB.flash * .4)})`; ctx.fillRect(0, 0, W, H); } ORB.flash *= Math.exp(-dt * 6); }
 }
-// the space between the songs: stars stream past faster and faster as the engines charge, and the next place grows in the middle
+// ---- extra life for every ORBIT TOUR background: shooting stars everywhere, and moving things in every place ----
+// (all pre-rendered sprites and small particle lists with limits, so they stay fast)
+ORB.shoot = []; ORB.fx = []; ORB.fw = []; ORB.lastT = 0;
+function orbShootingStars(W, H){
+  const now = performance.now(), dt = Math.min(.1, (now - (ORB.lastT || now)) / 1000); ORB.lastT = now;
+  if(Math.random() < dt * (FXQ === 'high' ? .9 : .45) && ORB.shoot.length < 4){ const a = .35 + Math.random() * .5, sp = (500 + Math.random() * 500) * (Math.random() < .5 ? 1 : -1); ORB.shoot.push({x:Math.random() * W, y:Math.random() * H * .45, vx:Math.cos(a) * sp, vy:Math.sin(a) * Math.abs(sp), life:1}); }
+  if(!ORB.shoot.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for(const s of ORB.shoot){ s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * 1.4; if(s.life <= 0) continue;
+    ctx.strokeStyle = `rgba(200,230,255,${s.life * .7})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * .09, s.y - s.vy * .09); ctx.stroke();
+    ctx.globalAlpha = s.life; ctx.drawImage(dotSprite([230, 245, 255]), s.x - 5, s.y - 5, 10, 10); ctx.globalAlpha = 1; }
+  ctx.restore(); compact(ORB.shoot, s => s.life > 0);
+}
+// small sparks / bursts that the places spawn (explosions, flares, debris…)
+function orbSpark(x, y, n, col, sp, g){ for(let i = 0; i < n; i++){ if(ORB.fx.length > (FXQ === 'high' ? 260 : 120)) break; const a = Math.random() * 6.283, v = sp * (.3 + Math.random() * .7); ORB.fx.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, g:g || 0, life:1, col, s:2 + Math.random() * 3}); } }
+function orbDrawSparks(dt){
+  if(!ORB.fx.length) return;
+  ctx.globalCompositeOperation = 'lighter';
+  for(const p of ORB.fx){ if(p.smoke) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt * .9; if(p.life <= 0) continue; const s = p.s * (.5 + p.life); ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.drawImage(dotSprite(p.col), p.x - s, p.y - s, s * 2, s * 2); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; compact(ORB.fx, p => p.life > 0);
+}
+const orbAstro = () => sprite('orbastro', 48, 64, (x) => { x.fillStyle = '#eef2fb'; x.beginPath(); x.arc(24, 16, 12, 0, 6.283); x.fill(); x.fillStyle = '#1a2a5a'; x.beginPath(); x.ellipse(24, 17, 8, 6, 0, 0, 6.283); x.fill(); x.fillStyle = 'rgba(122,245,255,.7)'; x.fillRect(19, 13, 4, 2);
+  x.fillStyle = '#eef2fb'; x.fillRect(14, 28, 20, 18); x.fillRect(16, 46, 7, 14); x.fillRect(25, 46, 7, 14); x.fillRect(6, 30, 8, 5); x.fillRect(34, 30, 8, 5); x.fillStyle = '#c8cfe0'; x.fillRect(16, 31, 16, 3); x.fillStyle = '#ff7ad9'; x.fillRect(21, 36, 6, 4); });
+const orbShip = () => sprite('orbship', 96, 40, (x) => { x.fillStyle = '#c8d0e8'; x.beginPath(); x.moveTo(90, 20); x.lineTo(60, 8); x.lineTo(14, 10); x.lineTo(6, 20); x.lineTo(14, 30); x.lineTo(60, 32); x.closePath(); x.fill();
+  x.fillStyle = '#3ef0ff'; x.beginPath(); x.ellipse(66, 18, 10, 5, 0, 0, 6.283); x.fill(); x.fillStyle = '#7a84a8'; x.fillRect(26, 2, 22, 8); x.fillRect(26, 30, 22, 8); });
+function orbExtras(k, route, t, now, dt, o, nb, nbeat){
+  const W = CW, H = CH, m = Math.min(W, H), P = o.pulse, hi = FXQ === 'high';
+  if(k === 1){
+    const d1 = 49.7, f = lvSmooth(clamp((t - d1) / 45, 0, 1));
+    // rooftop fireworks before the launch
+    if(t < d1 - 1 && nb && Math.random() < .7){ const c = [[62, 240, 255], [255, 122, 217], [255, 210, 63]][Math.floor(Math.random() * 3)]; lvFirework(ORB.fw, W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .25), c, hi ? 34 : 16); }
+    // the launch: smoke clouds rolling out on both sides and a column of fire
+    if(t > d1 - 1.5 && t < d1 + 7){
+      const e = t - d1, a = clamp(1 - Math.max(0, e) / 7, 0, 1);
+      if(Math.random() < dt * 30) ORB.fx.push({x:W / 2 + (Math.random() - .5) * 60, y:H * .9, vx:(Math.random() - .5) * 900, vy:-40 - Math.random() * 80, g:0, life:1, col:[150, 150, 170], s:30 + Math.random() * 30, smoke:true});
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * a; ctx.drawImage(beamSprite([255, 180, 90]), W / 2 - m * .08, H * .45 + Math.max(0, e) * H * .1, m * .16, H * .6); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    // up in space: satellites crossing, and northern lights over the Earth
+    if(f > .3){
+      for(let i = 0; i < 2; i++){ const x = ((now / (9000 + i * 4000) + i * .5) % 1.2 - .1) * W, y = H * (.18 + i * .2); ctx.globalAlpha = f; ctx.fillStyle = '#9fb0d8'; ctx.fillRect(x - 10, y - 2, 20, 4); ctx.fillStyle = '#2a4a9a'; ctx.fillRect(x - 22, y - 5, 10, 10); ctx.fillRect(x + 12, y - 5, 10, 10); if(Math.floor(now / 500 + i) % 2){ ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(dotSprite([255, 80, 90]), x - 5, y - 9, 10, 10); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; }
+      const R = m * (2.6 - f * 2.35), ey = H + R * (1 - f * .35) - H * .05 * f;
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < 3; i++){ ctx.strokeStyle = `rgba(${[80, 255, 160][i]},${[255, 120, 220][i]},${[160, 255, 200][i]},${(.12 + P * .08) * f})`; ctx.lineWidth = m * .03; ctx.beginPath(); ctx.ellipse(W / 2, ey, R * (1.04 + i * .02), R * (1.04 + i * .02), 0, Math.PI * (1.25 + Math.sin(now / 2000 + i) * .05), Math.PI * (1.75 + Math.sin(now / 2300 + i) * .05)); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  } else if(k === 2 && route === 'a'){
+    // moon: two astronauts bouncing in slow motion, a rover with headlights, a meteor shower on the bars
+    const gy = H * .68;
+    for(let i = 0; i < 2; i++){ const ph = (now / 2400 + i * .45) % 1, x = W * (.35 + i * .3) + Math.sin(now / 3000 + i) * W * .05, y = gy - 6 - Math.sin(ph * Math.PI) * m * .16, s = m * .07; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(ph * 6.283) * .25); ctx.drawImage(orbAstro(), -s * .38, -s, s * .75, s); ctx.restore(); }
+    const rx = ((now / 16000) % 1.3 - .15) * W, ry = gy + 10; ctx.fillStyle = '#c8cfe0'; ctx.fillRect(rx - 26, ry - 14, 52, 14); ctx.fillStyle = '#2a2c34'; for(const dx of [-18, 0, 18]){ ctx.beginPath(); ctx.arc(rx + dx, ry + 2, 6, 0, 6.283); ctx.fill(); }
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5; ctx.drawImage(beamSprite([255, 240, 200]), rx + 24, ry - 16, 18, 120); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if(nb && o.inten > .5) for(let i = 0; i < 3; i++) ORB.shoot.push({x:Math.random() * W, y:Math.random() * H * .3, vx:-500 - Math.random() * 300, vy:300 + Math.random() * 200, life:1});
+  } else if(k === 2){
+    // station: an astronaut on a spacewalk, a shuttle flying in to dock, sparkling city lights on Earth
+    const ax = W * .22 + Math.sin(now / 2600) * 30, ay = H * .55 + Math.cos(now / 3100) * 20, s = m * .09;
+    ctx.strokeStyle = 'rgba(220,230,255,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(W / 2 - Math.min(W * .34, 420) * .7, H * .4); ctx.quadraticCurveTo(ax + 60, ay - 80, ax, ay - s * .5); ctx.stroke();
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.sin(now / 2000) * .4); ctx.drawImage(orbAstro(), -s * .38, -s * .5, s * .75, s); ctx.restore();
+    const sp = (now / 14000) % 1, sx = W * (1.15 - sp * .7), sy = H * (.62 - sp * .2);
+    ctx.drawImage(orbShip(), sx - m * .06, sy - m * .025, m * .12, m * .05);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + P * .4; ctx.drawImage(glowSprite([120, 200, 255]), sx + m * .05, sy - m * .02, m * .05, m * .04); ctx.globalAlpha = 1;
+    for(let i = 0; i < (hi ? 40 : 20); i++){ const x = W * ((i * .618) % 1), y = H * .86 + ((i * .37) % 1) * H * .1, tw = .5 + .5 * Math.sin(now / 300 + i * 3); ctx.globalAlpha = tw * .7; ctx.drawImage(dotSprite([255, 220, 140]), x - 3, y - 3, 6, 6); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  } else if(k === 3 && route === 'a'){
+    // meteor field: speed lines rushing out, and rocks that burst into sparks on the beat
+    const cx = W / 2, cy = H * .4;
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,190,140,${.12 + o.inten * .18})`; ctx.lineWidth = 1.5; ctx.beginPath();
+    for(let i = 0; i < (hi ? 40 : 20); i++){ const a = i * 2.39996, f = ((now / 600 + i * .13) % 1), r1 = m * (.1 + f * .9), r2 = r1 + m * .08 * (1 + o.inten); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * .7); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2 * .7); }
+    ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    if(nbeat && Math.random() < .5 + o.inten * .4){ const x = W * (.15 + Math.random() * .7), y = H * (.15 + Math.random() * .45); orbSpark(x, y, hi ? 26 : 12, Math.random() < .5 ? [255, 160, 60] : [255, 230, 160], 260, 60); ORB.fx.push({x, y, vx:0, vy:0, g:0, life:1, col:[255, 200, 120], s:m * .03}); }
+  } else if(k === 3){
+    // comet: long blue ion streamers, ice sparkles, and planets drifting by far away
+    const hx = W * .5 + Math.sin(now / 1800) * W * .04, hy = H * .62;
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for(let i = 0; i < 6; i++){ const a = Math.PI + .35 + i * .05 + Math.sin(now / 900 + i) * .03, L = W * (.6 + i * .08); ctx.strokeStyle = `rgba(110,200,255,${.16 + P * .1})`; ctx.lineWidth = 3 + i; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * L, hy - Math.abs(Math.sin(a)) * L * .55); ctx.stroke(); }
+    if(Math.random() < dt * 25) orbSpark(hx + (Math.random() - .5) * 40, hy + (Math.random() - .5) * 30, 1, [200, 240, 255], 120, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    const pp = (now / 22000) % 1; orbPlanet(W * (1.1 - pp * 1.3), H * .22, m * .05, '#ffb36b', '#5a2010', 'cpl');
+  } else if(k === 4 && route === 'a'){
+    // nebula: slow god rays from the middle, and new stars being born with a flash on the bars
+    const cx = W / 2, cy = H * .38;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, cy);
+    for(let i = 0; i < 7; i++){ ctx.save(); ctx.rotate(now / 9000 + i * .9); ctx.globalAlpha = .06 + o.inten * .05 + P * .03; ctx.drawImage(beamSprite([[255, 150, 230], [140, 180, 255], [200, 140, 255]][i % 3]), -m * .1, 0, m * .2, m * .9); ctx.restore(); }
+    ctx.restore();
+    if(nb){ const x = W * (.15 + Math.random() * .7), y = H * (.1 + Math.random() * .45); ORB.fx.push({x, y, vx:0, vy:0, g:0, life:1, col:[255, 230, 255], s:m * .05, flare:true}); orbSpark(x, y, hi ? 14 : 6, [255, 200, 250], 90, 0); }
+    for(const p of ORB.fx) if(p.flare && p.life > 0){ const L = m * .12 * p.life; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,240,255,${p.life * .7})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x - L, p.y); ctx.lineTo(p.x + L, p.y); ctx.moveTo(p.x, p.y - L); ctx.lineTo(p.x, p.y + L); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+  } else if(k === 4){
+    // black hole: jets shooting out of the poles on the beat, and stars being stretched as they fall in
+    const cx = W / 2, cy = H * .38, R = m * .13;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(const d of [-1, 1]){ ctx.save(); ctx.translate(cx, cy); ctx.rotate(d < 0 ? Math.PI : 0); ctx.globalAlpha = .25 + P * .45 + o.inten * .15; ctx.drawImage(beamSprite([170, 200, 255]), -R * .35, R * .3, R * .7, H * .6); ctx.restore(); }
+    ctx.lineCap = 'round';
+    for(let i = 0; i < (hi ? 14 : 7); i++){ const f = ((now / 3000 + i / 14) % 1), a = now / 700 + i * 2.4 + f * 6, r = R * (4.2 - f * 3.1), a2 = a - .5 * (1 - f); ctx.strokeStyle = `rgba(255,220,170,${f * .7})`; ctx.lineWidth = 1 + f * 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a2) * (r + R * .4), cy + Math.sin(a2) * (r + R * .4) * .3); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .3); ctx.stroke(); }
+    if(nb){ ctx.strokeStyle = 'rgba(255,230,190,.5)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2); ctx.stroke(); orbShell(cx, cy, [255, 200, 120], m * .5, 700); }
+    ctx.restore();
+  } else if(k === 5 && route === 'a'){
+    const last = 151.4, cx = W / 2, cy = H * .42;
+    if(t < last){
+      // the dying star: flares leaping out on the bars, and glowing gas pouring off it
+      const swell = clamp(t / last, 0, 1), R = m * (.2 + swell * .16);
+      if(nb){ const a = Math.random() * 6.283; orbSpark(cx + Math.cos(a) * R, cy + Math.sin(a) * R, hi ? 30 : 14, [255, 170, 80], 200 + swell * 200, 40); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for(let i = 0; i < 3; i++){ const a = now / 3000 + i * 2.1, h = R * (.3 + .25 * Math.sin(now / 400 + i) + P * .2); ctx.strokeStyle = `rgba(255,${140 + i * 30},70,.5)`; ctx.lineWidth = R * .06; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 1.02, cy + Math.sin(a) * R * 1.02, h, a - .3 + Math.PI, a + .3 + Math.PI * 2, false); ctx.stroke(); }
+      ctx.restore();
+    } else {
+      // after the explosion: a pulsar spinning in the middle, sweeping two beams of light, and debris flying out
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, cy); ctx.rotate(now / 260);
+      for(const d of [0, Math.PI]){ ctx.save(); ctx.rotate(d); ctx.globalAlpha = .45; ctx.drawImage(beamSprite([200, 230, 255]), -m * .04, 0, m * .08, Math.max(W, H)); ctx.restore(); }
+      ctx.restore();
+      if(Math.random() < dt * 20) orbSpark(cx, cy, 2, [[255, 120, 220], [120, 200, 255], [255, 220, 120]][Math.floor(Math.random() * 3)], 500, 0);
+    }
+  } else if(k === 5){
+    // ring planet: two little moons going around it, sparkles in the rings on the beat, and a ship flying past
+    const cx = W * .5, cy = H * .5, R = m * .3;
+    for(let i = 0; i < 2; i++){ const a = now / (5000 + i * 3000) + i * 2, x = cx + Math.cos(a) * R * (1.9 + i * .3), y = cy + Math.sin(a) * R * .35, front = Math.sin(a) > 0; if(front || true) orbPlanet(x, y, m * (.025 + i * .01), ['#e0e6ff', '#ffcf9a'][i], ['#3a4260', '#5a3010'][i], 'moon' + i); }
+    if(nbeat){ for(let i = 0; i < (hi ? 6 : 3); i++){ const a = Math.random() * 6.283, rr = R * (1.4 + Math.random() * .6); orbSpark(cx + Math.cos(a) * rr * Math.cos(-.25) - Math.sin(a) * rr * .22 * Math.sin(-.25), cy + Math.cos(a) * rr * Math.sin(-.25) + Math.sin(a) * rr * .22 * Math.cos(-.25), 2, [255, 230, 255], 40, 0); } }
+    const sp = (now / 11000) % 1, sx = -m * .2 + sp * (W + m * .4), sy = H * .78 - sp * H * .25;
+    ctx.drawImage(orbShip(), sx - m * .05, sy - m * .02, m * .1, m * .042);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .6; ctx.drawImage(glowSprite([120, 200, 255]), sx - m * .1, sy - m * .02, m * .06, m * .04); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  // the dust / smoke the places spawned (smoke is drawn soft and grey, the rest as glowing sparks)
+  for(const p of ORB.fx) if(p.smoke){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt; p.s += dt * 40; p.life -= dt * .5; if(p.life > 0){ ctx.globalAlpha = p.life * .35; ctx.drawImage(glowSprite([170, 170, 190]), p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); } }
+  ctx.globalAlpha = 1;
+  orbDrawSparks(dt);
+  lvDrawFW(ORB.fw, dt);
+}
+
 function orbInterludeBG(W, H, now, dt, ch, nk, route, calm){
   ctx.drawImage(orbBg('i1', [[0, '#010008'], [.6, '#070a24'], [1, '#120a30']]), 0, 0, W, H);
   orbStars(W, H, now * .01, -now * (.02 + ch * .3), 1);
+  for(let i = 0; i < 2; i++){ const pp = (now / (26000 + i * 9000) + i * .5) % 1; orbPlanet(W * (1.15 - pp * 1.3), H * (.15 + i * .55), Math.min(W, H) * (.04 + i * .03), ['#7af5ff', '#ff9ad9'][i], ['#0a2a4a', '#3a0a3a'][i], 'ipl' + i); } // planets drifting past
   if(ch > .2) orbWarpFX(W, H, now, dt * (.3 + ch), (ch - .2) * 1.1);
   const m = Math.min(W, H);
   if(nk){
@@ -6184,7 +6329,7 @@ function orbPassHTML(a){
   const st = a.planets || [];
   return `<div class="bpass"><div class="bp-main"><div class="bp-k">🪐 BEATSTORM LIVE #3 · BOARDING PASS</div><div class="bp-t">ORBIT TOUR</div><div class="bp-d">${esc(liveDateText(a.start))}</div>
     <div class="bp-row"><span>PASSENGER<b>${esc(myName())}</b></span><span>GATE<b>${esc(a.sec)}${a.row}</b></span><span>SEAT<b>${a.seat}</b></span></div>
-    <div class="bp-stamps">${LIVE_SONGS.map(g => `<i class="${st.includes(g.k) ? 'on' : ''}" title="${esc(g.planet)}">${g.icon}</i>`).join('')}${a.warps ? `<i class="on warp">🚀×${a.warps}</i>` : ''}</div>
+    <div class="bp-stamps">${LIVE_SONGS.map(g => `<i class="${st.includes(g.k) ? 'on' : ''}" title="${esc(g.planet)}">${g.icon}</i>`).join('')}${a.tanks ? `<i class="on warp">⛽×${a.tanks}</i>` : ''}</div>
     <div class="bp-s">${(a.score || 0).toLocaleString()} pts · ${st.length}/5 planets${a.stars ? ` · ✨ ${a.stars} stars` : ''}${st.length === 5 ? ' · 🪐 ALL PLANETS' : ''}</div>${a.best ? `<div class="bp-b">★ ${esc(a.best)}</div>` : ''}</div>
     <div class="bp-stub"><div>FLIGHT <b>OT-${a.no}</b></div><div class="bp-was">I WAS THERE</div></div></div>`;
 }
@@ -6606,7 +6751,7 @@ function drawLiveVideo(t, now, dt){
     if(!C.burst && t >= 0){ C.burst = true; if(t < 1) orbDrop(C.k); }
   }
   orbScene(C.k, liveRoute(C.k), t, now, dt, o);
-  orbWarpFX(W, H, now, dt, C.warpOn ? 1 : 0);
+
   orbDrawConst(C, now);
   lvRig(W, H, now, o, hexToRgb(s.col), 0, o.calm);
   lvDrawFW(C.fw, dt);
@@ -7106,7 +7251,7 @@ function drawLiveVenue(now, dt){
     if(LV.trK !== k){ LV.trK = k; lvReset(); orbDrop(k); }
     orbScene(k, idx % 2 ? 'b' : 'a', k === 1 ? 52 + lt * 4 : lt, now, dt, o); lvRig(W, H, now, o, hexToRgb(LIVE_SONGS[k - 1].col), 0, o.calm); lvDrawFW(LIVE.fw, dt); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(0, 0, W, H); lvCrowd(now, o, k); lvPost(W, H, dt, o.calm);
     if(Math.random() < dt * 1.5) lvFirework(LIVE.fw, W * (.15 + Math.random() * .7), H * (.1 + Math.random() * .3), [[255, 210, 63], [62, 240, 255], [255, 122, 182]][Math.floor(Math.random() * 3)]);
-    const txt = [['🪐 BEATSTORM LIVE', 'ORBIT TOUR'], ['5 SONGS · 5 STOPS IN SPACE', 'A NEW MUSIC VIDEO FOR EVERY STOP'], ['🧭 VOTE FOR YOUR ROUTE', 'SAME SONG · A DIFFERENT WORLD'], ['⛽ FILL THE TANK TOGETHER', '🚀 WARP SPEED · ✨ YOUR OWN CONSTELLATION'], ['ONE NIGHT ONLY', liveDateText(P.c.start).toUpperCase()]][idx];
+    const txt = [['🪐 BEATSTORM LIVE', 'ORBIT TOUR'], ['5 SONGS · 5 STOPS IN SPACE', 'A NEW MUSIC VIDEO FOR EVERY STOP'], ['🧭 VOTE FOR YOUR ROUTE', 'SAME SONG · A DIFFERENT WORLD'], ['⛽ FILL THE TANK TOGETHER', '✨ DRAW YOUR OWN CONSTELLATION'], ['ONE NIGHT ONLY', liveDateText(P.c.start).toUpperCase()]][idx];
     const a = clamp(Math.min(lt / .4, (6 - lt) / .4), 0, 1);
     ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `900 ${Math.round(Math.min(56, W * .9 / (txt[0].length * .85)))}px Orbitron, sans-serif`; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(txt[0], W / 2 + 3, H * .42 + 3); ctx.fillStyle = '#fff'; ctx.fillText(txt[0], W / 2, H * .42);
@@ -7128,6 +7273,9 @@ function drawLiveVenue(now, dt){
   // the stage
   const live = P.ph === 'live', pl = live ? Math.exp(-((sec * 100 / 60) % 1) * 5) * (S.lights === 'off' ? .4 : 1) : .25 + .15 * Math.sin(sec * 1.5);
   ctx.drawImage(lvSky('lvenue3', [[0, '#010008'], [.6, '#070a24'], [1, '#140c34']]), 0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter'; // two soft nebula clouds drifting behind the stage
+  for(let i = 0; i < 2; i++){ const a = now / (14000 + i * 5000) + i * 3, r = Math.min(W, H) * .7; ctx.globalAlpha = .16; ctx.drawImage(glowSprite([[255, 90, 210], [70, 150, 255]][i]), W * (.3 + i * .4) + Math.cos(a) * W * .08 - r, H * .35 + Math.sin(a) * H * .06 - r * .6, r * 2, r * 1.2); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   orbStars(W, H, now * .004, -now * .003, .9);
   const lit = live ? 1 : P.ph === 'doors' ? .55 : .3, cols = [[255, 210, 63], [62, 240, 255], [181, 108, 255]];
   ctx.globalCompositeOperation = 'lighter';
@@ -7232,12 +7380,12 @@ function liveStubHTML(ed, a){
 function livePosterHTML(P){
   const run = liveRun(), c = P.c, songs = LIVE_SONGS.filter(g => run.songs[g.k]), played = songs.map(g => run.songs[g.k]).filter(r => !r.watch && r.hit > 0);
   const total = played.reduce((s, r) => s + r.score, 0), best = played.map(r => r.best).filter(Boolean).sort((a, b) => b.v - a.v)[0];
-  const att = PROF.live && PROF.live.att && PROF.live.att[c.ed], warps = played.filter(r => r.warp).length, stars = played.reduce((s, r) => s + (r.stars || 0), 0);
+  const att = PROF.live && PROF.live.att && PROF.live.att[c.ed], tanks = played.filter(r => r.full).length, stars = played.reduce((s, r) => s + (r.stars || 0), 0);
   return `<div class="lvposter2 orbit"><div class="pk">🪐 BEATSTORM LIVE #${c.ed}${c.test ? ' · 🧪 TEST SHOW' : ''} · 📜 MISSION REPORT</div><div class="pt">ORBIT TOUR</div><div class="pd">${esc(liveDateText(c.start))}</div>
     <div class="ptotal"><small>YOUR SCORE</small>${total.toLocaleString()}</div>
     <div class="psongs">${songs.map(g => { const r = run.songs[g.k], rr = g.k > 1 ? orbRouteOf(g.k, r.route || liveRoute(g.k)) : null;
-      return `<div style="--sc:${g.col}"><span>${g.icon} ${esc(g.title)}<small>${rr ? rr.icon + ' ' + esc(rr.name) : '🌍 Earth'}</small></span><span>${r.watch ? '👀 watched' : r.hit ? `${r.score.toLocaleString()} · ${Math.round(r.acc * 100)}% · ${LIVE_MODES[r.mode].icon}${r.fc ? ' · ⭐ FC' : ''}${r.warp ? ' · 🚀' : ''}` : 'left early'}</span>${r.hit ? orbConstSVG(g.k, r.stars || 0) : ''}</div>`; }).join('') || '<div><span>You didn\'t play a song this time.</span></div>'}</div>
-    <div class="penc">🪐 ${played.length}/5 planets${played.length === 5 ? ' · VISITED ALL PLANETS!' : ''} · 🚀 ${warps} warp${warps === 1 ? '' : 's'} · ✨ ${stars} star${stars === 1 ? '' : 's'}</div>
+      return `<div style="--sc:${g.col}"><span>${g.icon} ${esc(g.title)}<small>${rr ? rr.icon + ' ' + esc(rr.name) : '🌍 Earth'}</small></span><span>${r.watch ? '👀 watched' : r.hit ? `${r.score.toLocaleString()} · ${Math.round(r.acc * 100)}% · ${LIVE_MODES[r.mode].icon}${r.fc ? ' · ⭐ FC' : ''}${r.full ? ' · ⛽' : ''}` : 'left early'}</span>${r.hit ? orbConstSVG(g.k, r.stars || 0) : ''}</div>`; }).join('') || '<div><span>You didn\'t play a song this time.</span></div>'}</div>
+    <div class="penc">🪐 ${played.length}/5 planets${played.length === 5 ? ' · VISITED ALL PLANETS!' : ''} · ⛽ ${tanks} full tank${tanks === 1 ? '' : 's'} · ✨ ${stars} star${stars === 1 ? '' : 's'}</div>
     ${best ? `<div class="pbest"><small>YOUR BEST MOMENT</small>${esc(best.text)}</div>` : ''}
     ${att ? liveStubHTML(c.ed, att) + `<div class="pcardwrap">${cardHTML(Object.assign(profileCard(), {banner:'live_' + c.ed}))}</div>` : c.test ? '<div class="hint">Test shows don\'t give rewards.</div>' : ''}</div>`;
 }function liveReplayHTML(P){
@@ -7251,6 +7399,7 @@ function renderLive(){
   const P = livePhase(), c = P.c, run = liveRun(), tr = LIVE.trailerAt && performance.now() - LIVE.trailerAt < 30000;
   LIVE.lastKey = liveViewKey(P);
   $('#live').classList.toggle('trailer', !!tr);
+  $('#live').classList.toggle('orbit', P.c.ed === 3); // 🪐 the space look of the ORBIT TOUR lobby
   const cine = liveCine(P); $('#live').classList.toggle('cine', !!cine);
   if(cine){ // the show fills the screen: just a small menu button (and nothing at all during the teaser: you watch it to the end)
     box.innerHTML = `<div class="lvhead">${cine === 'show' ? '<button class="btn sm" id="lvHud">☰ SHOW MENU</button>' : ''}${LIVE.test ? '<button class="btn sm" id="lvSkip">⏭ SKIP (TEST)</button>' : ''}</div>${cine === 'show' ? orbVoteHTML(P) : ''}`;
@@ -7273,7 +7422,7 @@ function renderLive(){
     let body = '';
     if(P.ph === 'soon') body = `<button class="btn primary" id="lvTrailer">▶ WATCH THE TRAILER</button>
       <button class="btn" id="lvMap">🗺️ STAR MAP</button>
-      <div class="lvstep"><h3>🎟️ WHY BE THERE</h3><ul class="lvlist"><li>🏳️ The <b>I WAS THERE · ORBIT TOUR</b> banner</li><li>🎫 A <b>boarding pass</b> on your profile, with a stamp for every planet</li><li>🪐 <b>Planet note skins</b> (notes, arrows and orbs) and the 👨‍🚀 <b>Astronaut dancer</b></li><li>🌌 The <b>Visited All Planets</b> title if you play all 5 stops</li><li>🧭 Vote for your route: the same song in a different world</li><li>⛽ Fill the fuel tank for 🚀 WARP (double points), and draw your own ✨ constellation</li><li>👨‍🚀 Captain Nova between the stops, and a first look at the next show at the end</li><li>🪙 ×1.5 coins and XP for every song</li></ul><div class="hint">You can only get these by playing during the show.</div></div>`;
+      <div class="lvstep"><h3>🎟️ WHY BE THERE</h3><ul class="lvlist"><li>🏳️ The <b>I WAS THERE · ORBIT TOUR</b> banner</li><li>🎫 A <b>boarding pass</b> on your profile, with a stamp for every planet</li><li>🪐 <b>Planet note skins</b> (notes, arrows and orbs) and the 👨‍🚀 <b>Astronaut dancer</b></li><li>🌌 The <b>Visited All Planets</b> title if you play all 5 stops</li><li>🧭 Vote for your route: the same song in a different world</li><li>⛽ Fill the fuel tank together for a big bonus, and draw your own ✨ constellation</li><li>👨‍🚀 Captain Nova between the stops, and a first look at the next show at the end</li><li>🪙 ×1.5 coins and XP for every song</li></ul><div class="hint">You can only get these by playing during the show.</div></div>`;
     else if(P.ph === 'doors' || P.ph === 'live') body = liveLobbyHTML(P);
     else body = (Object.keys(run.songs).length ? `<button class="btn primary" id="lvPoster">📜 SEE YOUR MISSION REPORT</button> ` : '<div class="hint">The show is over.</div>') + '<button class="btn" id="lvMap">🗺️ STAR MAP</button>';
     const test = LIVE.test ? `<div class="lvstep"><h3>🧪 TEST SHOW</h3><div class="adrow"><button class="btn sm" id="lvSkip">⏭ SKIP TO THE NEXT PART</button><button class="btn sm danger" id="lvEndTest">END THE TEST</button></div></div>` : '';
@@ -7943,7 +8092,7 @@ function hitNote(p, best, lane, t, bd){
   if(G.mods && G.mods.perfect && grade !== 'p' && !p.ghost){ missNote(p, best); return; } // Perfect Only modifier
   best.j = grade;
   p.combo++; p.maxCombo = Math.max(p.maxCombo, p.combo); p.mult = Math.min(4, 1 + Math.floor(p.combo / 10)); p.comboT = performance.now();
-  p.score += BASE[grade] * curMult(p) * (p.od.on ? 2 : 1) * (fxOn(p, 'jackpot') ? 2 : 1) * (G.concert && G.concert.warpOn ? 2 : 1); p.counts[grade]++; // 🚀 warp: double points
+  p.score += BASE[grade] * curMult(p) * (p.od.on ? 2 : 1) * (fxOn(p, 'jackpot') ? 2 : 1); p.counts[grade]++;
   if(grade !== 'p'){ if(t < best.t) p.early++; else p.late++; }
   if(G.boss && p.hp != null && !p.down) p.hp = Math.min(100, p.hp + .35);
   if(best.len > 0){ best.hold = 1; p.holding[lane] = best; }
