@@ -16,6 +16,10 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { game: "pixel-front.html", date: "2026-12-21", version: "5",
+    title: "Pixel Front: Update 5 · Season 2: Cold Front ❄️",
+    text: "A new season pass, attack helicopters, surrender & annex, a 10-mission campaign, ranked mode, team battles, an end-of-game replay, war stats, save slots and new winter and Total War music." },
+
   { game: "parallel-parking-pro.html", date: "2026-12-14",
     title: "New game: Parallel Parking Pro 🅿️",
     text: "150 levels of parking: squeeze in cars and buses, dock boats in the marina and taxi planes to their gates. Night, rain, ice and fog. Don't touch anything!" },

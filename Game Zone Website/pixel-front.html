@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<script src="gz-lock.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Pixel Front</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -412,6 +413,41 @@ body.dark .edsave input, body.dark .edmap, body.dark .fmopts select, body.dark .
 body.dark .dday.now, body.dark #btnDaily.ready { background: #4a3d12; } body.dark .dday.got { background: #1f3a2a; }
 body.dark.oldwar .builds button { background: #2e2a22; }
 @media (max-width: 560px) { .daily { grid-template-columns: repeat(4, 1fr); } .wgrid { grid-template-columns: 1fr; } }
+/* ---------- UPDATE 5 ---------- */
+#start footer .modebtn { flex: 1 1 40%; padding: 9px; font: 700 14px var(--f-fun); color: #fff; background: linear-gradient(90deg, #1e6fd9, #22b5c9); box-shadow: 0 3px 0 #17569f; }
+#start footer #btnRanked { background: linear-gradient(90deg, #d4880f, #e8453c); box-shadow: 0 3px 0 #9c3a16; }
+#start footer .modebtn small { font-size: 11px; font-weight: 800; opacity: .9; }
+#cont .slots { margin-top: 6px; background: #eef3f8; box-shadow: none; justify-content: center; font-weight: 800; }
+#pauseBox { position: fixed; z-index: 6; left: 50%; top: 34%; transform: translate(-50%, -50%); padding: 16px 20px; display: grid; justify-items: center; gap: 6px; text-align: center; }
+#pauseBox b { font: 700 28px var(--f-fun); } #pauseBox small { color: var(--muted); font-weight: 800; }
+#goalChip { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); top: calc(58px + env(safe-area-inset-top, 0px)); padding: 6px 14px; font: 700 13px var(--f-fun); max-width: calc(100vw - 24px); text-align: center; }
+#goalChip.ok { box-shadow: 0 0 0 2px var(--green) inset; }
+.camp { display: grid; gap: 8px; }
+.cm { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #f4f8fc; }
+.cm .ci { font-size: 30px; width: 40px; text-align: center; } .cm div { flex: 1; } .cm b { font: 700 16px var(--f-fun); display: block; } .cm small { color: var(--muted); font-weight: 700; display: block; }
+.cm .st { color: #f2b600; letter-spacing: 1px; font-size: 15px; } .cm.lock { opacity: .55; } .cm.done { background: linear-gradient(90deg, #e9fbef, #f4f8fc); }
+.stars { font-size: 34px; letter-spacing: 4px; color: #f2b600; text-align: center; } .stars i { font-style: normal; color: #d6dde5; }
+.rtier { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(90deg, #fff1dc, #ffe2e0); }
+.rtier .ri { font-size: 42px; } .rtier b { font: 700 24px var(--f-fun); display: block; } .rtier small { color: var(--muted); font-weight: 800; }
+.ladder { list-style: none; margin: 0; padding: 4px; border-radius: 12px; background: #f6f9fc; display: grid; gap: 1px; max-height: 260px; overflow-y: auto; }
+.ladder li { display: flex; gap: 8px; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: 13.5px; } .ladder li b { margin-left: auto; } .ladder li.me { background: linear-gradient(90deg, #fff4c2, #ffe68a); }
+.ladder .pz { width: 22px; color: var(--muted); }
+.rdelta { font: 700 22px var(--f-fun); } .rdelta.up { color: var(--green); } .rdelta.down { color: #e74c3c; }
+.rpwrap { position: relative; background: #0d2338; border-radius: 12px; overflow: hidden; }
+.rpcv { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.rpdate { position: absolute; left: 10px; top: 8px; color: #fff; font: 700 15px var(--f-fun); text-shadow: 0 1px 3px #000; }
+.rprow { display: flex; align-items: center; gap: 8px; } .rprow input[type=range] { flex: 1; } .rprow select { border: 0; border-radius: 10px; padding: 6px; background: #eef3f8; font-weight: 800; }
+.rptop { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 800; color: var(--muted); min-height: 1.4em; }
+.stab { width: 100%; border-collapse: collapse; font-size: 13px; } .stab th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; padding: 4px 6px; }
+.stab td { padding: 5px 6px; border-top: 1px solid var(--line); font-weight: 700; } .stab tr.me td { background: #fff7d1; } .stab td.r { text-align: right; font-variant-numeric: tabular-nums; }
+.slot { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: #f4f8fc; } .slot div { flex: 1; min-width: 0; }
+.slot b { display: block; font: 700 15px var(--f-fun); } .slot small { color: var(--muted); font-weight: 700; }
+.tms { display: flex; flex-wrap: wrap; gap: 6px; } .tms button { padding: 6px 12px; font-weight: 800; color: #fff; }
+.tms button.on { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tag { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 11px; font-weight: 800; color: #fff; vertical-align: 1px; }
+body.dark .cm, body.dark .slot, body.dark .ladder, body.dark .rprow select { background: #283246; color: var(--ink); } body.dark .cm.done { background: linear-gradient(90deg, #1f3a2a, #283246); }
+body.dark .rtier { background: linear-gradient(90deg, #4a3412, #4a1f26); } body.dark .ladder li.me, body.dark .stab tr.me td { background: #5a4a12; } body.dark #cont .slots { background: #283246; }
+@media (max-width: 820px) { #goalChip { top: calc(52px + env(safe-area-inset-top, 0px)); font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <body>
@@ -437,10 +473,12 @@ body.dark.oldwar .builds button { background: #2e2a22; }
 <div id="timebar" class="glass">
   <button data-speed="0" title="Pause (Space)">⏸</button><button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
   <span id="dayChip" hidden></span><span id="mpChip"></span><button id="btnChat" title="Chat">💬</button>
-  <span class="sep"></span><button id="seaChip" title="Seasonal event" hidden></button><button id="btnHome" title="Go to my country">🏠</button><button id="btnAdmin" title="Admin panel">🔑</button><button id="btnMenu" title="Menu">☰</button>
+  <span class="sep"></span><button id="btnStats" title="War stats (I)">📊</button><button id="seaChip" title="Seasonal event" hidden></button><button id="btnHome" title="Go to my country">🏠</button><button id="btnAdmin" title="Admin panel">🔑</button><button id="btnMenu" title="Menu">☰</button>
 </div>
 <div id="ticker" class="glass" aria-label="World news"><span class="tk-live">📰 LIVE</span><div class="tk-view"><span id="tkTxt"></span></div></div>
 <div id="tut" class="glass" hidden role="dialog" aria-label="Tutorial"></div>
+<div id="pauseBox" class="glass" hidden role="status"><b>⏸ Paused</b><small>Press Space to keep playing</small><div class="row"><button id="pbResume" class="primary">▶ Resume</button><button id="pbSave">💾 Save game</button><button id="pbStats">📊 Stats</button></div></div>
+<div id="goalChip" class="glass" hidden></div>
 
 <div id="dock" class="glass">
   <div class="ratio">
@@ -468,6 +506,7 @@ body.dark.oldwar .builds button { background: #2e2a22; }
     <button data-build="bomb" data-cur="oil" title="Bomber strike: needs an Airbase in range. Destroys buildings and troops"><kbd>K</kbd><span class="ic">✈️</span><span>Bombers</span><em></em></button>
     <button data-build="drop" data-cur="oil" title="Paradrop: a cargo plane drops your troops (slider share) anywhere in range, even deep inside a country"><kbd>P</kbd><span class="ic">🪂</span><span>Paradrop</span><em></em></button>
     <button data-build="drone" title="Drone swarm: six drones hit buildings and troops near the target. Needs one of your buildings in range"><kbd>J</kbd><span class="ic">🛸</span><span>Drones</span><em></em></button>
+    <button data-build="heli" title="Attack helicopters: three gunships hover over the target and shred enemy troops and attacks. Needs a City, Airbase or Carrier close by"><kbd>G</kbd><span class="ic">🚁</span><span>Helicopters</span><em></em></button>
     <button data-build="raid" title="Pirate raid: pirates from your Harbor storm an enemy coast, steal money and gold and burn buildings" hidden><kbd>R</kbd><span class="ic">☠️</span><span>Pirate Raid</span><em></em></button>
     <button data-build="missile" data-cur="gold" title="Missile: destroys buildings in a small area. Needs a Missile Silo"><kbd>M</kbd><span class="ic">🎯</span><span>Missile</span><em></em></button>
     <button data-build="emp" data-cur="gold" title="EMP Bomb: knocks out anti-nukes, airbases, silos, defenses, artillery and ships for 30 seconds. Needs a Missile Silo"><kbd>X</kbd><span class="ic">⚡</span><span>EMP</span><em></em></button>
@@ -481,8 +520,7 @@ body.dark.oldwar .builds button { background: #2e2a22; }
 <ul id="feed"></ul>
 <div id="reqs"></div>
 <section id="admin" class="glass" hidden aria-label="Admin panel">
-  <header>
-<script src="gz-lock.js"></script><b>🛠️ Admin Panel</b><button data-a="close" title="Close">✕</button></header>
+  <header><b>🛠️ Admin Panel</b><button data-a="close" title="Close">✕</button></header>
   <h4>Resources</h4>
   <div class="agrid">
     <button data-a="money">💵 +$1M</button><button data-a="gold">🪙 +1M gold</button>
@@ -540,7 +578,8 @@ body.dark.oldwar .builds button { background: #2e2a22; }
   </div>
   <footer><button id="btnRandom">🎲 Random</button><button id="btnStart" class="primary" disabled>Pick a country</button>
     <button id="btnMP">🌐 Multiplayer · play with friends</button>
-    <button class="mini" id="btnLog">📜 Update log</button><button class="mini" id="btnProfile">👤 Profile</button><button class="mini" id="btnShop">🛒 Shop <b id="coinChip"></b></button><button class="mini" id="btnPass">🎟️ Season 1</button>
+    <button id="btnCamp" class="modebtn">🎖️ Campaign <small id="campChip"></small></button><button id="btnRanked" class="modebtn">📈 Ranked <small id="rankChip"></small></button>
+    <button class="mini" id="btnLog">📜 Update log</button><button class="mini" id="btnProfile">👤 Profile</button><button class="mini" id="btnShop">🛒 Shop <b id="coinChip"></b></button><button class="mini" id="btnPass">🎟️ Season 2</button>
     <button class="mini" id="btnTut">🎓 Tutorial</button><button class="mini" id="btnDark">🌙 Dark mode</button><button class="mini" id="btnDaily">🎁 Daily reward</button></footer>
 </section>
 
@@ -806,6 +845,7 @@ const BUILD = {
   emp: { type: 0,       key: 'x', name: 'EMP Bomb',     icon: '⚡', cur: 'gold',  base: 150000, grow: 0.15, weapon: true, desc: 'Needs a Missile Silo. Knocks out anti-nukes, airbases, silos, defenses, artillery and ships in a wide area for 30 seconds' },
   drop: { type: 0,      key: 'p', name: 'Paradrop',     icon: '🪂', cur: 'oil',   base: 35000,  grow: 0.05, weapon: true, desc: 'Needs an Airbase or Carrier in range. A cargo plane drops your troops (the slider share) anywhere, even deep inside a country' },
   drone: { type: 0,     key: 'j', name: 'Drone Swarm',  icon: '🛸', cur: 'money', base: 25000,  grow: 0.06, weapon: true, desc: 'Six small drones hit buildings and troops around the target. Needs one of your buildings within range. Anti-nukes shoot some of them down' },
+  heli: { type: 0,      key: 'g', name: 'Attack Helicopters', icon: '🚁', cur: 'money', base: 35000, grow: 0.06, oil: 5000, weapon: true, desc: 'Three gunships hover over the target for 6 seconds and hunt troops: they shred the country\'s army and any enemy attack under them. Needs a City, Airbase or Carrier close by' },
   raid: { type: 0,      key: 'r', name: 'Pirate Raid',  icon: '☠️', cur: 'money', base: 30000,  grow: 0.08, weapon: true, desc: 'Old War only. Pirates from your Harbor storm an enemy coast, steal money and gold, and burn buildings' },
   bomb: { type: 0,      key: 'k', name: 'Bomber Strike', icon: '✈️', cur: 'oil',  base: 30000,  grow: 0.04, weapon: true, desc: 'Needs an Airbase in range. Destroys buildings and troops' },
   missile: { type: 0,   key: 'm', name: 'Missile',      icon: '🎯', cur: 'gold',  base: 60000,  grow: 0.06, weapon: true, desc: 'Destroys buildings in a small area. Needs a Missile Silo' },
@@ -816,7 +856,7 @@ const BUILD = {
 const TYPE_KEY = { [S_CITY]: 'city', [S_DEF]: 'def', [S_PORT]: 'port', [S_MINE]: 'mine', [S_SAM]: 'sam', [S_AIR]: 'air', [S_SILO]: 'silo', [S_OIL]: 'oil', [S_ART]: 'art', [S_FIELD]: 'field', [S_SAT]: 'sat' };
 const CUR_NAME = { money: 'money', gold: 'gold', oil: 'oil' };
 // UPDATE 4 · Old War era: no planes, missiles, nukes or modern ships. You fight with pirate ships, forts and cannons instead.
-const MODERN_ONLY = new Set(['sam', 'oil', 'air', 'silo', 'sat', 'emp', 'drop', 'bomb', 'missile', 'nuke', 'hbomb', 'drone']);
+const MODERN_ONLY = new Set(['sam', 'oil', 'air', 'silo', 'sat', 'emp', 'drop', 'bomb', 'missile', 'nuke', 'hbomb', 'drone', 'heli']);
 const OLD_ONLY = new Set(['raid']);
 let ERA = 'modern';   // the single player pick on the start screen (multiplayer uses NET.set.era)
 const isOld = () => (NET.role ? NET.set.era === 'old' : ERA === 'old');
@@ -914,7 +954,7 @@ let nations = [], NN = 0, border;
 let structs = [];
 let DEF_R = 10, SAM_R = 38, NUKE_R = 6, SPACING = 4, AIR_R = 70;
 let decT = new Int32Array(0), decK = new Uint8Array(0), decR = new Float32Array(0);
-const newStats = () => ({ captured: 0, elims: 0, nuke: 0, hbomb: 0, missile: 0, bomb: 0, sunk: 0, built: 0, peakLand: 0, peakRank: 999, spies: 0, deals: 0, landed: 0 });
+const newStats = () => ({ captured: 0, elims: 0, nuke: 0, hbomb: 0, missile: 0, bomb: 0, sunk: 0, built: 0, peakLand: 0, peakRank: 999, spies: 0, deals: 0, landed: 0, heli: 0, heliK: 0, caps: 0, loot: 0, vassals: 0, annexed: 0 });
 const G = {
   tick: 0, speed: 0, started: false, over: false, player: 0, ratio: 0.3, tool: null,
   attacks: [], boats: [], trades: [], nukes: [], fx: [], floaters: [], requests: [], feed: [], nextId: 1,
@@ -926,7 +966,7 @@ const G = {
 const NET = {
   role: null, me: 0, cap: null, capId: 0, vd: 0, gfeed: [], reqs: new Map(), q: new Map(), ev: [], dm: null, dl: [],
   peer: null, host: null, code: '', players: [], phase: '', spawnEnd: 0, paths: new Map(), sig: 0, dip: '', lob: null, saved: null, humans: 0, beat: 0,
-  set: { deg: 0.45, win: 'land', pct: 30, min: 15, bots: 10, diff: 1, fog: 0, map: 'real', mode: 'classic', adm: 1, seed: 0, hill: -1, era: 'modern', weird: {}, cname: '' }, koth: [], kothKing: 0, at: [],
+  set: { deg: 0.45, win: 'land', pct: 30, min: 15, bots: 10, diff: 1, fog: 0, map: 'real', mode: 'classic', adm: 1, seed: 0, hill: -1, era: 'modern', weird: {}, cname: '', teams: 0 }, koth: [], kothKing: 0, at: [],
 };
 
 function lonOf(x) { return x * DEG - 180 + DEG / 2; }
@@ -1244,6 +1284,7 @@ function canPlace(id, key, t) {
     if ((key === 'bomb' || key === 'drop') && !airbaseFor(id, t)) return n.cnt[S_AIR] || shipsOf(id, 'carrier') ? 'Too far from your Airbases and carriers. Get closer or upgrade an Airbase.' : 'Build an Airbase or an Aircraft Carrier first.';
     if (key === 'drop' && n.troops < 1000) return 'Not enough troops to drop.';
     if (key === 'drone' && droneBase(id, t) < 0) return 'Too far away. Drones need one of your buildings within range.';
+    if (key === 'heli') { if (!o) return 'Helicopters hunt troops. Pick an enemy country.'; if (heliBase(id, t) < 0) return 'Too far away. Helicopters need one of your Cities, Airbases or Carriers close by.'; if (G.planes.filter((p) => p.kind === 'heli' && p.a === id && !p.done).length >= 3) return 'Max 3 helicopter squads in the air at once.'; }
     if (key === 'raid') return raidCheck(id, t);
     return null;
   }
@@ -1277,6 +1318,7 @@ function place(id, key, t, ratio = 0.3) {
   if (key === 'nuke' || key === 'missile' || key === 'hbomb' || key === 'emp') launchNuke(id, t, key);
   else if (key === 'bomb') launchBomber(id, t);
   else if (key === 'drone') launchDrones(id, t);
+  else if (key === 'heli') launchHeli(id, t);
   else if (key === 'raid') launchRaid(id, t);
   else if (key === 'drop') launchDrop(id, t, n.troops * clamp(+ratio || 0.3, 0.05, 1));
   else if (key === 'warship' || key === 'carrier') spawnWarship(id, t, key === 'carrier' ? 'carrier' : 'war');
@@ -1351,7 +1393,8 @@ function capture(t, na) {
     const s = structs[si];
     if (old) { O.cnt[s.type]--; O.lv[s.type] -= s.lv; calcStats(O); }
     if (na) { A.cnt[s.type]++; A.lv[s.type] += s.lv; if (s.type === S_DEF) A.defs.push(t); calcStats(A); }
-    if (s.type === S_CITY) {
+    if (s.type === S_CITY && na && old && t === O.capital && na === NET.me && G.started) G.stats.caps++;
+    if (s.type === S_CITY && !O.annexing) {
       if (na && old) viewer(na, () => { feed(`🏙️ You captured a city from ${O.name}!`, 'good'); sfx('city'); if (t === O.capital) announce('👑', `You captured ${O.name}'s capital!`, 'good'); });
       if (old) viewer(old, () => {
         feed(na ? `🏙️ ${A.name} captured one of your cities!` : '💥 One of your cities was blasted into wasteland!', 'bad'); sfx('alert');
@@ -1368,13 +1411,15 @@ function eliminate(id, by) {
   for (const a of G.attacks) if (a.a === id) a.done = true;
   for (const b of G.boats) if (b.a === id) b.done = true;
   for (const s of G.ships) if (s.a === id) s.dead = true;
-  for (const m of nations) if (m.id) { m.allies.delete(id); }
-  n.allies.clear();
+  for (const m of nations) if (m.id) { m.allies.delete(id); if (m.lord === id) m.lord = 0; }
+  n.allies.clear(); n.lord = 0;
   G.treaties = G.treaties.filter((t) => t.a !== id && t.b !== id);
-  feed(`💀 ${n.name} was wiped out by ${nations[by].name || 'fallout'}.`, id === NET.me ? 'bad' : by === NET.me ? 'good' : '');
-  if (by === NET.me && G.started) G.stats.elims++;
-  if (G.started) viewer(by, () => announce('💀', `You wiped ${n.name} off the map!`, 'good'));
-  if (NET.role) { if (G.started) viewer(id, () => { announce('💀', 'You were wiped out! You can keep watching.', 'bad'); sfx('lose', true); }); }
+  const ax = n.annexing; n.annexing = false;
+  if (ax) feed(`👑 ${n.name} was annexed by ${nations[by].name}.`, id === NET.me ? 'bad' : by === NET.me ? 'good' : '');
+  else feed(`💀 ${n.name} was wiped out by ${nations[by].name || 'fallout'}.`, id === NET.me ? 'bad' : by === NET.me ? 'good' : '');
+  if (by === NET.me && G.started && !ax) G.stats.elims++;
+  if (G.started && !ax) viewer(by, () => announce('💀', `You wiped ${n.name} off the map!`, 'good'));
+  if (NET.role) { if (G.started) viewer(id, () => { announce(ax ? '👑' : '💀', ax ? `${nations[by].name} annexed you! You can keep watching.` : 'You were wiped out! You can keep watching.', 'bad'); sfx('lose', true); }); }
   else if (id === G.player) endGame(false);
 }
 
@@ -1739,6 +1784,9 @@ function detonate(a, target, kind = 'nuke') {
 // ================================================================ alliances & donations
 function ally(a, b) { nations[a].allies.add(b); nations[b].allies.add(a); for (const atk of G.attacks) if ((atk.a === a && atk.d === b) || (atk.a === b && atk.d === a)) endAttack(atk); }
 function unally(a, b) {
+  if (sameTeam(a, b)) return;   // teammates stay together for the whole game
+  if (nations[a].lord === b) nations[a].lord = 0;
+  if (nations[b].lord === a) nations[b].lord = 0;
   nations[a].allies.delete(b); nations[b].allies.delete(a);
   nations[b].grudge[a] += 40;
   for (let c = 1; c < NN; c++) if (nations[c].alive && c !== a) nations[c].grudge[a] += 3;
@@ -1797,6 +1845,11 @@ function aiThink(n) {
     const c = n.capital >= 0 && owner[n.capital] === id ? n.capital : -1; aiBuild(n, 'sam', c, 10 * TS);
   }
   aiModern(n, diff);
+  // ---- UPDATE 5: attack helicopters over the enemy army that is pushing into us
+  if (underAtk && !isOld() && underAtk.troops > n.troops * 0.15 && n.money >= structCost(n, 'heli') * 1.4 && n.oil >= oilCost(n, 'heli') && Math.random() < 0.14 * diff.aggr) {
+    const t = underAtk.lt; if (t >= 0 && !canPlace(id, 'heli', t)) place(id, 'heli', t);
+  }
+  aiVassal(n);
   // ---- nukes, missiles, bombers and H-Bombs at whoever hurt us most
   let foe = 0, fg = 8;
   for (let b = 1; b < NN; b++) if (nations[b].alive && !isAlly(id, b) && !treatyOf(id, b) && n.grudge[b] > fg && (!isHuman(b) || (G.tick > 2400 && !ch(b, 'peace')))) { fg = n.grudge[b]; foe = b; }
@@ -1894,7 +1947,7 @@ function aiThink(n) {
     }
   } else if (n.allies.size && !n.ai.betray && Math.random() < 0.004) {
     const b = [...n.allies][0], B = nations[b];
-    if (B.troops < n.troops * 0.35 && border[id * NN + b] > 0) {
+    if (B.troops < n.troops * 0.35 && border[id * NN + b] > 0 && B.lord !== id && n.lord !== b && !sameTeam(id, b)) {   // lords and vassals don't stab each other in the back
       n.ai.betray = G.tick + 150; n.ai.betrayOn = b;
       viewer(b, () => { announce('⚠️', `Your ally ${n.name} is massing troops on your border!`, 'bad'); feed(`⚠️ ${n.name} is massing troops on your border. A big gift might calm them down.`, 'bad'); sfx('alert'); });
     }
@@ -1929,13 +1982,14 @@ function tick() {
   if (G.tick % 10 === 0 && NET.role === 'host' && NET.phase === 'play' && NET.set.weird) weirdTick();
   if (G.ultis.length || G.cb.length) tickUltimatums();
   if (G.tick % 5 === 0) { G.boats = G.boats.filter((b) => !b.done); G.trades = G.trades.filter((t) => !t.done); G.nukes = G.nukes.filter((k) => !k.done); G.ships = G.ships.filter((s) => !s.dead); G.planes = G.planes.filter((p) => !p.done); }
-  if (G.tick % 10 === 0) { nationStats(); tickTrade(); tickTreaties(); }
+  if (G.tick % 10 === 0) { nationStats(); tickTrade(); tickTreaties(); vassalTick(); }
   if (G.tick % 50 === 0 && G.started) sampleHistory();
   if (G.tick % 600 === 0) recount();
   for (let i = 1; i < NN; i++) { const n = nations[i]; if (n.alive && !n.isPlayer && --n.ai.next <= 0) { n.ai.next = 15 + Math.floor(Math.random() * 30); aiThink(n); } }
   if (G.tick % 10 === 0 && G.started && !G.over && !NET.role) {
     const P = nations[G.player];
-    if (P.alive && P.tiles >= landCount * opts.victory) endGame(true);
+    if (CAMP.m) campCheck();   // campaign missions bring their own goals
+    else if (P.alive && !G.endless && P.tiles >= landCount * opts.victory) endGame(true);
   }
 }
 
@@ -2079,7 +2133,12 @@ const BOOM_WORDS = ['KABOOM!', 'POW!', 'BLAM!', 'KA-BLAM!', 'WHAM!', 'BOOM!'];
 // one explosion, in the style bought in the shop
 function drawBlast(e, X, Y, f, z) {
   const st = SHOPD.eq.boom, R = Math.max(8, e.r * z), sd = e.sd | 0, big = e.big, ease = 1 - (1 - f) * (1 - f);
-  const rb = st === 'boom-rainbow', ice = st === 'boom-ice', gold = st === 'boom-s1';
+  const rb = st === 'boom-rainbow', snow = st === 'boom-s2', ice = st === 'boom-ice' || snow, gold = st === 'boom-s1';
+  if (snow && f < 0.95) {   // Season 2: snowflakes fly out of the blast
+    ctx.globalAlpha = 1 - f;
+    for (let k = 0; k < (big ? 12 : 7); k++) { const a = hash2(sd, k, 21) * 6.283, d = R * (0.3 + ease * 1.5) * (0.6 + hash2(sd, k, 22) * 0.6), s = sprite('❄️', Math.max(8, R * 0.32)); ctx.drawImage(s, X + Math.cos(a) * d - s._d / 2, Y + Math.sin(a) * d - s._d / 2, s._d, s._d); }
+    ctx.globalAlpha = 1;
+  }
   const ICE = ['rgba(240,252,255,1)', 'rgba(90,180,255,0.95)', 'rgba(140,210,255,0.9)', 'rgba(210,245,255,0.95)', 'rgb(120,170,220)', 'rgb(170,215,255)'];
   const GOLD = ['rgba(255,250,215,1)', 'rgba(255,196,40,0.95)', 'rgba(255,220,90,0.9)', 'rgba(255,236,150,0.95)', 'rgb(210,160,40)', 'rgb(255,205,70)'];
   const hue = (k) => rb ? `hsl(${qh(sd % 360 + k * 60 + f * 540)},95%,60%)` : ice ? ICE[k % 6] : gold ? GOLD[k % 6] : null;
@@ -2346,6 +2405,7 @@ function draw(now) {
   for (const p of G.planes) {
     if (p.done) continue;
     if (p.t < 0) continue;   // drones in a swarm take off one after another
+    if (p.kind === 'heli') { drawHeli(p, S, friend, seen, me); continue; }
     const f = p.t / p.dur, x = p.sx + (p.tx - p.sx) * f + 0.5, y = p.sy + (p.ty - p.sy) * f + 0.5;
     if (!friend(p.a) && owner[p.target] !== me && !seen(x, y)) continue;
     const [X, Y] = S(x, y), [TX, TY] = S(p.tx + 0.5, p.ty + 0.5), [BX, BY] = S(x + (p.tx - p.sx) * 0.01, y + (p.ty - p.sy) * 0.01);
@@ -2374,10 +2434,10 @@ function draw(now) {
     } else {
       ctx.beginPath(); let first = true;
       for (const [X, Y] of pts) { if (X !== X) { first = true; continue; } if (first) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); first = false; }
-      ctx.strokeStyle = tr === 'trail-ghost' ? 'rgba(235,240,255,0.35)' : tr === 'trail-s1' ? 'rgba(255,205,60,0.85)' : tr === 'trail-sparkle' ? 'rgba(255,255,255,0.6)'
+      ctx.strokeStyle = tr === 'trail-ghost' ? 'rgba(235,240,255,0.35)' : tr === 'trail-s1' ? 'rgba(255,205,60,0.85)' : tr === 'trail-s2' ? 'rgba(225,242,255,0.85)' : tr === 'trail-sparkle' ? 'rgba(255,255,255,0.6)'
         : nk.kind === 'missile' ? 'rgba(80,160,255,0.75)' : nk.kind === 'hbomb' ? 'rgba(255,40,40,0.85)' : nk.kind === 'emp' ? 'rgba(90,220,255,0.85)' : 'rgba(255,120,40,0.7)';
-      ctx.lineWidth = tr === 'trail-ghost' ? lw * 3 : lw; ctx.stroke();
-      if (tr === 'trail-sparkle' || tr === 'trail-s1') for (let k = 0; k < pts.length; k += 2) { const [X, Y] = pts[k]; if (X !== X) continue; const tw = 0.5 + 0.5 * Math.sin(now / 80 + k * 1.7); if (tr === 'trail-s1') { const s = sprite('⭐', 7 + tw * 4); ctx.drawImage(s, X - s._d / 2, Y - s._d / 2, s._d, s._d); } else glow('rgba(255,255,255,1)', X, Y, 3 + tw * 4, 0.9); }
+      ctx.lineWidth = tr === 'trail-ghost' || tr === 'trail-s2' ? lw * 2.4 : lw; ctx.stroke();
+      if (tr === 'trail-sparkle' || tr === 'trail-s1' || tr === 'trail-s2') for (let k = 0; k < pts.length; k += 2) { const [X, Y] = pts[k]; if (X !== X) continue; const tw = 0.5 + 0.5 * Math.sin(now / 80 + k * 1.7); if (tr === 'trail-s1' || tr === 'trail-s2') { const s = sprite(tr === 'trail-s2' ? '❄️' : '⭐', 7 + tw * 4); ctx.drawImage(s, X - s._d / 2, Y - s._d / 2, s._d, s._d); } else glow('rgba(255,255,255,1)', X, Y, 3 + tw * 4, 0.9); }
     }
     const [tx, ty] = S(nk.tx + 0.5, nk.ty + 0.5);
     if (mine || aimed) {
@@ -2618,6 +2678,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === ' ') { e.preventDefault(); if (!NET.role) setSpeed(G.speed ? 0 : G.last || 1); }
   else if (k === 'escape') { setTool(null); hideCtx(); if (G.selShip) { G.selShip = 0; needs = true; } }
+  else if (k === 'i' && G.started && !e.ctrlKey && !e.metaKey && !e.altKey) { if ($('modal').hidden) openStats(); else $('modal').hidden = true; }
   else if (G.started && !e.ctrlKey && !e.metaKey && !e.altKey) { for (const key in BUILD) if (BUILD[key].key === k) { if (hiddenKey(key)) continue; setTool(G.tool === key ? null : key); } }
 });
 
@@ -2646,7 +2707,7 @@ function viewer(id, fn) {
     try { fn(); } finally { const out = NET.cap; G.player = prev; NET.cap = pc; NET.capId = pid; if (out && out.length) netTell(id, out); }
   } finally { NET.vd--; }
 }
-function setSpeed(s) { if (!G.started || G.over) s = 0; if (s) G.last = s; G.speed = s; document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === s)); }
+function setSpeed(s) { if (!G.started || G.over) s = 0; if (s) G.last = s; G.speed = s; document.querySelectorAll('[data-speed]').forEach((b) => b.classList.toggle('on', +b.dataset.speed === s)); paintPause(); }
 function setTool(k) {
   if (k === 'season' && SEA && SEA.w.self) { // Harvest Feast works instantly, no target needed
     const err = canPlace(G.player, 'season', -2); if (err) toast(err, 'bad'); else if (NET.role === 'client') netSend({ c: 'place', k: 'season', t: -2 }); else place(G.player, 'season', -2);
@@ -2708,14 +2769,20 @@ function openCtx(t, x, y) {
       h += `<button data-c="build" data-k="${k}" ${err ? `disabled title="${esc(err)}"` : ''}>${BUILD[k].icon} ${BUILD[k].name}<span>${fmtCost(P, k)}</span></button>`;
     }
   } else {
-    const al = isAlly(me, o), tr = treatyOf(me, o);
-    h = `<div class="ch">${flagImg(n)}<b>${esc(n.name)}</b><small>${genOf(n.gen).icon} ${fmt(n.troops)} 🪖 · ${(n.tiles / landCount * 100).toFixed(1)}% land${al ? ' · 🤝 ally' : ''}${tr ? ` · ${tr.kind === 'peace' ? '📜 peace' : '🕊️ ceasefire'} ${Math.ceil((tr.until - G.tick) / 10)}s` : ''}</small></div>`;
+    const al = isAlly(me, o), tr = treatyOf(me, o), mine = n.lord === me, myLord = P.lord === o, team = sameTeam(me, o);
+    const rel = team ? ` · ${teamTag(n.team)} teammate` : mine ? ' · 🏳️ your vassal' : myLord ? ' · 👑 your lord' : n.lord ? ` · 🏳️ vassal of ${esc(nations[n.lord].name)}` : al ? ' · 🤝 ally' : '';
+    h = `<div class="ch">${flagImg(n)}<b>${esc(n.name)}</b><small>${genOf(n.gen).icon} ${fmt(n.troops)} 🪖 · ${(n.tiles / landCount * 100).toFixed(1)}% land${rel}${tr ? ` · ${tr.kind === 'peace' ? '📜 peace' : '🕊️ ceasefire'} ${Math.ceil((tr.until - G.tick) / 10)}s` : ''}</small></div>`;
     if (al) {
       h += `<button data-c="sendT">🎖️ Send ${fmt(P.troops * G.ratio)} troops</button>`;
       h += `<button data-c="sendM">💵 Send $${fmt(P.money * 0.25)}</button>`;
       h += `<button data-c="sendG">🪙 Send ${fmt(P.gold * 0.25)} gold</button>`;
       h += `<button data-c="deal">💱 Trade deal</button>`;
-      h += `<button data-c="break" class="danger">💔 Break alliance</button>`;
+      if (mine) {
+        const wait = Math.ceil((ANNEX_WAIT - (G.tick - (n.lordAt || 0))) / 10);
+        h += `<button data-c="annexv" ${wait > 0 ? 'disabled' : ''}>👑 Annex ${esc(n.name)}${wait > 0 ? `<span>in ${wait}s</span>` : '<span>it becomes your land</span>'}</button>`;
+        h += `<button data-c="free">🕊️ Set them free</button>`;
+      } else if (myLord) h += `<button data-c="break" class="danger">⚔️ Rebel and break free</button>`;
+      else if (!team) h += `<button data-c="break" class="danger">💔 Break alliance</button>`;
     } else if (tr) {
       h += `<button data-c="deal">💱 Trade deal</button>`;
       h += `<button data-c="spy">🕵️ Spy missions</button>`;
@@ -2727,6 +2794,7 @@ function openCtx(t, x, y) {
         h += `<button data-c="raid" ${canPlace(me, 'raid', t) ? 'disabled' : ''}>☠️ Pirate raid<span>${fmtCost(P, 'raid')}</span></button>`;
       } else {
         h += `<button data-c="drone" ${canPlace(me, 'drone', t) ? 'disabled' : ''}>🛸 Drone swarm<span>${fmtCost(P, 'drone')}</span></button>`;
+        h += `<button data-c="heli" ${canPlace(me, 'heli', t) ? 'disabled' : ''}>🚁 Attack helicopters<span>${fmtCost(P, 'heli')}</span></button>`;
         h += `<button data-c="bomb" ${canPlace(me, 'bomb', t) ? 'disabled' : ''}>✈️ Bomber strike<span>🛢️${fmt(structCost(P, 'bomb'))}</span></button>`;
         h += `<button data-c="missile" ${canPlace(me, 'missile', t) ? 'disabled' : ''}>🎯 Missile<span>🪙${fmt(structCost(P, 'missile'))}</span></button>`;
         h += `<button data-c="emp" ${canPlace(me, 'emp', t) ? 'disabled' : ''}>⚡ EMP here<span>🪙${fmt(structCost(P, 'emp'))}</span></button>`;
@@ -2735,6 +2803,7 @@ function openCtx(t, x, y) {
       if (n.alien) h += `<button disabled>👽 The aliens don't talk. Fight them!</button>`;
       else {
         h += `<button data-c="ulti">📜 Send an ultimatum</button>`;
+        if (!n.lord && !P.lord) h += `<button data-c="surr">🏳️ Demand surrender<span>make them your vassal</span></button>`;
         h += `<button data-c="ally">🤝 Ask for alliance</button>`;
         h += `<button data-c="cease">🕊️ Offer a ceasefire (60s)</button>`;
         h += `<button data-c="peace">📜 Offer peace (3 min)<span>🪙${fmt(peaceCost(P))}</span></button>`;
@@ -2768,7 +2837,7 @@ function ctxAction(c, t, k, ratio) {
   if (c === 'attack') { const r = attack(me, t, P.troops * ratio); toast(r === 'ok' ? '⚔️ Attack launched!' : r === 'boat' ? '🚢 Troops set sail.' : r, r === 'ok' || r === 'boat' ? 'good' : 'bad'); }
   else if (c === 'boat') { if (!terrain[t] || o === me) return; const r = sendBoat(me, t, P.troops * ratio); toast(r === 'boat' ? '🚢 Troops set sail.' : r, r === 'boat' ? 'good' : 'bad'); }
   else if (c === 'build') { if (!hasK(BUILD, k) || !BUILD[k].type && k !== 'bridge') return; const err = canPlace(me, k, t); if (err) toast(err, 'bad'); else { place(me, k, t); toast(`${BUILD[k].icon} ${BUILD[k].name} built!`, 'good'); } }
-  else if (c === 'nuke' || c === 'bomb' || c === 'missile' || c === 'emp' || c === 'drop' || c === 'drone' || c === 'raid') { const err = canPlace(me, c, t); if (err) toast(err, 'bad'); else place(me, c, t, ratio); }
+  else if (c === 'nuke' || c === 'bomb' || c === 'missile' || c === 'emp' || c === 'drop' || c === 'drone' || c === 'raid' || c === 'heli') { const err = canPlace(me, c, t); if (err) toast(err, 'bad'); else place(me, c, t, ratio); }
   else if (c === 'upgrade') { const si = structAt[t]; const err = si >= 0 ? upgrade(me, si) : 'Nothing to upgrade.'; if (err) toast(err, 'bad'); else toast(`⬆️ ${BUILD[TYPE_KEY[structs[si].type]].name} upgraded to level ${structs[si].lv}!`, 'good'); }
   else if (!o || o === me) return;
   else if (c === 'cease' || c === 'peace') { if (!isAlly(me, o) && !treatyOf(me, o)) offerTreaty(me, o, c); }
@@ -2782,7 +2851,15 @@ function ctxAction(c, t, k, ratio) {
     else if (aiWantsAlliance(o, me)) { ally(me, o); toast(`🤝 ${nations[o].name} accepted your alliance!`, 'good'); feed(`🤝 You are now allied with ${nations[o].name}.`, 'good'); }
     else { toast(`${nations[o].name} declined.`, 'bad'); nations[o].grudge[me] += 0.5; }
   }
-  else if (c === 'break') { if (!isAlly(me, o)) return; unally(me, o); toast(`💔 Alliance with ${nations[o].name} broken.`, 'bad'); viewer(o, () => announce('💔', `${P.name} broke your alliance!`, 'bad')); }
+  else if (c === 'surr') demandSurrender(me, o);
+  else if (c === 'annexv') { const err = annexVassal(me, o); if (err) toast(err, 'bad'); }
+  else if (c === 'free') freeVassal(o, me);
+  else if (c === 'break') {
+    if (!isAlly(me, o)) return;
+    if (sameTeam(me, o)) { toast('You can\'t leave your own team!', 'bad'); return; }
+    if (P.lord === o) { rebel(me); return; }
+    unally(me, o); toast(`💔 Alliance with ${nations[o].name} broken.`, 'bad'); viewer(o, () => announce('💔', `${P.name} broke your alliance!`, 'bad'));
+  }
   else if (c === 'sendT' || c === 'sendM' || c === 'sendG') {
     if (!isAlly(me, o)) return;
     const kind = c === 'sendT' ? 'troops' : c === 'sendM' ? 'money' : 'gold', a = donate(me, o, kind, kind === 'troops' ? P.troops * ratio : P[kind] * 0.25);
@@ -2818,7 +2895,7 @@ const ui = {
   board() {
     const list = nations.filter((n) => n.id && n.alive).sort((a, b) => b.tiles - a.tiles);
     const top = list.slice(0, 10);
-    const row = (n, i) => `<li class="${n.id === G.player ? 'me' : ''}" data-n="${n.id}"><span class="rk">${i + 1}</span>${flagImg(n)}<span class="nm">${esc(n.name)}${NET.role && n.isPlayer ? ' 👤' : ''}</span><b>${(n.tiles / landCount * 100).toFixed(1)}%</b></li>`;
+    const row = (n, i) => `<li class="${n.id === G.player ? 'me' : ''}" data-n="${n.id}"><span class="rk">${i + 1}</span>${flagImg(n)}<span class="nm">${n.team ? teamTag(n.team) + ' ' : ''}${esc(n.name)}${NET.role && n.isPlayer ? ' 👤' : ''}${n.lord ? ' 🏳️' : ''}</span><b>${(n.tiles / landCount * 100).toFixed(1)}%</b></li>`;
     let h = top.map(row).join('');
     if (G.player && !top.some((n) => n.id === G.player) && nations[G.player].alive) h += '<li class="gap">⋯</li>' + row(nations[G.player], list.findIndex((n) => n.id === G.player));
     if ($('board').innerHTML !== h) $('board').innerHTML = h;
@@ -2831,7 +2908,8 @@ const ui = {
   },
   requests() {
     const now = performance.now();
-    G.requests = G.requests.filter((r) => r.until > now && nations[r.from].alive && !(r.kind === 'ally' && isAlly(r.from, G.player)) && !((r.kind === 'peace' || r.kind === 'cease') && treatyOf(r.from, G.player)));
+    G.requests = G.requests.filter((r) => r.until > now && nations[r.from].alive && !(r.kind === 'ally' && isAlly(r.from, G.player)) && !((r.kind === 'peace' || r.kind === 'cease') && treatyOf(r.from, G.player))
+      && !((r.kind === 'surr' || r.kind === 'surrd') && (nations[r.from].lord || nations[G.player].lord)));
     const h = G.requests.map((r) => `<div class="req">${flagImg(nations[r.from])}<span>${r.text}</span><button data-q="${r.id}" data-y="1">${r.yes}</button><button data-q="${r.id}" data-y="0">✖</button></div>`).join('');
     if ($('reqs').innerHTML !== h) $('reqs').innerHTML = h;
   },
@@ -2854,7 +2932,9 @@ function acceptRequest(r, yes) {
     return true;
   }
   if (!yes) { if (n.grudge) n.grudge[G.player] += r.kind === 'ally' ? 1 : 0.3; viewer(id, () => toast(`${P.name} declined your offer.`, 'bad')); return true; }
-  if (r.kind === 'ally') { ally(G.player, id); feed(`🤝 You are now allied with ${n.name}.`, 'good'); sfx('stinger'); viewer(id, () => feed(`🤝 You are now allied with ${P.name}.`, 'good')); }
+  if (r.kind === 'surr') { if (!makeVassal(id, G.player)) toast(`${n.name} can't surrender to you anymore.`, 'bad'); }   // they surrender to you
+  else if (r.kind === 'surrd') { if (!makeVassal(G.player, id)) toast("You can't surrender to them anymore.", 'bad'); }   // you give in to their demand
+  else if (r.kind === 'ally') { ally(G.player, id); feed(`🤝 You are now allied with ${n.name}.`, 'good'); sfx('stinger'); viewer(id, () => feed(`🤝 You are now allied with ${P.name}.`, 'good')); }
   else if (r.kind === 'peace' || r.kind === 'cease') {
     makeTreaty(G.player, id, r.kind, r.kind === 'peace' ? 1800 : 600);
     if (r.gold) { const g = donate(id, G.player, 'gold', r.gold); if (g) feed(`🪙 ${n.name} paid you ${fmt(g)} gold.`, 'good'); }
@@ -2873,6 +2953,7 @@ document.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('cli
 $('ratio').addEventListener('input', (e) => { G.ratio = +e.target.value / 100; setText($('uRatio'), e.target.value + '%'); ui.top(); });
 $('btnHome').addEventListener('click', () => { const P = nations[G.player]; if (P && P.tiles) centerOn(P.sx / P.tiles, P.sy / P.tiles, Math.max(cam.z, 3)); });
 $('btnMenu').addEventListener('click', () => openMenu());
+$('btnStats').addEventListener('click', () => { if (G.started) openStats(); });
 
 // ================================================================ admin panel (password locked)
 // Only a scrambled fingerprint (SHA-256) of the password is stored, so it can't be read from the code.
@@ -3235,6 +3316,8 @@ function aiDiplomacy(n) {
   const ask = (k, t, y, x) => pushRequest(id, k, t, y, x, me);
   if (!isAlly(id, me) && !treatyOf(id, me)) {
     const hit = G.attacks.some((a) => a.a === me && a.d === id && !a.done);
+    // UPDATE 5: a beaten country may offer to surrender and become your vassal
+    if (hit && !n.lord && !P.lord && !sameTeam(id, me) && n.troops < P.troops * 0.3 && n.tiles < P.tiles * 0.45 && Math.random() < 0.035) { ask('surr', `<b>${esc(n.name)}</b> wants to surrender and become your vassal 🏳️`, '🏳️ Accept'); return; }
     if (hit && n.troops < P.troops * 0.6 && Math.random() < 0.06) { const g = r1k(n.gold * 0.15); ask('peace', `<b>${esc(n.name)}</b> begs for peace${g >= 1000 ? ` and offers 🪙${fmt(g)}` : ''}`, '📜 Accept', { gold: g }); return; }
     if (hit && Math.random() < 0.015) { ask('cease', `<b>${esc(n.name)}</b> asks for a 60s ceasefire`, '🕊️ Accept'); return; }
     // and a much stronger neighbor may threaten you
@@ -3513,7 +3596,7 @@ function launchBomber(a, target) {
   viewer(a, () => sfx('plane'));
   if (a === NET.me) G.stats.bomb++;
 }
-function stepPlane(p) { if (p.done) return; p.t++; if (p.t >= p.dur) { p.done = true; if (p.kind === 'drop') dropLand(p); else if (p.kind === 'drone') droneHit(p); else bombHit(p.a, p.target); } }
+function stepPlane(p) { if (p.done) return; if (p.kind === 'heli') { stepHeli(p); return; } p.t++; if (p.t >= p.dur) { p.done = true; if (p.kind === 'drop') dropLand(p); else if (p.kind === 'drone') droneHit(p); else bombHit(p.a, p.target); } }
 function bombHit(a, target) {
   const tx = target % W, ty = (target / W) | 0, R = Math.max(2, Math.round(4 * TS)), hit = new Set();
   structs.forEach((s, i) => { if (s.dead) return; const o = owner[s.t]; if (!o || o === a || isAlly(o, a) || (ch(o, 'god'))) return; if ((s.t % W - tx) ** 2 + (((s.t / W) | 0) - ty) ** 2 <= R * R * 2) { removeStruct(i); hit.add(o); } });
@@ -3642,7 +3725,7 @@ function noise(d, v = 0.2, ft = 'lowpass', fq = 800, delay = 0) {
   s.buffer = nbuf; f.type = ft; f.frequency.value = fq; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   s.connect(f); f.connect(g); g.connect(sbus); s.start(t); s.stop(t + d + 0.05);
 }
-const SGAP = { tick: 70, cannon: 120, coin: 120, click: 40, build: 80, horn: 400, splash: 150, smallboom: 120, notify: 400, alert: 600, plane: 300, launch: 200, siren: 900 };
+const SGAP = { tick: 70, cannon: 120, coin: 120, click: 40, build: 80, horn: 400, splash: 150, smallboom: 120, notify: 400, alert: 600, plane: 300, launch: 200, siren: 900, heli: 700, gun: 250 };
 const lastS = {};
 function sfx(name, force) {
   if (NET.cap) { NET.cap.push(['sfx', name]); return; }
@@ -3669,6 +3752,8 @@ function sfx(name, force) {
       case 'cannon': noise(0.25, 0.3, 'lowpass', 700); tone(95, 0.18, 'sine', 0.1, 0.6); break;
       case 'splash': noise(0.6, 0.2, 'bandpass', 1200); break;
       case 'plane': tone(160, 1.2, 'sawtooth', 0.03, 1.4); noise(1.2, 0.06, 'lowpass', 400); break;
+      case 'heli': for (let i = 0; i < 12; i++) noise(0.06, 0.16, 'lowpass', 260, i * 0.075); break;
+      case 'gun': for (let i = 0; i < 4; i++) noise(0.04, 0.12, 'bandpass', 1600, i * 0.06); break;
       case 'alert': tone(880, 0.14, 'square', 0.05); tone(660, 0.14, 'square', 0.05, 0, 0.17); tone(880, 0.14, 'square', 0.05, 0, 0.34); break;
       case 'notify': tone(740, 0.1, 'triangle', 0.06); tone(988, 0.14, 'triangle', 0.06, 0, 0.09); break;
       case 'stinger': tone(392, 0.12, 'triangle', 0.07); tone(523, 0.12, 'triangle', 0.07, 0, 0.12); tone(784, 0.3, 'triangle', 0.08, 0, 0.24); break;
@@ -3692,14 +3777,36 @@ const TRACKS = {
   spring:  { bpm: 96, ch: [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], pad: 'triangle', bass: 'sine', hat: 1, lead: 'triangle', walk: [0, 7, 12, 7], bells: 1, lp: 2600 },
   summer:  { bpm: 100, ch: [[55, 59, 62, 66], [52, 55, 59, 62], [57, 60, 64, 67], [50, 54, 57, 60]], pad: 'sine', bass: 'triangle', hat: 1, lead: 'sine', walk: [0, 7, 10, 7], lp: 2200 },
   harvest: { bpm: 88, ch: [[55, 59, 62, 67], [52, 55, 59, 64], [48, 52, 55, 60], [50, 54, 57, 62]], pad: 'triangle', bass: 'triangle', hat: 1, lead: 'triangle', walk: [0, 7, 12, 7], lp: 1800, bells: 1 },
+  // UPDATE 5: a cold, glittering winter theme, and a pounding track for when the war gets really heavy
+  frost:   { bpm: 84, ch: [[57, 60, 64, 67], [53, 57, 60, 65], [48, 52, 55, 60], [55, 59, 62, 67]], pad: 'triangle', bass: 'sine', lead: 'sine', walk: [0, 7, 12, 7], lp: 2600, bells: 1, sparse: 1, chime: 1 },
+  total:   { bpm: 138, ch: [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], pad: 'sawtooth', bass: 'square', kick: 1, hat: 1, snare: 1, arp: 1, lead: 'square', walk: [0, 0, 12, 0], lp: 2400 },
 };
-const TRACK_NM = { auto: '🎚️ Auto', warroom: '⚔️ War Room', peace: '🕊️ Peacetime', anthem: '🎺 Victory March' };
+const TRACK_NM = { auto: '🎚️ Auto', warroom: '⚔️ War Room', peace: '🕊️ Peacetime', anthem: '🎺 Victory March', frost: '❄️ Frozen Front', total: '🔥 Total War' };
 const trackName = (k) => k === 'season' ? (SEA ? `${SEA.ic} ${SEA.track}` : 'Seasonal') : TRACK_NM[k];
+const isWinter = () => { const m = new Date().getMonth(); return m === 11 || m <= 1; };
+// how heavy the fighting around you is right now (0 = calm, 1 = all-out war), with a slow fade so the music doesn't flip back and forth
+const HEAT = { v: 0, hot: false };
+function heatTick() {
+  if (!G.started || G.over || !G.player || !nations[G.player]) { HEAT.v = 0; HEAT.hot = false; return; }
+  const me = G.player; let x = 0;
+  if (NET.role === 'client') { for (const [a, d] of NET.at || []) if (a === me || d === me) x += 0.22; }
+  else for (const a of G.attacks) if (!a.done && a.a && (a.a === me || a.d === me)) x += a.d === me ? 0.2 : 0.12;
+  for (const k of G.nukes) if (!k.done && (k.a === me || owner[k.target] === me)) x += 0.35;
+  for (const p of G.planes) if (!p.done && (p.a === me || owner[p.target] === me)) x += 0.08;
+  if (G.tick - G.combatT < 60) x += 0.15;
+  HEAT.v = HEAT.v * 0.8 + Math.min(1.2, x) * 0.2;
+  if (!HEAT.hot && HEAT.v > 0.62) HEAT.hot = true; else if (HEAT.hot && HEAT.v < 0.3) HEAT.hot = false;
+}
 function musicKey() {
   let k = AUD.track;
   if (k === 'season' && !SEA) k = 'auto';
-  if (k === 'auto') return SEA ? SEA.style : (G.started && !G.over && G.tick - G.combatT < 300 ? 'warroom' : 'peace');
-  return k === 'season' ? SEA.style : k;
+  if (k === 'auto') {
+    if (HEAT.hot) return 'total';   // all-out war beats everything
+    if (SEA) return SEA.style;
+    const fighting = G.started && !G.over && G.tick - G.combatT < 300;
+    return fighting ? 'warroom' : (isWinter() || !seasonOver()) && G.started ? 'frost' : 'peace';
+  }
+  return k === 'season' ? SEA.style : TRACKS[k] ? k : 'peace';
 }
 const MUS = { timer: 0, rt: 0, node: null, filt: null, next: 0, beat: 0, tr: null, hb: null, cur: '',
   start() {
@@ -3738,6 +3845,14 @@ const MUS = { timer: 0, rt: 0, node: null, filt: null, next: 0, beat: 0, tr: nul
     if (tr.bells && (pos === 0 || pos === 3 || pos === 6) && (!tr.sparse || Math.random() < 0.5)) this.note(any() + 24, t, spb * 1.2, 'sine', 0.03);
     if (tr.theremin && pos === 4 && Math.random() < 0.5) this.glide(ch[0] + 24, t, spb * 3);
     if (!tr.bells && pos % 2 === 1 && Math.random() < 0.22) this.note(any() + 12, t, spb * 0.45, tr.lead, 0.025);
+    if (tr.chime && (pos === 2 || pos === 7) && Math.random() < 0.6) { const n = any() + 36; this.note(n, t, spb * 2.4, 'sine', 0.018); this.note(n + 7, t + spb * 0.25, spb * 2, 'sine', 0.012); }   // icicle sparkles
+    if (tr.snare && pos % 4 === 2) this.snare(t);
+    if (tr.arp) this.note(ch[pos % ch.length] + 12, t, spb * 0.4, 'square', 0.016);   // a driving arpeggio on every eighth
+  },
+  snare(t) {
+    const c = actx;
+    if (!this.sb) { const n = Math.floor(c.sampleRate * 0.16); this.sb = c.createBuffer(1, n, c.sampleRate); const a = this.sb.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.sb; f.type = 'bandpass'; f.frequency.value = 1900; g.gain.value = 0.07; s.connect(f); f.connect(g); g.connect(this.node); s.start(t);
   },
   hz: (m) => 440 * Math.pow(2, (m - 69) / 12),
   note(m, t, d, type, v) { const c = actx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = this.hz(m); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(this.filt); o.start(t); o.stop(t + d + 0.05); },
@@ -4173,7 +4288,7 @@ function openShop(tab) {
     const own = SHOPD.own.includes(it.id), on = SHOPD.eq[it.cat] === it.id, boost = it.cat === 'boost', have = SHOPD.boosts[it.id] || 0;
     const btn = boost ? `<button data-m="shop-buy" data-id="${it.id}" ${SHOPD.coins < it.price ? 'disabled' : ''}>Buy · 🪙${it.price}</button>`
       : on ? '<button disabled>✓ Equipped</button>' : own ? `<button data-m="shop-equip" data-id="${it.id}" class="primary">Equip</button>`
-      : it.pass ? `<button data-m="pass">🎟️ Tier ${it.pass}</button>`
+      : it.pass ? ((it.ps || 1) === SEASON.n ? `<button data-m="pass">🎟️ Tier ${it.pass}</button>` : `<button disabled>🎟️ Season ${it.ps || 1} only</button>`)
       : `<button data-m="shop-buy" data-id="${it.id}" ${SHOPD.coins < it.price ? 'disabled' : ''}>Buy · 🪙${it.price}</button>`;
     return `<div class="shop-it${on ? ' on' : ''}${it.pass && !own ? ' locked' : ''}"><span class="sic">${it.ic}</span><div><b>${esc(it.name)}</b><small>${esc(it.desc)}${boost ? ` · You have <b>${have}</b>` : ''}</small></div>${btn}</div>`;
   }).join('');
@@ -4273,9 +4388,9 @@ function celebrate() {
   } else if (st === 'win-meteor') {
     const P = nations[G.player], cx = P && P.tiles ? P.sx / P.tiles : W / 2, cy = P && P.tiles ? P.sy / P.tiles : H / 2;
     for (let k = 0; k < 24; k++) { const x = cx + (Math.random() - 0.5) * 40 * TS, y = cy + (Math.random() - 0.5) * 20 * TS; G.fx.push({ kind: 'arty', fx: x - 30 * TS, fy: y - 20 * TS, x, y, t0: now + k * 220, dur: 900 }); G.fx.push({ kind: 'fw', hue: 45 + Math.random() * 30, x, y, t0: now + k * 220 + 850, dur: 1100 }); }
-  } else if (st === 'win-confetti' || st === 'win-gold' || st === 'win-balloons' || st === 'win-s1') {
+  } else if (st === 'win-confetti' || st === 'win-gold' || st === 'win-balloons' || st === 'win-s1' || st === 'win-s2') {
     const box = document.createElement('div'); box.className = 'rain' + (st === 'win-balloons' ? ' up' : ''); document.body.appendChild(box);
-    const emo = st === 'win-gold' ? ['🪙'] : st === 'win-balloons' ? ['🎈', '🎈', '🎉'] : st === 'win-s1' ? ['🐉', '🔥', '🐲'] : null;
+    const emo = st === 'win-gold' ? ['🪙'] : st === 'win-balloons' ? ['🎈', '🎈', '🎉'] : st === 'win-s1' ? ['🐉', '🔥', '🐲'] : st === 'win-s2' ? ['⛄', '❄️', '⚪', '❄️'] : null;
     for (let k = 0; k < (emo && st !== 'win-gold' ? 50 : 90); k++) {
       const p = document.createElement('i'); p.style.left = Math.random() * 100 + 'vw'; p.style.animationDelay = Math.random() * 2.5 + 's'; p.style.animationDuration = 2.5 + Math.random() * 2 + 's';
       if (emo) { p.textContent = emo[k % emo.length]; p.className = 'coin'; } else p.style.background = `hsl(${Math.random() * 360} 90% 60%)`;
@@ -4658,6 +4773,7 @@ function raidHit(a, L) {
   if (!d || d === a || isAlly(a, d) || treatyOf(a, d) || ch(d, 'god') || !D.alive) { viewer(a, () => feed('🏴‍☠️ Your pirates found nothing worth stealing and sailed home.', '')); return; }
   const m = Math.round(Math.min(D.money, Math.max(D.money * 0.2, 25000))), g = Math.round(Math.min(D.gold, Math.max(D.gold * 0.2, 20000)));
   D.money -= m; D.gold -= g; A.money += m; A.gold += g;
+  if (a === NET.me && G.started) G.stats.loot += m + g;
   const R = Math.max(2, Math.round(5 * TS)), R2 = R * R; let burned = 0;
   structs.forEach((s, i) => { if (!s.dead && owner[s.t] === d && (s.t % W - x0) ** 2 + (((s.t / W) | 0) - y0) ** 2 <= R2 && Math.random() < 0.5) { removeStruct(i); burned++; } });
   if (burned) { compactStructs(); nationStats(); }
@@ -4876,13 +4992,35 @@ SHOP.push(
   { id: 'win-s1', cat: 'win', ic: '🐉', name: 'Dragon parade', price: 0, pass: 22, desc: 'Season 1 pass reward. Dragons fly when you win.' },
   { id: 'title-s1b', cat: 'title', ic: '🔥', name: 'Season 1 Veteran', price: 0, pass: 26, desc: 'Season 1 pass reward.' },
   { id: 'title-s1c', cat: 'title', ic: '👑', name: 'Season 1 Legend', price: 0, pass: 30, desc: 'Season 1 pass reward. The final tier!' },
+  // UPDATE 5 · season 2 "Cold Front" pass rewards (can't be bought)
+  { id: 'title-s2', cat: 'title', ic: '❄️', name: 'Cold Front Recruit', price: 0, pass: 3, ps: 2, desc: 'Season 2 pass reward.' },
+  { id: 'nuke-s2', cat: 'nuke', ic: '🐧', name: 'Penguin', price: 0, pass: 6, ps: 2, desc: 'Season 2 pass reward. Waddle waddle, boom.' },
+  { id: 'boom-s2', cat: 'boom', ic: '❄️', name: 'Snowflake blasts', price: 0, pass: 10, ps: 2, desc: 'Season 2 pass reward. Explosions burst into ice and snowflakes.' },
+  { id: 'trail-s2', cat: 'trail', ic: '🌨️', name: 'Snow trail', price: 0, pass: 14, ps: 2, desc: 'Season 2 pass reward. Your missiles leave a trail of snow.' },
+  { id: 'theme-s2', cat: 'theme', ic: '🌌', name: 'Aurora', price: 0, pass: 18, ps: 2, desc: 'Season 2 pass reward. Northern lights over the whole map.', filter: 'hue-rotate(150deg) saturate(1.45) brightness(1.04) contrast(1.06)' },
+  { id: 'win-s2', cat: 'win', ic: '⛄', name: 'Snowball fight', price: 0, pass: 22, ps: 2, desc: 'Season 2 pass reward. Snowmen and snowballs rain down when you win.' },
+  { id: 'title-s2b', cat: 'title', ic: '🥶', name: 'Frostbite', price: 0, pass: 26, ps: 2, desc: 'Season 2 pass reward.' },
+  { id: 'title-s2c', cat: 'title', ic: '🧊', name: 'Cold Front Legend', price: 0, pass: 30, ps: 2, desc: 'Season 2 pass reward. The final tier!' },
 );
 if (!SHOPD.own.includes('trail-classic')) SHOPD.own.push('trail-classic');
 if (!SHOPD.eq.trail) SHOPD.eq.trail = 'trail-classic';
-const SEASON = { n: 1, name: 'World on Fire', end: new Date(2027, 1, 1).getTime(), xp: 250, tiers: 30 };
+const SEASON = { n: 2, name: 'Cold Front', ic: '❄️', end: new Date(2027, 3, 1).getTime(), xp: 250, tiers: 30 };
+const passItem = (i, s) => SHOP.find((q) => q.pass === i && (q.ps || 1) === s);
+const passRewardOf = (i, s) => { const it = passItem(i, s); return it ? { item: it } : { coins: i === 30 ? 1000 : 40 + i * 6 }; };
+// a new season starts: anything earned but not claimed in the old one is handed out first, so nobody loses a reward
+if (SHOPD.pass && SHOPD.pass.s && SHOPD.pass.s !== SEASON.n) {
+  const old = SHOPD.pass, tier = Math.min(30, Math.floor((old.xp || 0) / 250)); let n = 0;
+  for (let i = 1; i <= tier; i++) {
+    if ((old.got || []).includes(i)) continue;
+    const r = passRewardOf(i, old.s); n++;
+    if (r.item) { if (!SHOPD.own.includes(r.item.id)) SHOPD.own.push(r.item.id); } else SHOPD.coins += r.coins;
+  }
+  SHOPD.oldPass = { s: old.s, n }; SHOPD.pass = null;
+}
 SHOPD.pass = SHOPD.pass && SHOPD.pass.s === SEASON.n ? SHOPD.pass : { s: SEASON.n, xp: 0, got: [] };
+saveShop();
 const passTier = () => Math.min(SEASON.tiers, Math.floor(SHOPD.pass.xp / SEASON.xp));
-const passReward = (i) => { const it = SHOP.find((q) => q.pass === i); return it ? { item: it } : { coins: i === 30 ? 1000 : 40 + i * 6 }; };
+const passReward = (i) => passRewardOf(i, SEASON.n);
 const seasonOver = () => Date.now() >= SEASON.end;
 function earnPass(xp) {
   if (seasonOver() || !(xp > 0)) return 0;
@@ -4905,7 +5043,7 @@ function openPass() {
       ${got ? '<em>✓ Claimed</em>' : open ? `<button data-m="pass-claim" data-i="${i}" class="primary">Claim</button>` : '<em>🔒</em>'}</div>`);
   }
   const ready = []; for (let i = 1; i <= tier; i++) if (!SHOPD.pass.got.includes(i)) ready.push(i);
-  openModal(`<h2>🎟️ Season ${SEASON.n}: ${SEASON.name}</h2>
+  openModal(`<h2>🎟️ Season ${SEASON.n}: ${SEASON.ic} ${SEASON.name}</h2>
     <p class="muted">${seasonOver() ? `Season ${SEASON.n} has ended. You can still claim what you earned. Season ${SEASON.n + 1} is coming soon!` : `Ends in ${days} day${days === 1 ? '' : 's'}. Earn pass XP every game: more land, wiped-out countries and wins give more.`}</p>
     <div class="passbar"><b>Tier ${tier}/${SEASON.tiers}</b><div class="xpbar"><i style="width:${tier >= SEASON.tiers ? 100 : Math.round(into / SEASON.xp * 100)}%"></i></div><small>${tier >= SEASON.tiers ? 'Max tier!' : `${into}/${SEASON.xp} XP to tier ${tier + 1}`}</small></div>
     <div class="ptrack">${cells.join('')}</div>
@@ -5034,11 +5172,543 @@ function paintBuildBar() {
   buildArrows();
 }
 
+// ================================================================ UPDATE 5 · team battles (multiplayer)
+const TEAMS = [[0, 'Red', '🔴'], [210, 'Blue', '🔵'], [130, 'Green', '🟢'], [45, 'Yellow', '🟡']];
+const teamTxt = (t) => (t && TEAMS[t - 1] ? `${TEAMS[t - 1][2]} ${TEAMS[t - 1][1]}` : '');
+const teamTag = (t) => (t && TEAMS[t - 1] ? `<span class="tag" style="background:hsl(${TEAMS[t - 1][0]} 80% 45%)">${teamTxt(t)}</span>` : '');
+const sameTeam = (a, b) => !!(a && b && a !== b && nations[a] && nations[b] && nations[a].team && nations[a].team === nations[b].team);
+// every player gets a team (the smallest one) when teams are switched on
+function fixTeams() {
+  const k = NET.set.teams | 0, ps = NET.players.filter((p) => !p.gone);
+  if (!k) { ps.forEach((p) => { p.team = 0; }); return; }
+  for (const p of ps) {
+    if (p.team >= 1 && p.team <= k) continue;
+    const c = Array.from({ length: k }, (_, i) => ps.filter((q) => q.team === i + 1).length);
+    p.team = c.indexOf(Math.min(...c)) + 1;
+  }
+}
+function shuffleTeams() { const k = NET.set.teams | 0; if (!k) return; NET.players.filter((p) => !p.gone).sort(() => Math.random() - 0.5).forEach((p, i) => { p.team = (i % k) + 1; }); }
+// who won a team game? A team counts as one side, every bot is a side of its own
+function teamCheckEnd(S, rule, alive) {
+  const side = (n) => (n.team ? -n.team : n.id), land = new Map(), hill = new Map(), sides = new Set();
+  for (const n of alive) { const k = side(n); sides.add(k); land.set(k, (land.get(k) || 0) + n.tiles); }
+  NET.koth.forEach((v, i) => { if (v && nations[i]) { const k = side(nations[i]); hill.set(k, (hill.get(k) || 0) + v); } });
+  let best = null, bv = -1; for (const [k, v] of land) if (v > bv) { bv = v; best = k; }
+  let win = null, why = '';
+  if (rule === 'koth') { for (const [k, v] of hill) if (v >= KOTH_WIN && (win === null || v > hill.get(win))) win = k; if (win !== null) why = `King of the Hill! ${hill.get(win)} points.`; }
+  else if (rule === 'land') { if (bv >= landCount * S.pct / 100) { win = best; why = `First to ${S.pct}% of the world!`; } }
+  else if (rule === 'last') { if (sides.size <= 1) { win = best; why = 'Last side standing!'; } }
+  else if (G.tick >= roundMin(S) * 600) { win = best; why = "Time's up! The biggest side wins."; }
+  if (win === null) return null;
+  const members = alive.filter((n) => side(n) === win).sort((a, b) => b.tiles - a.tiles);
+  return { w: (members[0] || alive[0]).id, why, tm: win < 0 ? -win : 0 };
+}
+
+// ================================================================ UPDATE 5 · attack helicopters
+// Three gunships fly out from a nearby City, Airbase or Carrier, hover over the target for 6 seconds and hunt troops.
+const HELI_R = () => Math.round(32 * TS), HELI_HOVER = 60;
+function heliBase(id, t) {
+  const R2 = HELI_R() ** 2; let best = -1, bd = Infinity;
+  for (const s of structs) {
+    if (s.dead || owner[s.t] !== id || (s.type !== S_CITY && s.type !== S_AIR) || emped(s)) continue;
+    const d = d2(s.t, t); if (d <= (s.type === S_AIR ? R2 * 1.7 : R2) && d < bd) { bd = d; best = s.t; }
+  }
+  for (const s of G.ships) { if (s.dead || s.a !== id || s.kind !== 'carrier' || emped(s)) continue; const d = d2(s.t, t); if (d <= R2 * 1.7 && d < bd) { bd = d; best = s.t; } }
+  return best;
+}
+function launchHeli(a, target) {
+  const base = heliBase(a, target); if (base < 0) return;
+  const sx = base % W, sy = (base / W) | 0, tx = target % W, ty = (target / W) | 0;
+  const sam = structs.some((s) => !s.dead && s.type === S_SAM && owner[s.t] && owner[s.t] !== a && !isAlly(owner[s.t], a) && !emped(s) && d2(s.t, target) <= (SAM_R * (1 + 0.2 * (s.lv - 1))) ** 2);
+  G.planes.push({ a, sx, sy, tx, ty, target, t: 0, dur: Math.round(14 + Math.hypot(tx - sx, ty - sy) * 0.11 / TS), done: false, kind: 'heli', hv: 0, hp: 3, sam });
+  const v = owner[target]; if (v) nations[v].grudge[a] += 4;
+  viewer(v, () => { feed(`🚁 ${nations[a].name}'s attack helicopters are hunting your troops!`, 'bad'); sfx('heli'); });
+  viewer(a, () => sfx('heli'));
+  if (a === NET.me) G.stats.heli++;
+}
+function stepHeli(p) {
+  p.t++;
+  if (p.t <= p.dur) return;
+  p.hv++;
+  if (p.hv % 6 === 0) heliFire(p);
+  if (p.hv >= HELI_HOVER || p.hp <= 0 || !nations[p.a].alive) p.done = true;
+}
+function heliFire(p) {
+  const a = p.a, now = performance.now(), R = Math.max(3, Math.round(7 * TS)), R2 = R * R;
+  if (p.sam && Math.random() < 0.12) {   // the anti-nuke below can shoot one down
+    p.hp--; G.fx.push({ kind: 'emoji', ch: '💨', x: p.tx + 0.5, y: p.ty + 0.5, t0: now, dur: 900 });
+    viewer(a, () => feed('📡 An anti-nuke shot down one of your helicopters!', 'bad'));
+    if (p.hp <= 0) return;
+  }
+  const pw = p.hp / 3; let killed = 0;
+  for (const atk of G.attacks) {   // enemy attacks pushing through the area below
+    if (atk.done || !atk.a || atk.a === a || isAlly(atk.a, a) || treatyOf(atk.a, a) || ch(atk.a, 'god') || atk.lt < 0) continue;
+    if (d2(atk.lt, p.target) > R2 * 2) continue;
+    const k = atk.troops * 0.07 * pw; atk.troops -= k; killed += k;
+  }
+  const v = owner[p.target];
+  if (v && v !== a && !isAlly(v, a) && !treatyOf(v, a) && !ch(v, 'god') && nations[v].alive) { const V = nations[v], k = V.troops * 0.009 * pw; V.troops -= k; killed += k; V.grudge[a] += 0.3; }
+  if (a === NET.me) G.stats.heliK += killed;
+  G.fx.push({ kind: 'emoji', ch: Math.random() < 0.5 ? '💥' : '🔥', x: p.tx + 0.5 + (Math.random() - 0.5) * R, y: p.ty + 0.5 + (Math.random() - 0.5) * R, t0: now, dur: 600 });
+  viewer(a, () => sfx('gun')); if (v && v !== a) viewer(v, () => sfx('gun'));
+}
+function drawHeli(p, Sf, friend, seen, me) {
+  const now = performance.now(), hov = p.t >= p.dur, f = clamp(p.t / Math.max(1, p.dur), 0, 1);
+  const x = hov ? p.tx + 0.5 : p.sx + (p.tx - p.sx) * f + 0.5, y = hov ? p.ty + 0.5 : p.sy + (p.ty - p.sy) * f + 0.5;
+  if (!friend(p.a) && owner[p.target] !== me && !seen(x, y)) return;
+  const [X, Y] = Sf(x, y); if (X !== X) return;
+  if (!hov && (p.a === me || owner[p.target] === me)) {
+    const [TX, TY] = Sf(p.tx + 0.5, p.ty + 0.5);
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(TX, TY); ctx.setLineDash([3, 6]); ctx.strokeStyle = 'rgba(29,43,58,0.5)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+  }
+  const n = clamp(p.hp || 3, 1, 3), r = hov ? Math.max(8, 1.6 * TS * cam.z) : 0, s = sprite(CHICK() ? '🐔' : '🚁', 15);
+  for (let k = 0; k < n; k++) {
+    const an = now / 650 + k * 2.094 + (p.target % 7);
+    const ox = hov ? Math.cos(an) * r : (k - 1) * 9, oy = hov ? Math.sin(an) * r * 0.8 : (k === 1 ? -6 : 0);
+    if (hov && Math.random() < 0.3) { ctx.beginPath(); ctx.moveTo(X + ox, Y + oy); ctx.lineTo(X + (Math.random() - 0.5) * r, Y + (Math.random() - 0.5) * r); ctx.strokeStyle = 'rgba(255,215,80,0.9)'; ctx.lineWidth = 1.3; ctx.stroke(); }
+    ctx.save(); ctx.translate(X + ox, Y + oy); if ((hov ? -Math.sin(an) : p.tx - p.sx) > 0) ctx.scale(-1, 1); ctx.drawImage(s, -s._d / 2, -s._d / 2, s._d, s._d); ctx.restore();
+  }
+}
+
+// ================================================================ UPDATE 5 · surrender & annex (vassals)
+// A beaten country can surrender: it becomes your vassal, joins your side and pays you a quarter of its income.
+// After a minute you can annex it and its land becomes yours. Vassals that grow strong may rebel.
+const ANNEX_WAIT = 600;
+const vassalsOf = (id) => nations.filter((n) => n.id && n.alive && n.lord === id).length;
+function makeVassal(v, lord) {
+  const V = nations[v], L = nations[lord];
+  if (!V || !L || !V.alive || !L.alive || v === lord || V.lord || L.lord === v || sameTeam(v, lord) || V.alien) return false;
+  for (const m of nations) if (m.id && m.lord === v) m.lord = 0;   // its own vassals go free
+  G.treaties = G.treaties.filter((t) => !((t.a === v && t.b === lord) || (t.a === lord && t.b === v)));
+  ally(v, lord);
+  for (const b of G.boats) if (!b.done && ((b.a === v && b.d === lord) || (b.a === lord && b.d === v))) { b.done = true; nations[b.a].troops += b.troops; }
+  V.lord = lord; V.lordAt = G.tick; if (V.grudge) V.grudge[lord] = 0; if (L.grudge) L.grudge[v] = 0;
+  if (lord === NET.me && G.started) G.stats.vassals++;
+  feed(`🏳️ ${V.name} surrendered to ${L.name}!`, lord === NET.me ? 'good' : v === NET.me ? 'bad' : '');
+  viewer(lord, () => { announce('🏳️', `${V.name} surrendered! It is now your vassal.`, 'good'); sfx('stinger'); });
+  viewer(v, () => announce('🏳️', `You surrendered to ${L.name}. You are now their vassal.`, 'bad'));
+  return true;
+}
+function freeVassal(v, lord) {
+  const V = nations[v]; if (!V || V.lord !== lord) return;
+  V.lord = 0;   // they stay allies, just free
+  feed(`🕊️ ${nations[lord].name} set ${V.name} free.`, lord === NET.me ? 'good' : '');
+  viewer(v, () => announce('🕊️', `${nations[lord].name} set you free!`, 'good'));
+}
+function rebel(v) {
+  const V = nations[v], l = V.lord, L = nations[l]; if (!l || !L) return;
+  V.lord = 0; unally(v, l);
+  feed(`⚔️ ${V.name} rose up against ${L.name} and broke free!`, v === NET.me ? 'good' : l === NET.me ? 'bad' : '');
+  viewer(l, () => { announce('⚔️', `Your vassal ${V.name} rebelled!`, 'bad'); sfx('alert'); });
+  viewer(v, () => announce('⚔️', `You broke free from ${L.name}!`, 'good'));
+}
+function annexVassal(lord, v) {
+  const V = nations[v], L = nations[lord];
+  if (!V || !L || V.lord !== lord || !L.alive || !V.alive) return 'That country is not your vassal.';
+  const wait = ANNEX_WAIT - (G.tick - (V.lordAt || 0));
+  if (wait > 0) return `You can annex ${V.name} in ${Math.ceil(wait / 10)}s.`;
+  const troops = V.troops * 0.5, name = V.name;
+  V.annexing = true;
+  for (let k = 0; k < landCount; k++) { const t = landList[k]; if (owner[t] === v) capture(t, lord); }
+  V.annexing = false;
+  L.troops += troops; nationStats();
+  if (lord === NET.me && G.started) G.stats.annexed++;
+  viewer(lord, () => { announce('👑', `${name} is now part of ${L.name}!`, 'gold'); sfx('city'); });
+  return null;
+}
+function demandSurrender(me, o) {
+  const P = nations[me], O = nations[o];
+  if (!O || !O.alive || o === me) return;
+  if (O.alien) { toast('👽 The aliens never surrender.', 'bad'); return; }
+  if (sameTeam(me, o)) { toast("That's your teammate!", 'bad'); return; }
+  if (O.lord) { toast(`${O.name} already serves ${nations[O.lord].name}.`, 'bad'); return; }
+  if (P.lord) { toast("You're a vassal yourself. Break free first!", 'bad'); return; }
+  P.askS = P.askS || {};
+  const since = G.tick - (P.askS[o] ?? -1e9); if (since < 300) { toast(`${O.name} just said no. Ask again in ${Math.ceil((300 - since) / 10)}s.`, ''); return; }
+  P.askS[o] = G.tick;
+  if (isHuman(o)) { pushRequest(me, 'surrd', `<b>${esc(P.name)}</b> demands that you surrender and become their vassal`, '🏳️ Surrender', null, o); toast(`🏳️ Demand sent to ${O.name}.`, 'good'); return; }
+  const war = G.attacks.some((a) => !a.done && ((a.a === me && a.d === o) || (a.a === o && a.d === me))) || O.grudge[me] > 3;
+  const ratio = O.troops / Math.max(1, P.troops), land = O.tiles / Math.max(1, P.tiles);
+  let p = 0;
+  if (ratio < 0.5 && land < 0.6) p = (0.5 - ratio) * 1.6 + (0.6 - land) * 0.5 + (war ? 0.15 : -0.2) - O.grudge[me] * 0.01 - O.allies.size * 0.08;
+  if (Math.random() < clamp(p, 0, 0.9)) makeVassal(o, me);
+  else { toast(p > 0 ? `${O.name} refused. Push them a little harder!` : `${O.name} laughed at you. They're still too strong.`, 'bad'); O.grudge[me] += 1; }
+}
+// once a second: tribute flows to the lords, and vassals may rise up or get annexed
+function vassalTick() {
+  for (let i = 1; i < NN; i++) {
+    const V = nations[i]; if (!V.lord) continue;
+    const L = nations[V.lord];
+    if (!V.alive || !L || !L.alive || !isAlly(i, V.lord)) { V.lord = 0; continue; }
+    const m = Math.min(V.money, V.mps * 0.25), g = Math.min(V.gold, V.gps * 0.25);
+    V.money -= m; V.gold -= g; L.money += m; L.gold += g;
+    if (!isHuman(i) && G.tick - V.lordAt > 1200 && V.troops > L.troops * 0.9 && V.tiles > L.tiles * 0.5 && Math.random() < 0.004) { rebel(i); continue; }
+    if (!isHuman(V.lord) && G.tick - V.lordAt > 3000 && Math.random() < 0.006) annexVassal(V.lord, i);
+  }
+}
+// a computer country being crushed by a much stronger computer neighbor may give in
+function aiVassal(n) {
+  if (!G.started || n.alien || n.lord || Math.random() > 0.03) return;
+  for (const a of G.attacks) {
+    if (a.done || a.d !== n.id || !a.a || isHuman(a.a)) continue;
+    const L = nations[a.a]; if (!L.alive || L.lord || L.alien) continue;
+    if (n.troops < L.troops * 0.25 && n.tiles < L.tiles * 0.3 && Math.random() < 0.15) { makeVassal(n.id, a.a); return; }
+  }
+}
+
+// ================================================================ UPDATE 5 · campaign & ranked share this: their own settings, put back afterwards
+let SPEC = null, CAMP = { i: -1, m: null };
+function specRestore() {
+  if (SPEC) { Object.assign(opts, { deg: SPEC.deg, diff: SPEC.diff, victory: SPEC.victory }); ERA = SPEC.era === 'old' ? 'old' : 'modern'; SPEC = null; }
+  CAMP = { i: -1, m: null };
+}
+function specStart(cfg, pickNation, after) {
+  $('loading').hidden = false; document.body.classList.remove('playing'); $('modal').hidden = true;
+  setTimeout(() => {
+    try {
+      specRestore(); SPEC = { deg: opts.deg, diff: opts.diff, victory: opts.victory, era: ERA };
+      resetG();
+      Object.assign(opts, { deg: 0.3, diff: cfg.diff, victory: cfg.victory }); ERA = cfg.era || 'modern';
+      genWorld(0.3); initNations(); applySeason(true); initRender(); resize();
+      const P = pickNation(); if (!P) throw new Error('no country to play');
+      after(P);
+      startCore(P.id, false);
+    } catch (e) { console.error(e); toast('That game could not start. Try again.', 'bad'); specRestore(); newWorld(); return; }
+    $('loading').hidden = true;
+  }, 30);
+}
+
+// ================================================================ UPDATE 5 · campaign
+const pctLand = () => { const P = nations[G.player]; return P ? P.tiles / landCount * 100 : 0; };
+const clockT = (ticks) => { const s = Math.ceil(Math.max(0, ticks) / 10); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const byName = (nm) => nations.find((n) => n.id && n.name === nm);
+const CAMPAIGN = [
+  { ic: '🎓', name: 'Boot Camp', nat: 'Portugal', diff: 0, par: 6000, brief: 'Every great general starts small. Grow Portugal into a real power.', goal: 'Own 1.5% of the world',
+    prog: () => `${pctLand().toFixed(2)}% / 1.5%`, done: () => pctLand() >= 1.5 },
+  { ic: '🏙️', name: 'City Planner', nat: 'Japan', diff: 1, par: 9000, brief: 'An island empire needs strong cities. Build up Japan, then cross the sea by boat.', goal: 'Have 6 Cities and 1.5% of the world',
+    prog: () => `🏙️ ${nations[G.player].cnt[S_CITY]}/6 · ${pctLand().toFixed(2)}% / 1.5%`, done: () => nations[G.player].cnt[S_CITY] >= 6 && pctLand() >= 1.5 },
+  { ic: '👑', name: 'Capital Hunter', nat: 'Germany', diff: 1, par: 12000, brief: 'Strike at the heart of your rivals: take their capital cities.', goal: 'Capture 3 enemy capitals',
+    prog: () => `👑 ${G.stats.caps}/3 capitals`, done: () => G.stats.caps >= 3 },
+  { ic: '💀', name: 'Regional Power', nat: 'Poland', diff: 1, par: 12000, brief: 'Squeezed between giants, Poland has to fight its way up.', goal: 'Wipe out 3 countries',
+    prog: () => `💀 ${G.stats.elims}/3 wiped out`, done: () => G.stats.elims >= 3 },
+  { ic: '🛡️', name: 'Hold the Line', nat: 'Ukraine', diff: 2, par: 0, hold: 4800, brief: 'A huge army is marching on you. Build defenses, use helicopters and hold out.', goal: 'Survive 8 minutes and keep your capital',
+    prog: () => `⏱️ ${clockT(4800 - (G.tick - CAMP.t0))} left · capital ${owner[CAMP.cap] === G.player ? 'safe ✅' : 'lost ❌'}`,
+    done: () => G.tick - CAMP.t0 >= 4800, fail: () => (owner[CAMP.cap] !== G.player ? 'Your capital fell.' : ''),
+    setup: (P) => { for (const nm of ['Russia', 'Belarus']) { const n = byName(nm); if (n) { n.grudge[P.id] = 60; n.ai.aggr = 1.5; n.ai.ratio = 0.45; n.troops = n.maxT; } } } },
+  { ic: '🏳️', name: 'The Diplomat', nat: 'France', diff: 1, par: 12000, brief: 'Why conquer when they can kneel? Beat your neighbors, then right-click them → 🏳️ Demand surrender.', goal: 'Have 2 vassals at the same time',
+    prog: () => `🏳️ ${vassalsOf(G.player)}/2 vassals`, done: () => vassalsOf(G.player) >= 2 },
+  { ic: '🚁', name: 'Air Cavalry', nat: 'Brazil', diff: 1, par: 12000, brief: 'Your attack helicopters (key G) are ready. Hunt enemy armies from the sky.', goal: 'Destroy 150K enemy troops with helicopters',
+    prog: () => `🚁 ${fmt(G.stats.heliK)} / 150K troops`, done: () => G.stats.heliK >= 150000, setup: (P) => { P.money += 250000; P.oil += 60000; } },
+  { ic: '🏴‍☠️', name: 'Pirate King', nat: 'Netherlands', diff: 1, era: 'old', par: 12000, brief: 'Old War era. Build a Harbor, then send pirate raids (key R) to plunder enemy coasts.', goal: 'Steal 500K with pirate raids',
+    prog: () => `🏴‍☠️ ${fmt(G.stats.loot)} / 500K stolen`, done: () => G.stats.loot >= 500000, setup: (P) => { P.money += 100000; } },
+  { ic: '🕊️', name: 'Clean Hands', nat: 'United States', diff: 1, par: 18000, brief: 'Win the hard way: no nukes, no H-Bombs, no missiles.', goal: 'Own 15% of the world without nukes or missiles',
+    prog: () => `${pctLand().toFixed(1)}% / 15% · ☢️ none fired`, done: () => pctLand() >= 15, fail: () => (G.stats.nuke + G.stats.hbomb + G.stats.missile > 0 ? 'You fired a nuke or a missile.' : '') },
+  { ic: '🌍', name: 'World Domination', nat: 'China', diff: 2, par: 30000, brief: 'The final mission. The whole world, on Hard.', goal: 'Own 35% of the world',
+    prog: () => `${pctLand().toFixed(1)}% / 35%`, done: () => pctLand() >= 35 },
+];
+const campData = () => Object.assign({ best: {} }, load('pf_camp') || {});
+const campOpen = (i) => i === 0 || !!campData().best[i - 1];
+const campStars = () => Object.values(campData().best).reduce((a, b) => a + b, 0);
+function campStart(i) {
+  const m = CAMPAIGN[i]; if (!m || !campOpen(i)) return;
+  specStart({ diff: m.diff, victory: 2, era: m.era }, () => { const n = byName(m.nat); return n && n.alive ? n : null; }, () => { CAMP = { i, m, t0: 0, cap: -1, tiles0: 0 }; });
+}
+function campBegin(P) {
+  CAMP.t0 = G.tick; CAMP.cap = P.capital; CAMP.tiles0 = P.tiles;
+  if (CAMP.m.setup) CAMP.m.setup(P);
+  feed(`🎖️ Mission ${CAMP.i + 1}: ${CAMP.m.name}. ${CAMP.m.brief}`, 'good');
+  setTimeout(() => { if (CAMP.m) announce(CAMP.m.ic, `Mission ${CAMP.i + 1}: ${CAMP.m.goal}`, 'gold'); }, 700);
+}
+function campCheck() {
+  const m = CAMP.m, P = nations[G.player]; if (!m || !P || !P.alive || G.over) return;
+  const why = m.fail ? m.fail() : '';
+  if (why) { G.campRes = campResult(false, why); endGame(false); return; }
+  if (m.done()) { G.campRes = campResult(true, ''); endGame(true); }
+}
+function campResult(won, why) {
+  const m = CAMP.m, i = CAMP.i, P = nations[G.player]; let stars = 0, coins = 0;
+  if (won) {
+    const t = G.tick - CAMP.t0;
+    stars = m.hold ? (P.tiles >= CAMP.tiles0 * 0.9 ? 3 : P.tiles >= CAMP.tiles0 * 0.7 ? 2 : 1) : t <= m.par ? 3 : t <= m.par * 1.6 ? 2 : 1;
+    const cp = campData(), first = !cp.best[i];
+    if (first || stars > cp.best[i]) { cp.best[i] = Math.max(stars, cp.best[i] || 0); save('pf_camp', cp); }
+    if (first) { coins = earnCoins(80 + 20 * i); earnPass(120); }
+    paintModes();
+  }
+  return { won, why, stars, coins, i, m };
+}
+function openCampaign() {
+  const cp = campData();
+  const rows = CAMPAIGN.map((m, i) => {
+    const st = cp.best[i] || 0, open = campOpen(i);
+    return `<div class="cm${st ? ' done' : ''}${open ? '' : ' lock'}"><span class="ci">${open ? m.ic : '🔒'}</span><div><b>${i + 1}. ${esc(m.name)}</b><small>${open ? `${esc(m.nat)}${m.era === 'old' ? ' · 🏴‍☠️ Old War' : ''} · ${['😊 Easy', '😐 Normal', '😈 Hard'][m.diff]} · 🎯 ${esc(m.goal)}` : 'Finish the previous mission to unlock it'}</small></div>
+      <span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>${open ? `<button data-m="camp-go" data-i="${i}" class="${st ? '' : 'primary'}">${st ? '🔁' : '▶ Play'}</button>` : ''}</div>`;
+  }).join('');
+  openModal(`<h2>🎖️ Campaign</h2><p class="muted">10 missions, each with its own country and goal. Finish one to unlock the next. Be quick for ⭐⭐⭐. First time through: 🪙 coins and 🎟️ pass XP. ⭐ ${campStars()}/30</p>
+    <div class="camp">${rows}</div><div class="row"><button data-m="close" class="primary">Close</button></div>`, true);
+}
+
+// ================================================================ UPDATE 5 · ranked mode
+const RTIERS = [[0, '🥉', 'Bronze'], [300, '🥈', 'Silver'], [700, '🥇', 'Gold'], [1200, '💠', 'Platinum'], [1800, '💎', 'Diamond'], [2600, '🌍', 'Pixel Emperor']];
+const rTier = (rp) => { let i = 0; RTIERS.forEach((q, k) => { if (rp >= q[0]) i = k; }); const t = RTIERS[i], nx = RTIERS[i + 1]; return { i, t, nx, pct: nx ? (rp - t[0]) / (nx[0] - t[0]) : 1 }; };
+const WEEK = 6048e5;
+const weekStart = (t = Date.now()) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime(); };
+const weekNo = (t) => Math.round(weekStart(t) / WEEK);
+const rkData = () => Object.assign({ rp: 0, best: 0, games: 0, wins: 0, week: weekNo(), wk: 0, wkGames: 0, last: [] }, load('pf_ranked') || {});
+const RIVALS = ['Gen. Frost', 'Iron Viktor', 'Adm. Pip', 'Major Mayhem', 'Col. Crumble', 'Baron Bolt', 'Gen. Tundra', 'Capt. Kaboom', 'Lady Blitz', 'Marshal Moss',
+  'Count Cannon', 'Gen. Nova', 'Sgt. Snowball', 'Duke Dynamo', 'Adm. Anchor', 'Gen. Glacier', 'Cmdr. Comet', 'Lt. Lightning', 'Queen Quake'];
+// the weekly ladder: you against 19 computer rivals whose scores climb as the week goes on
+function ladderRows(week, mine, frac) {
+  const rows = RIVALS.map((n, i) => ({ n: '🤖 ' + n, s: Math.round((60 + hash2(i, week, 77) * 460) * Math.pow(frac, 0.85) * (0.85 + hash2(i, week, 78) * 0.3)) }));
+  rows.push({ n: '⭐ ' + MPP.name + ' (you)', s: mine, me: true });
+  return rows.sort((a, b) => b.s - a.s || (a.me ? -1 : 1));
+}
+// a new week: hand out last week's ladder reward and start over
+function rankRoll(R) {
+  const wk = weekNo(); if (R.week === wk) return '';
+  let msg = '';
+  if (R.wkGames) {
+    const pos = ladderRows(R.week, R.wk, 1).findIndex((r) => r.me) + 1, c = pos === 1 ? 500 : pos <= 3 ? 300 : pos <= 10 ? 150 : 50;
+    earnCoins(c); msg = `📈 Last week you finished #${pos} on the ranked ladder: +${c} coins!`;
+  }
+  R.week = wk; R.wk = 0; R.wkGames = 0;
+  return msg;
+}
+function rankedResult(won, land, forfeit) {
+  const R = rkData(), msg = rankRoll(R), before = rTier(R.rp).i;
+  let d = won ? 30 + (G.tick < 18000 ? 10 : 0) + (opts.diff >= 2 ? 5 : 0) : clamp(Math.round(-25 + land * 60), -25, -3);
+  if (forfeit) d = -25;
+  const old = R.rp; R.rp = Math.max(0, R.rp + d); const delta = R.rp - old;
+  R.best = Math.max(R.best, R.rp); R.games++; if (won) R.wins++;
+  R.wk = Math.max(0, R.wk + delta); R.wkGames++;
+  R.last = [[won ? 1 : 0, delta, Date.now()], ...(R.last || [])].slice(0, 8);
+  save('pf_ranked', R);
+  if (msg) toast(msg, 'good');
+  if (forfeit) setTimeout(() => toast(`📈 Your unfinished ranked match counts as a loss: ${delta} RP.`, 'bad'), 400);
+  if (won) { earnCoins(40); earnPass(60); }
+  paintModes();
+  const tr = rTier(R.rp);
+  return { delta, rp: R.rp, tier: tr.t, pct: tr.pct, up: tr.i > before };
+}
+function rankedStart() {
+  const tier = rTier(rkData().rp).i;
+  specStart({ diff: tier >= 2 ? 2 : 1, victory: 0.4, era: 'modern' }, () => {
+    const pool = nations.filter((n) => n.id && n.alive && n.tiles > landCount * 0.004 && n.tiles < landCount * 0.03);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : nations.find((n) => n.id && n.alive);
+  }, () => { G.ranked = true; });
+}
+function openRanked() {
+  const R = rkData(), msg = rankRoll(R); save('pf_ranked', R); if (msg) toast(msg, 'good');
+  const tr = rTier(R.rp), frac = clamp((Date.now() - weekStart()) / WEEK, 0, 1), rows = ladderRows(R.week, R.wk, frac);
+  openModal(`<h2>📈 Ranked</h2>
+    <div class="rtier"><span class="ri">${tr.t[1]}</span><div style="flex:1"><b>${tr.t[2]}</b><small>${R.rp} RP${tr.nx ? ` · ${tr.nx[0] - R.rp} RP to ${tr.nx[1]} ${tr.nx[2]}` : ' · the very top!'}</small><div class="xpbar"><i style="width:${Math.round(tr.pct * 100)}%"></i></div></div></div>
+    <p class="muted">A random country, a Normal map, and 40% of the world to win. From 🥇 Gold up the computer plays on Hard. Win to climb, lose and you drop a bit. Leaving a ranked match early counts as a loss, and boosters stay off.</p>
+    <div class="sgrid"><div><label>Games</label><b>${R.games}</b></div><div><label>Wins</label><b>🏆 ${R.wins}</b></div><div><label>Best</label><b>${rTier(R.best).t[1]} ${R.best}</b></div><div><label>Last games</label><b>${(R.last || []).slice(0, 5).map((l) => (l[0] ? '🟢' : '🔴')).join('') || '—'}</b></div></div>
+    <p><b>🏆 Weekly ladder</b> <span class="muted">· resets in ${fmtLeft(weekStart() + WEEK - Date.now())}</span><br><small class="muted">You against 19 computer rivals. Your score is the RP you gained this week. Every Monday: #1 🪙500 · top 3 🪙300 · top 10 🪙150.</small></p>
+    <ol class="ladder">${rows.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span class="pz">${i + 1}.</span>${esc(r.n)}<b>${r.s} RP</b></li>`).join('')}</ol>
+    <div class="row"><button data-m="ranked-go" class="primary">▶ Play a ranked match</button><button data-m="close">Close</button></div>`, true);
+  setTimeout(() => { const me = $('modalBody').querySelector('.ladder .me'); if (me) me.scrollIntoView({ block: 'nearest' }); }, 30);
+}
+
+// ================================================================ UPDATE 5 · goal chip, start screen chips, pause box
+function paintGoal() {
+  const el = $('goalChip'); if (!el) return;
+  let s = '';
+  if (G.started && !G.over && CAMP.m && nations[G.player]) { try { s = `${CAMP.m.ic} ${CAMP.m.goal} · ${CAMP.m.prog()}`; } catch (e) { s = ''; } }
+  else if (G.started && !G.over && G.ranked && nations[G.player]) s = `📈 Ranked · ${(opts.victory * 100).toFixed(0)}% wins · you ${pctLand().toFixed(1)}%`;
+  el.hidden = !s; setText(el, s);
+}
+function paintModes() {
+  if (!$('campChip')) return;
+  setText($('campChip'), `⭐ ${campStars()}/30`);
+  const R = rkData(); setText($('rankChip'), `${rTier(R.rp).t[1]} ${R.rp} RP`);
+}
+function paintPause() {
+  const el = $('pauseBox'); if (!el) return;
+  const on = !!(G.started && !G.over && !NET.role && G.speed === 0 && $('modal').hidden);
+  if (el.hidden === on) el.hidden = !on;
+}
+
+// ================================================================ UPDATE 5 · save slots
+const SLOTS = ['pf_save_slot1', 'pf_save_slot2', 'pf_save_slot3'];
+function openSaves(mode) {
+  if (mode === 'save' && G.ranked) { toast('📈 Ranked matches only use the autosave. Save & quit to continue later.', 'bad'); return; }
+  const row = (k, label, i) => {
+    const d = readSave(k);
+    const info = d ? `<b>${esc(label)} · ${esc(d.name)}${d.camp ? ' · 🎖️' : d.ranked ? ' · 📈' : ''}</b><small>${(d.land * 100).toFixed(1)}% land · played ${fmtTime(d.tick)} · ${new Date(d.at).toLocaleString()}</small>` : `<b>${esc(label)}</b><small>Empty</small>`;
+    const btn = mode === 'save' ? (i >= 0 ? `<button data-m="slot-save" data-i="${i}" class="primary">${d ? 'Overwrite' : 'Save here'}</button>` : '') : d ? `<button data-m="slot-load" data-k="${k}" class="primary">▶ Load</button>` : '';
+    const del = d && i >= 0 ? `<button data-m="slot-del" data-k="${k}" data-mode="${mode}" title="Delete this save">🗑️</button>` : '';
+    return `<div class="slot"><div>${info}</div>${btn}${del}</div>`;
+  };
+  openModal(`<h2>${mode === 'save' ? '💾 Save game' : '📂 Saved games'}</h2>
+    <p class="muted">${mode === 'save' ? 'Pick a slot. The game is paused while this window is open, and it also autosaves every 30 seconds.' : 'Pick up where you left off.'}</p>
+    ${mode === 'load' ? row(SAVE_KEY, '🔄 Autosave', -1) : ''}${SLOTS.map((k, i) => row(k, `Slot ${i + 1}`, i)).join('')}
+    <div class="row"><button data-m="close" class="primary">${mode === 'save' ? 'Back to the game' : 'Close'}</button></div>`);
+}
+
+// ================================================================ UPDATE 5 · end-of-game replay
+// Every 5 game seconds a small snapshot of who owns what. At the end, watch the whole war again (and save it as a video).
+const REPLAY = { frames: [], ticks: [], step: 4, w: 0, h: 0, lastT: -1e9, raf: 0, i: 0, play: false, spd: 1, acc: 0, last: 0, rec: null, recCv: null, cancel: false, top: -1 };
+function replayReset() {
+  REPLAY.frames = []; REPLAY.ticks = []; REPLAY.lastT = -1e9;
+  if (W) { REPLAY.step = Math.max(1, Math.ceil(W / 320)); REPLAY.w = Math.ceil(W / REPLAY.step); REPLAY.h = Math.ceil(H / REPLAY.step); }
+}
+function replaySnap() {
+  if (!W || !owner || !terrain) return;
+  if (!REPLAY.w || REPLAY.w !== Math.ceil(W / REPLAY.step) || REPLAY.h !== Math.ceil(H / REPLAY.step)) replayReset();
+  const st = REPLAY.step, w = REPLAY.w, h = REPLAY.h, f = new Uint8Array(w * h), o = st >> 1;
+  for (let y = 0; y < h; y++) {
+    const row = Math.min(H - 1, y * st + o) * W;
+    for (let x = 0; x < w; x++) { const i = row + Math.min(W - 1, x * st + o); f[y * w + x] = terrain[i] ? Math.min(255, owner[i] + 1) : 0; }
+  }
+  REPLAY.frames.push(f); REPLAY.ticks.push(G.tick);
+  if (REPLAY.frames.length > 240) { REPLAY.frames = REPLAY.frames.filter((_, i) => i % 2 === 0); REPLAY.ticks = REPLAY.ticks.filter((_, i) => i % 2 === 0); }
+}
+function stopReplay() {
+  if (REPLAY.raf) cancelAnimationFrame(REPLAY.raf); REPLAY.raf = 0; REPLAY.play = false;
+  if (REPLAY.rec && REPLAY.rec.state === 'recording') { REPLAY.cancel = true; try { REPLAY.rec.stop(); } catch (e) { /* stopped */ } }
+  REPLAY.rec = null;
+}
+function openReplay() {
+  if (REPLAY.frames.length < 2) { toast('Not enough of the war was recorded for a replay yet.', 'bad'); return; }
+  const w = REPLAY.w, h = REPLAY.h, n = REPLAY.frames.length;
+  openModal(`<h2>🎬 Replay</h2>
+    <div class="rpwrap"><canvas id="rpCv" class="rpcv" width="${w}" height="${h}"></canvas><span class="rpdate" id="rpT"></span></div>
+    <div class="rprow"><button id="rpPlay" class="primary" aria-label="Play or pause">⏸</button><input type="range" id="rpPos" min="0" max="${n - 1}" value="0" aria-label="Replay position"><select id="rpSpd" aria-label="Speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+    <div class="rptop" id="rpTop"></div>
+    <div class="row"><button id="rpDl">⬇️ Save as video</button><button data-m="end-back" class="primary">← Back</button></div>`, true);
+  REPLAY.pal = new Uint32Array(257); REPLAY.pal[0] = pack(70, 130, 190); REPLAY.pal[1] = pack(222, 218, 196);
+  for (let i = 1; i < NN && i < 256; i++) { const c = nations[i].col || [200, 200, 190]; REPLAY.pal[i + 1] = pack(c[0], c[1], c[2]); }
+  const cvr = $('rpCv'); REPLAY.img = cvr.getContext('2d').createImageData(w, h); REPLAY.buf = new Uint32Array(REPLAY.img.data.buffer);
+  REPLAY.i = 0; REPLAY.play = true; REPLAY.spd = 1; REPLAY.acc = 0; REPLAY.last = performance.now(); REPLAY.top = -1;
+  $('rpPlay').onclick = () => { if (REPLAY.i >= n - 1) REPLAY.i = 0; REPLAY.play = !REPLAY.play; $('rpPlay').textContent = REPLAY.play ? '⏸' : '▶'; };
+  $('rpPos').oninput = (e) => { REPLAY.i = +e.target.value; REPLAY.play = false; $('rpPlay').textContent = '▶'; replayPaint(); };
+  $('rpSpd').onchange = (e) => { REPLAY.spd = +e.target.value || 1; };
+  $('rpDl').onclick = () => replayVideo();
+  replayPaint();
+  REPLAY.raf = requestAnimationFrame(replayStep);
+}
+function replayPaint() {
+  const cvr = $('rpCv'); if (!cvr) return;
+  const f = REPLAY.frames[REPLAY.i], b = REPLAY.buf, p = REPLAY.pal; if (!f) return;
+  for (let k = 0; k < f.length; k++) b[k] = p[f[k]];
+  cvr.getContext('2d').putImageData(REPLAY.img, 0, 0);
+  setText($('rpT'), `⏱️ ${fmtTime(REPLAY.ticks[REPLAY.i])}`);
+  $('rpPos').value = REPLAY.i;
+  if (REPLAY.top !== REPLAY.i) {   // the top 3 countries at this moment
+    REPLAY.top = REPLAY.i;
+    const cnt = new Uint32Array(257); let land = 0; for (let k = 0; k < f.length; k++) if (f[k]) { land++; cnt[f[k]]++; }
+    const ids = []; for (let k = 2; k < 257; k++) if (cnt[k]) ids.push(k);
+    ids.sort((a, b2) => cnt[b2] - cnt[a]);
+    $('rpTop').innerHTML = ids.slice(0, 3).map((k, j) => { const nn = nations[k - 1]; return nn ? `<span>${['🥇', '🥈', '🥉'][j]} ${flagImg(nn)} ${esc(nn.name)} ${(cnt[k] / Math.max(1, land) * 100).toFixed(1)}%</span>` : ''; }).join('');
+  }
+  if (REPLAY.recCv) {   // a bigger copy for the video
+    const rc = REPLAY.recCv, c = rc.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(cvr, 0, 0, rc.width, rc.height);
+    c.font = '700 22px Fredoka, sans-serif'; c.fillStyle = '#fff'; c.shadowColor = '#000'; c.shadowBlur = 4; c.fillText(`Pixel Front · ${fmtTime(REPLAY.ticks[REPLAY.i])}`, 14, 32); c.shadowBlur = 0;
+  }
+}
+function replayStep(now) {
+  const cvr = $('rpCv'); if (!cvr || !cvr.isConnected || $('modal').hidden) { stopReplay(); return; }
+  REPLAY.raf = requestAnimationFrame(replayStep);
+  const dt = Math.min(200, now - REPLAY.last); REPLAY.last = now;
+  if (!REPLAY.play) return;
+  REPLAY.acc += dt * 6 * REPLAY.spd / 1000;   // 6 snapshots a second at 1×
+  if (REPLAY.acc < 1) return;
+  REPLAY.i = Math.min(REPLAY.frames.length - 1, REPLAY.i + Math.floor(REPLAY.acc)); REPLAY.acc %= 1;
+  replayPaint();
+  if (REPLAY.i >= REPLAY.frames.length - 1) {
+    REPLAY.play = false; $('rpPlay').textContent = '▶';
+    if (REPLAY.rec && REPLAY.rec.state === 'recording') setTimeout(() => { if (REPLAY.rec && REPLAY.rec.state === 'recording') REPLAY.rec.stop(); }, 600);
+  }
+}
+function replayVideo() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast("This browser can't save videos. Try Chrome or Edge.", 'bad'); return; }
+  if (REPLAY.rec) return;
+  const k = Math.max(2, Math.floor(960 / REPLAY.w)), rc = document.createElement('canvas'); rc.width = REPLAY.w * k; rc.height = REPLAY.h * k; REPLAY.recCv = rc;
+  const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  let rec; try { rec = new MediaRecorder(rc.captureStream(30), type ? { mimeType: type } : undefined); } catch (e) { REPLAY.recCv = null; toast("Couldn't start the video recorder.", 'bad'); return; }
+  const parts = []; REPLAY.cancel = false;
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  rec.onstop = () => {
+    REPLAY.recCv = null; REPLAY.rec = null; if ($('rpDl')) { $('rpDl').disabled = false; $('rpDl').textContent = '⬇️ Save as video'; }
+    if (REPLAY.cancel || !parts.length) return;
+    const url = URL.createObjectURL(new Blob(parts, { type: 'video/webm' })), a = document.createElement('a');
+    a.href = url; a.download = 'pixel-front-replay.webm'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast('🎬 Replay video saved!', 'good');
+  };
+  REPLAY.rec = rec; rec.start();
+  REPLAY.i = 0; REPLAY.acc = 0; REPLAY.spd = 2; $('rpSpd').value = '2'; REPLAY.play = true; $('rpPlay').textContent = '⏸'; replayPaint();
+  $('rpDl').disabled = true; $('rpDl').textContent = '⏺️ Recording…';
+}
+
+// ================================================================ UPDATE 5 · war stats panel
+function atWarWith(a, b) {
+  if (NET.role === 'client') return (NET.at || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  return G.attacks.some((q) => !q.done && ((q.a === a && q.d === b) || (q.a === b && q.d === a)));
+}
+function openStats() {
+  if (!G.started || !nations.length) return;
+  const tab = G.statTab || 'v', me = G.player, P = nations[me], s = G.stats;
+  const list = nations.filter((n) => n.id && n.alive).sort((a, b) => b.tiles - a.tiles);
+  const top = list.slice(0, 8); if (P && P.alive && !top.includes(P)) top.push(P);
+  const rel = (n) => n.id === me ? '⭐ You' : sameTeam(n.id, me) ? teamTag(n.team) : n.lord === me ? '🏳️ Vassal' : P && P.lord === n.id ? '👑 Lord' : isAlly(n.id, me) ? '🤝 Ally'
+    : treatyOf(n.id, me) ? '📜 Treaty' : atWarWith(n.id, me) ? '⚔️ War' : n.lord ? '🏳️' : '';
+  const rows = top.map((n) => `<tr class="${n.id === me ? 'me' : ''}"><td>${list.indexOf(n) + 1}</td><td>${flagImg(n)} ${esc(n.name)}</td><td class="r">${(n.tiles / landCount * 100).toFixed(1)}%</td><td class="r">${fmt(n.troops)}</td><td class="r">${fmt((n.mps || 0) + (n.gps || 0))}</td><td class="r">${n.cnt ? n.cnt.reduce((a, b) => a + b, 0) : 0}</td><td>${rel(n)}</td></tr>`).join('');
+  openModal(`<h2>📊 War stats <small class="muted" style="font-size:14px">· ${fmtTime(G.tick)}</small></h2>
+    <div class="seg">${CHART_TABS.map(([k, n]) => `<button data-m="stats-tab" data-id="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <canvas class="chart" id="stChart" width="580" height="170"></canvas><div class="legend" id="stLegend"></div>
+    <table class="stab"><tr><th>#</th><th>Country</th><th class="r">Land</th><th class="r">Troops</th><th class="r">Income/s</th><th class="r">🏗️</th><th></th></tr>${rows}</table>
+    <b>🎖️ Your war record</b>
+    <div class="sgrid">
+      <div><label>Land captured</label><b>${fmt(s.captured * AREA)}</b></div><div><label>Wiped out</label><b>💀 ${s.elims}</b></div><div><label>Capitals taken</label><b>👑 ${s.caps}</b></div>
+      <div><label>Vassals</label><b>🏳️ ${s.vassals}${s.annexed ? ` · 👑${s.annexed}` : ''}</b></div><div><label>Strikes</label><b>☢️${s.nuke} 💥${s.hbomb} 🎯${s.missile} ✈️${s.bomb}</b></div>
+      <div><label>Helicopters</label><b>🚁 ${s.heli} · ${fmt(s.heliK)} 🪖</b></div><div><label>Ships sunk</label><b>⛴️ ${s.sunk}</b></div><div><label>Built</label><b>🏗️ ${s.built}</b></div><div><label>Deals</label><b>💱 ${s.deals}</b></div>
+    </div>
+    <div class="row">${G.over && G.endHtml ? '<button data-m="end-back" class="primary">← Back</button>' : `<button data-m="close" class="primary">${NET.role ? 'Close' : '▶ Resume'}</button>`}</div>`, true);
+  drawChart('stChart', tab, 'stLegend');
+}
+
+// ================================================================ UPDATE 5 · start-up
+function initUpdate5() {
+  $('btnCamp').addEventListener('click', () => openCampaign());
+  $('btnRanked').addEventListener('click', () => openRanked());
+  $('pbResume').addEventListener('click', () => setSpeed(G.last || 1));
+  $('pbSave').addEventListener('click', () => openSaves('save'));
+  $('pbStats').addEventListener('click', () => openStats());
+  const R = rkData(), msg = rankRoll(R); save('pf_ranked', R); if (msg) setTimeout(() => toast(msg, 'good'), 1500);
+  if (SHOPD.oldPass) { const o = SHOPD.oldPass; delete SHOPD.oldPass; saveShop(); if (o.n) setTimeout(() => toast(`🎟️ Season ${o.s} ended: ${o.n} reward${o.n === 1 ? '' : 's'} you hadn't claimed ${o.n === 1 ? 'was' : 'were'} added to your account!`, 'good'), 2500); }
+  paintModes();
+}
+
 // ================================================================ UPDATE 1 · update log
-const GAME_VERSION = 5;
+const GAME_VERSION = 6;
 function openLog(auto) {
   save('pf_seen', GAME_VERSION);
-  openModal(`<div class="ulog"><span class="ver">UPDATE 4</span><h2>🏴‍☠️ Pirates, Drones & Weird Worlds</h2>
+  openModal(`<div class="ulog"><span class="ver">UPDATE 5</span><h2>❄️ Season 2: Cold Front</h2>
+    <p class="muted">Update 5 is here! Everything that's new:</p>
+    <h3>🎟️ Season 2: Cold Front</h3><ul>
+      <li>A brand-new <b>30-tier season pass</b> with exclusive rewards: 🐧 Penguin nukes, ❄️ Snowflake blasts, 🌨️ Snow trail, 🌌 Aurora map, ⛄ Snowball fight victory and the 🧊 Cold Front Legend title.</li>
+      <li>Didn't claim everything from Season 1? Don't worry, those rewards were added to your account automatically.</li></ul>
+    <h3>🚁 Attack helicopters</h3><ul>
+      <li>Press <b>G</b>: three gunships fly from a nearby City, Airbase or Carrier and hover over the target for 6 seconds. They shred enemy troops and any attack pushing through underneath. Anti-nukes can shoot them down.</li></ul>
+    <h3>🏳️ Surrender & annex</h3><ul>
+      <li>Right-click a country you're beating → <b>🏳️ Demand surrender</b>. Beaten countries may also offer to surrender to you.</li>
+      <li>Vassals fight on your side and pay you a quarter of their income. After a minute you can <b>👑 annex</b> them and their land becomes yours. Careful: vassals that grow strong may rebel!</li></ul>
+    <h3>🎖️ Campaign</h3><ul>
+      <li><b>10 missions</b>, each with its own country and goal: Boot Camp, Capital Hunter, Hold the Line, Pirate King, World Domination and more. Earn up to ⭐⭐⭐ per mission.</li></ul>
+    <h3>📈 Ranked mode</h3><ul>
+      <li>Climb from 🥉 Bronze to 🌍 Pixel Emperor. Every week you race 19 rival commanders on the <b>weekly ladder</b> for coins.</li></ul>
+    <h3>👥 Team battles (multiplayer)</h3><ul>
+      <li>The host can split players into <b>2, 3 or 4 teams</b>. Teammates share their team's color, are allies for the whole game and win together. Or put everyone on one team against the bots!</li></ul>
+    <h3>🎬 Replay & 📊 stats</h3><ul>
+      <li>Watch the whole war again from the end screen with the <b>🎬 Replay</b>, and save it as a video.</li>
+      <li>A new <b>📊 War stats</b> panel (button in the top bar, or key <b>I</b>) with graphs of land, troops and income over time, a table of the top countries and your war record.</li></ul>
+    <h3>💾 Pause & save</h3><ul>
+      <li>Pause any solo game and <b>save it in one of 3 slots</b> (plus the autosave). Load them from the start screen.</li></ul>
+    <h3>🎵 New music</h3><ul>
+      <li><b>❄️ Frozen Front</b> for winter, and <b>🔥 Total War</b>: in Auto mode the music switches to it by itself when the fighting around you gets intense.</li></ul>
+    <h3>🛠️ Fixes</h3><ul><li>"Keep playing" after a win no longer changes your saved "Win at" setting.</li><li>Lots of small fixes all over the game.</li></ul>
+    <hr><span class="ver">UPDATE 4</span><h2>🏴‍☠️ Pirates, Drones & Weird Worlds</h2>
     <p class="muted">Update 4 is here! Everything that's new:</p>
     <h3>🏴‍☠️ Old War</h3><ul>
       <li>Pick the <b>Old War</b> era on the start screen (or in the multiplayer lobby). No planes, missiles, nukes or modern ships.</li>
@@ -5143,20 +5813,20 @@ function openLog(auto) {
 
 // ================================================================ UPDATE 1 · menu
 function openMenu() {
-  const tracks = ['auto', 'warroom', 'peace', 'anthem'].concat(SEA ? ['season'] : []);
+  const tracks = ['auto', 'warroom', 'peace', 'anthem', 'frost', 'total'].concat(SEA ? ['season'] : []);
   openModal(`<h2>☰ Menu</h2>
     <div class="audio">
       <div class="ar"><span>🔊 Sound effects</span><input type="range" data-vol="s" min="0" max="100" value="${Math.round(AUD.svol * 100)}" aria-label="Sound effects volume"><button data-au="sfx" class="${AUD.sfx ? 'primary' : ''}">${AUD.sfx ? 'On' : 'Off'}</button></div>
       <div class="ar"><span>🎵 Music</span><input type="range" data-vol="m" min="0" max="100" value="${Math.round(AUD.mvol * 100)}" aria-label="Music volume"><button data-au="music" class="${AUD.music ? 'primary' : ''}">${AUD.music ? 'On' : 'Off'}</button></div>
       <div class="seg">${tracks.map((k) => `<button data-au="track" data-v="${k}" class="${AUD.track === k ? 'on' : ''}">${trackName(k)}${k === 'season' ? ' ⏳' : ''}</button>`).join('')}</div>
-      <small class="muted">${SEA ? `${SEA.ic} The ${SEA.track} track is only here during ${SEA.name}. ` : 'Seasonal tracks show up here during holiday events. '}Auto switches between war and peace music as the fighting starts and stops.</small>
+      <small class="muted">${SEA ? `${SEA.ic} The ${SEA.track} track is only here during ${SEA.name}. ` : 'Seasonal tracks show up here during holiday events. '}Auto switches between war and peace music as the fighting starts and stops, plays ❄️ Frozen Front in winter, and kicks into 🔥 Total War when the fighting gets intense.</small>
     </div>
     <label class="chk"><input type="checkbox" id="optLabels" ${opts.labels ? 'checked' : ''}> Show country names, flags and troop counts</label>
     ${GLB.ok ? `<label class="chk"><input type="checkbox" id="optGlobe" ${GLB.on ? 'checked' : ''}> 🌍 3D globe view (turn off for the flat map)</label>` : ''}
     ${GLB.ok ? `<label class="chk"><input type="checkbox" id="optClouds" ${opts.clouds !== false ? 'checked' : ''}> ☁️ Clouds over the globe</label>` : ''}
     <label class="chk">🌙 Dark mode <select id="optDark"><option value="off" ${(opts.dark || 'off') === 'off' ? 'selected' : ''}>Off</option><option value="on" ${opts.dark === 'on' ? 'selected' : ''}>On</option><option value="auto" ${opts.dark === 'auto' ? 'selected' : ''}>Same as my device</option></select></label>
     <p class="muted">Click enemy land to attack with your troop slider share. Right-click (or long-press) a country for diplomacy, trade, spies and strikes. Click your buildings to upgrade them. Click a warship, then the sea, to move it. Space pauses.</p>
-    <div class="row"><button data-m="log">📜 Update log</button><button data-m="profile">👤 Profile</button><button data-m="shop">🛒 Shop · 🪙${fmt(SHOPD.coins)}</button><button data-m="pass">🎟️ Season pass</button><button data-m="tut">🎓 Tutorial</button>${G.started && !G.over && !NET.role ? '<button data-m="save">💾 Save</button><button data-m="quit">🏠 Save & quit</button>' : ''}</div>
+    <div class="row"><button data-m="log">📜 Update log</button><button data-m="profile">👤 Profile</button><button data-m="shop">🛒 Shop · 🪙${fmt(SHOPD.coins)}</button><button data-m="pass">🎟️ Season pass</button><button data-m="tut">🎓 Tutorial</button>${G.started ? '<button data-m="stats">📊 Stats</button>' : ''}${G.started && !G.over && !NET.role ? '<button data-m="saves">💾 Save game</button><button data-m="quit">🏠 Save & quit</button>' : ''}</div>
     <div class="row">${NET.role ? '<button data-m="leave" class="danger">🚪 Leave multiplayer</button>' : '<button data-m="new" class="danger">🔄 New game</button>'}<button data-m="close" class="primary">Resume</button></div>`, true);
 }
 
@@ -5192,6 +5862,7 @@ function openProfile() {
       <div><label>Fastest win</label><b>${p.fastest ? fmtTime(p.fastest) : '—'}</b></div><div><label>Longest game</label><b>${p.longest ? fmtTime(p.longest) : '—'}</b></div><div><label>Ships sunk</label><b>⛴️ ${p.sunk}</b></div>
       <div><label>Strikes</label><b>☢️${p.nukes} 💥${p.hbombs} 🎯${p.missiles} ✈️${p.bombs}</b></div>
       <div><label>Favorite country</label><b>${fav ? `${favN ? flagImg(favN) : ''} ${esc(fav[0])}` : '—'}</b></div>
+      <div><label>Campaign</label><b>⭐ ${campStars()}/30</b></div><div><label>Ranked</label><b>${(() => { const R = rkData(), t = rTier(R.rp).t; return `${t[1]} ${t[2]} · ${R.rp} RP`; })()}</b></div>
     </div>
     <p class="muted">Earn XP for land, wins, wiped-out nations and sunk ships. Your profile is saved in this browser.</p>
     <div class="row"><button data-m="close" class="primary">Close</button></div>`, true);
@@ -5199,13 +5870,19 @@ function openProfile() {
 
 // ================================================================ UPDATE 1 · end-of-game stats with a war graph
 function sampleHistory() {
-  const v = new Float32Array(NN); for (let i = 1; i < NN; i++) v[i] = nations[i].tiles / landCount * 100;
-  G.hist.push({ t: G.tick, v });
+  const v = new Float32Array(NN), tr = new Float32Array(NN), inc = new Float32Array(NN);
+  for (let i = 1; i < NN; i++) { const n = nations[i]; v[i] = n.tiles / landCount * 100; if (n.alive) { tr[i] = n.troops; inc[i] = n.mps + n.gps; } }
+  G.hist.push({ t: G.tick, v, tr, in: inc });
   if (G.hist.length > 1200) G.hist = G.hist.filter((_, i) => i % 2 === 0);
 }
 function endScreen(won, xp, coins) {
-  const P = nations[G.player], s = G.stats, land = P.tiles / landCount;
-  return `<h2>${won ? '🏆 Victory!' : '💀 Defeated'}</h2><p>${flagImg(P)} ${won ? `<b>${esc(P.name)}</b> controls ${(land * 100).toFixed(1)}% of the world.` : `<b>${esc(P.name)}</b> has been wiped off the map.`}</p>
+  const P = nations[G.player], s = G.stats, land = P.tiles / landCount, cr = G.campRes, rr = G.rankRes;
+  const head = cr ? `<h2>${cr.won ? '🎖️ Mission complete!' : '❌ Mission failed'}</h2><p><b>${cr.m.ic} ${esc(cr.m.name)}</b> · ${flagImg(P)} ${esc(P.name)}${cr.won ? '' : ` · ${esc(cr.why)}`}</p>
+      ${cr.won ? `<div class="stars">${'★'.repeat(cr.stars)}<i>${'★'.repeat(3 - cr.stars)}</i></div>${cr.coins ? `<p class="center">🪙 <b>+${cr.coins}</b> mission reward!</p>` : ''}` : ''}`
+    : `<h2>${won ? '🏆 Victory!' : '💀 Defeated'}</h2><p>${flagImg(P)} ${won ? `<b>${esc(P.name)}</b> controls ${(land * 100).toFixed(1)}% of the world.` : P.alive ? `<b>${esc(P.name)}</b> gave up the fight.` : `<b>${esc(P.name)}</b> has been wiped off the map.`}</p>`;
+  const rank = rr ? `<div class="rtier"><span class="ri">${rr.tier[1]}</span><div style="flex:1"><small>📈 Ranked</small><b>${rr.tier[2]} · ${rr.rp} RP</b><div class="xpbar"><i style="width:${Math.round(rr.pct * 100)}%"></i></div></div><span class="rdelta ${rr.delta >= 0 ? 'up' : 'down'}">${rr.delta >= 0 ? '+' : ''}${rr.delta}</span></div>${rr.up ? `<p class="center"><b>🎉 Promoted to ${rr.tier[1]} ${rr.tier[2]}!</b></p>` : ''}` : '';
+  return `${head}${rank}
+    <div class="seg" id="chartTabs">${CHART_TABS.map(([k, n]) => `<button data-m="chart-tab" data-id="${k}" class="${k === 'v' ? 'on' : ''}">${n}</button>`).join('')}</div>
     <canvas class="chart" id="chart" width="580" height="170"></canvas><div class="legend" id="legend"></div>
     <div class="sgrid">
       <div><label>Time played</label><b>${fmtTime(G.tick)}</b></div><div><label>Peak land</label><b>${(Math.max(s.peakLand, land) * 100).toFixed(1)}%</b></div>
@@ -5214,25 +5891,36 @@ function endScreen(won, xp, coins) {
       <div><label>Ships sunk</label><b>⛴️ ${s.sunk}</b></div><div><label>Buildings built</label><b>🏗️ ${s.built}</b></div><div><label>XP earned</label><b>+${fmt(xp)}</b></div>
       <div><label>Coins earned</label><b>🪙 +${coins || 0}</b></div><div><label>Your coins</label><b>🪙 ${fmt(SHOPD.coins)}</b></div>
       <div><label>Season pass</label><b>🎟️ +${G.passXP || 0} XP</b></div>
+      <div><label>Capitals taken</label><b>👑 ${s.caps}</b></div><div><label>Vassals</label><b>🏳️ ${s.vassals}${s.annexed ? ` · 👑${s.annexed} annexed` : ''}</b></div>
+      <div><label>Helicopters</label><b>🚁 ${s.heli}${s.heliK ? ` · ${fmt(s.heliK)} 🪖` : ''}</b></div>
     </div>
-    <div class="row"><button data-m="new" class="primary">🔄 New game</button><button data-m="shop">🛒 Shop</button><button data-m="pass">🎟️ Pass</button><button data-m="watch">${won ? 'Keep playing' : '👀 Watch the world'}</button><button data-m="profile">👤 Profile</button></div>`;
+    <div class="row">${cr ? (cr.won && CAMPAIGN[cr.i + 1] ? `<button data-m="camp-go" data-i="${cr.i + 1}" class="primary">▶ Next mission</button><button data-m="camp-go" data-i="${cr.i}">🔁 Play again</button>` : `<button data-m="camp-go" data-i="${cr.i}" class="primary">🔁 ${cr.won ? 'Play again' : 'Try again'}</button>`) + '<button data-m="camp">🎖️ Campaign</button>'
+      : rr ? '<button data-m="ranked-go" class="primary">📈 Next ranked match</button><button data-m="ranked">📈 Ranked</button>' : '<button data-m="new" class="primary">🔄 New game</button>'}
+      <button data-m="replay">🎬 Replay</button><button data-m="stats">📊 Stats</button><button data-m="shop">🛒 Shop</button><button data-m="pass">🎟️ Pass</button>${cr || rr ? '<button data-m="new">🏠 Main menu</button>' : `<button data-m="watch">${won ? 'Keep playing' : '👀 Watch the world'}</button>`}<button data-m="profile">👤 Profile</button></div>`;
 }
-function drawChart() {
-  const cvs = $('chart'); if (!cvs || G.hist.length < 2) { if (cvs) cvs.hidden = true; return; }
-  const c = cvs.getContext('2d'), w = cvs.width, h = cvs.height, pad = 22, hs = G.hist;
-  const peak = new Float32Array(NN); for (const r of hs) for (let i = 1; i < NN; i++) if (r.v[i] > peak[i]) peak[i] = r.v[i];
-  const ids = [...Array(NN).keys()].slice(1).filter((i) => i !== G.player).sort((a, b) => peak[b] - peak[a]).slice(0, 5).concat(G.player);
-  const max = Math.max(5, ...ids.map((i) => peak[i])) * 1.1, t0 = hs[0].t, t1 = hs[hs.length - 1].t;
-  const X = (t) => pad + (t - t0) / Math.max(1, t1 - t0) * (w - pad - 8), Y = (v) => h - pad - v / max * (h - pad - 10);
-  c.clearRect(0, 0, w, h); c.font = '700 10px Nunito, sans-serif'; c.fillStyle = '#6a7b8c'; c.strokeStyle = 'rgba(29,43,58,0.08)';
-  for (let k = 0; k <= 4; k++) { const v = max / 4 * k, y = Y(v); c.beginPath(); c.moveTo(pad, y); c.lineTo(w - 8, y); c.stroke(); c.fillText(Math.round(v) + '%', 0, y + 3); }
+const CHART_TABS = [['v', '🗺️ Land'], ['tr', '🪖 Troops'], ['in', '💵 Income']];
+// a line chart of the war: land %, troops or income over time for the biggest countries and you
+function drawChart(id = 'chart', metric = 'v', legend = 'legend') {
+  const cvs = $(id); if (!cvs) return;
+  const hs = G.hist.filter((r) => r[metric]);
+  if (hs.length < 2) { cvs.hidden = true; const lg = $(legend); if (lg) lg.innerHTML = '<span>📈 The chart fills in as the war goes on.</span>'; return; }
+  cvs.hidden = false;
+  const c = cvs.getContext('2d'), w = cvs.width, h = cvs.height, pad = 30, me = G.player, pct = metric === 'v';
+  const peak = new Float32Array(NN); for (const r of hs) for (let i = 1; i < NN; i++) if (r[metric][i] > peak[i]) peak[i] = r[metric][i];
+  const ids = [...Array(NN).keys()].slice(1).filter((i) => i !== me).sort((a, b) => peak[b] - peak[a]).slice(0, 5).concat(me && me < NN ? [me] : []);
+  const max = Math.max(pct ? 5 : 1000, ...ids.map((i) => peak[i])) * 1.1, t0 = hs[0].t, t1 = hs[hs.length - 1].t;
+  const X = (t) => pad + (t - t0) / Math.max(1, t1 - t0) * (w - pad - 8), Y = (v) => h - 18 - v / max * (h - 28);
+  const dark = document.body.classList.contains('dark');
+  c.clearRect(0, 0, w, h); c.font = '700 10px Nunito, sans-serif'; c.fillStyle = dark ? '#9aabbd' : '#6a7b8c'; c.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(29,43,58,0.08)';
+  for (let k = 0; k <= 4; k++) { const v = max / 4 * k, y = Y(v); c.beginPath(); c.moveTo(pad, y); c.lineTo(w - 8, y); c.stroke(); c.fillText(pct ? Math.round(v) + '%' : fmt(v), 0, y + 3); }
+  c.fillText(fmtTime(t0), pad, h - 4); const te = fmtTime(t1); c.fillText(te, w - 8 - c.measureText(te).width, h - 4);
   for (const i of ids) {
-    const me = i === G.player; c.beginPath();
-    hs.forEach((r, k) => { const x = X(r.t), y = Y(r.v[i]); if (k) c.lineTo(x, y); else c.moveTo(x, y); });
-    if (me) { c.strokeStyle = '#1d2b3a'; c.lineWidth = 6; c.stroke(); }
-    c.strokeStyle = me ? '#ffd23f' : nations[i].vivid; c.lineWidth = me ? 3.5 : 2; c.stroke();
+    const mine = i === me; c.beginPath();
+    hs.forEach((r, k) => { const x = X(r.t), y = Y(r[metric][i] || 0); if (k) c.lineTo(x, y); else c.moveTo(x, y); });
+    if (mine) { c.strokeStyle = dark ? '#e7eef7' : '#1d2b3a'; c.lineWidth = 6; c.stroke(); }
+    c.strokeStyle = mine ? '#ffd23f' : nations[i].vivid; c.lineWidth = mine ? 3.5 : 2; c.stroke();
   }
-  $('legend').innerHTML = ids.slice().reverse().map((i) => `<span><i style="background:${i === G.player ? '#ffd23f' : nations[i].vivid}"></i>${flagImg(nations[i])} ${esc(nations[i].name)}</span>`).join('');
+  const lg = $(legend); if (lg) lg.innerHTML = ids.slice().reverse().map((i) => `<span><i style="background:${i === me ? '#ffd23f' : nations[i].vivid}"></i>${flagImg(nations[i])} ${esc(nations[i].name)}</span>`).join('');
 }
 
 // ================================================================ UPDATE 1 · save & continue
@@ -5243,17 +5931,23 @@ function packHist() {
   if (!G.hist.length) return null;
   const peak = new Float32Array(NN); for (const r of G.hist) for (let i = 1; i < NN; i++) if (r.v[i] > peak[i]) peak[i] = r.v[i];
   const ids = [...Array(NN).keys()].slice(1).sort((a, b) => peak[b] - peak[a]).slice(0, 8); if (!ids.includes(G.player)) ids.push(G.player);
-  return { ids, rows: G.hist.map((r) => [r.t, ...ids.map((i) => Math.round(r.v[i] * 100) / 100)]) };
+  return { ids, rows: G.hist.map((r) => [r.t, ...ids.map((i) => Math.round(r.v[i] * 100) / 100)]),
+    x: G.hist.map((r) => ids.map((i) => [Math.round(r.tr ? r.tr[i] : 0), Math.round(r.in ? r.in[i] : 0)])) };
 }
 function unpackHist(h) {
-  if (!h) return [];
-  return h.rows.map((row) => { const v = new Float32Array(NN); h.ids.forEach((id, k) => { if (id < NN) v[id] = row[k + 1]; }); return { t: row[0], v }; });
+  if (!h || !Array.isArray(h.rows)) return [];
+  return h.rows.map((row, k) => {
+    const v = new Float32Array(NN), tr = new Float32Array(NN), inc = new Float32Array(NN), x = h.x && h.x[k];
+    h.ids.forEach((id, j) => { if (id < NN) { v[id] = row[j + 1]; if (x && x[j]) { tr[id] = x[j][0]; inc[id] = x[j][1]; } } });
+    return { t: row[0], v, tr, in: inc };
+  });
 }
-function saveGame() {
+function saveGame(key = SAVE_KEY) {
   if (NET.role || !G.started || G.over || !G.player || !nations[G.player].alive) return false;
   try {
     const data = {
       v: 1, at: Date.now(), deg: opts.deg, diff: opts.diff, victory: opts.victory, era: ERA, player: G.player, tick: G.tick, nextId: G.nextId,
+      endless: G.endless ? 1 : 0, ranked: G.ranked ? 1 : 0, camp: CAMP.m ? { i: CAMP.i, cap: CAMP.cap, tiles0: CAMP.tiles0, t0: CAMP.t0 } : null,
       owner: rle(owner), scar: rle(scar), bridges: G.bridges, stats: G.stats, milestones: G.milestones, treaties: G.treaties, hist: packHist(),
       structs: structs.filter((s) => !s.dead).map((s) => [s.type, s.t, s.lv]),
       ships: G.ships.filter((s) => !s.dead).map((s) => [s.a, s.t, s.patrol, s.hp, s.kind || 'war']),
@@ -5262,29 +5956,32 @@ function saveGame() {
         for (const a of G.attacks) if (a.a === n.id && !a.done) tr += a.troops;
         for (const b of G.boats) if (b.a === n.id && !b.done) tr += b.troops;
         const gr = {}; if (n.grudge) for (let k = 1; k < NN; k++) if (n.grudge[k] > 0.5) gr[k] = Math.round(n.grudge[k] * 10) / 10;
-        return { al: n.alive ? 1 : 0, tr: Math.round(tr), m: Math.round(n.money), g: Math.round(n.gold), o: Math.round(n.oil), gen: n.gen, cap: n.capital, used: n.used, allies: [...n.allies], gr, ag: n.ai.aggr, ra: n.ai.ratio, warT: n.warT };
+        return { al: n.alive ? 1 : 0, tr: Math.round(tr), m: Math.round(n.money), g: Math.round(n.gold), o: Math.round(n.oil), gen: n.gen, cap: n.capital, used: n.used, allies: [...n.allies], gr, ag: n.ai.aggr, ra: n.ai.ratio, warT: n.warT, lord: n.lord || 0, la: n.lordAt || 0 };
       }),
       name: nations[G.player].name, land: nations[G.player].tiles / landCount,
     };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    localStorage.setItem(key, JSON.stringify(data));
     return true;
   } catch (e) { console.warn('Pixel Front: could not save', e); return false; }
 }
-function deleteSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
-function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
+function deleteSave(key = SAVE_KEY) { try { localStorage.removeItem(key); } catch (e) { /* ignore */ } }
+function readSave(key = SAVE_KEY) { try { const d = JSON.parse(localStorage.getItem(key)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
 function paintContinue() {
-  const d = readSave(), el = $('cont');
-  if (!d) { el.hidden = true; el.innerHTML = ''; return; }
-  const n = nations.find((q) => q.name === d.name);
+  const d = readSave(), el = $('cont'), slots = SLOTS.some((k) => readSave(k));
+  if (!d && !slots) { el.hidden = true; el.innerHTML = ''; return; }
+  const n = d && nations.find((q) => q.name === d.name);
   el.hidden = false;
-  el.innerHTML = `<button id="btnCont">${n ? flagImg(n, 'flag big') : '▶'}<span><b>▶ Continue as ${esc(d.name)}</b><small>${(d.land * 100).toFixed(1)}% land · played ${fmtTime(d.tick)} · saved ${new Date(d.at).toLocaleString()}</small></span></button>`;
-  $('btnCont').onclick = () => loadGame(d);
+  el.innerHTML = (d ? `<button id="btnCont">${n ? flagImg(n, 'flag big') : '▶'}<span><b>▶ Continue as ${esc(d.name)}${d.camp ? ' · 🎖️ Campaign' : d.ranked ? ' · 📈 Ranked' : ''}</b><small>${(d.land * 100).toFixed(1)}% land · played ${fmtTime(d.tick)} · saved ${new Date(d.at).toLocaleString()}</small></span></button>` : '')
+    + (slots ? '<button id="btnSlots" class="slots">📂 Load a saved game</button>' : '');
+  if (d) $('btnCont').onclick = () => loadGame(d);
+  if (slots) $('btnSlots').onclick = () => openSaves('load');
 }
 function loadGame(d) {
   $('loading').hidden = false; document.body.classList.remove('playing');
   setTimeout(() => {
     try {
-      resetG();
+      specRestore(); resetG();
+      if (d.camp || d.ranked) SPEC = { deg: opts.deg, diff: opts.diff, victory: opts.victory, era: ERA };   // campaign and ranked games use their own settings
       Object.assign(opts, { deg: d.deg, diff: d.diff, victory: d.victory });
       ERA = d.era === 'old' ? 'old' : 'modern'; $('optEra').value = ERA; $('eraDesc').textContent = ERA_DESC[ERA];
       $('optDeg').value = d.deg; $('optDiff').value = d.diff; $('optVictory').value = d.victory;
@@ -5295,7 +5992,7 @@ function loadGame(d) {
       owner.set(own); if (sc) scar.set(sc);
       d.nations.forEach((s, i) => {
         const n = nations[i + 1]; if (!n) return;
-        Object.assign(n, { troops: s.tr, money: s.m, gold: s.g, oil: s.o, gen: s.gen || 'none', capital: s.cap, used: s.used || {}, alive: !!s.al, warT: s.warT ?? -1e9 });
+        Object.assign(n, { troops: s.tr, money: s.m, gold: s.g, oil: s.o, gen: s.gen || 'none', capital: s.cap, used: s.used || {}, alive: !!s.al, warT: s.warT ?? -1e9, lord: s.lord | 0, lordAt: s.la | 0 });
         n.allies = new Set(s.allies || []); n.grudge.fill(0); for (const k in s.gr || {}) n.grudge[+k] = s.gr[k];
         if (s.ag) n.ai.aggr = s.ag; if (s.ra) n.ai.ratio = s.ra;
       });
@@ -5306,6 +6003,8 @@ function loadGame(d) {
       G.tick = d.tick; G.nextId = Math.max(G.nextId, d.nextId || 0);
       G.treaties = d.treaties || []; G.stats = Object.assign(newStats(), d.stats || {}); G.milestones = d.milestones || {}; G.hist = unpackHist(d.hist);
       for (const [a, t, patrol, hp, kind] of d.ships || []) if (nations[a] && nations[a].alive && !terrain[t]) G.ships.push(mkShip(a, t, patrol, hp, kind === 'carrier' ? 'carrier' : 'war'));
+      G.endless = !!d.endless; G.ranked = !!d.ranked;
+      if (d.camp && CAMPAIGN[d.camp.i]) CAMP = { i: d.camp.i, m: CAMPAIGN[d.camp.i], cap: d.camp.cap, tiles0: d.camp.tiles0, t0: d.camp.t0 | 0 };
       nationStats(); applySeason(true); initRender(); resize();
       startCore(d.player, true);
     } catch (e) {
@@ -5488,6 +6187,7 @@ function initStartUI() {
   $('btnTut').addEventListener('click', () => tutShow(0));
   $('btnDark').addEventListener('click', () => setDark(document.body.classList.contains('dark') ? 'off' : 'on'));
   $('btnDaily').addEventListener('click', () => openDaily());
+  initUpdate5();
   paintDaily(); if (dailyState().ready) setTimeout(() => { if (!$('start').hidden && $('modal').hidden) openDaily(); }, 900);
   $('boosts').addEventListener('change', (e) => { const id = e.target.dataset.boost; if (id) { SHOPD.use[id] = e.target.checked; saveShop(); } });
   const as = $('admSea');
@@ -5530,27 +6230,37 @@ function startCore(id, resumed) {
   G.player = NET.me = id; G.started = true; G.over = false; G.recorded = false;
   const P = nations[id]; P.isPlayer = true;
   if (!resumed) {
+    // a ranked game that was left unfinished counts as a loss when a new game starts over its save
+    const old = readSave(); if (old && old.ranked) rankedResult(false, old.land || 0, true);
     P.gen = opts.gen || 'none';
     for (const n of nations) if (n.id && n.id !== id) n.gen = Math.random() < 0.6 ? GENERALS[1 + Math.floor(Math.random() * (GENERALS.length - 1))].id : 'none';
     G.stats = newStats(); G.hist = []; G.milestones = {};
   }
   nationStats(); calcStats(P);
   const mf = myFlag(); if (mf) setFlag(P, mf);   // the flag from the flag maker
-  if (!resumed && !NET.role) useBoosts(P);
+  if (!resumed && !NET.role && !CAMP.m && !G.ranked) useBoosts(P);   // boosters stay out of missions and ranked games
+  replayReset();
   buildPalette();
   for (let k = 0; k < landCount; k++) { const t = landList[k]; if (owner[t] === id) markDirty(t); }
   $('start').hidden = true; document.body.classList.add('playing');
   $('pName').textContent = P.name; $('pSw').outerHTML = flagImg(P).replace('<img ', '<img id="pSw" ');
   centerOn(P.sx / P.tiles, P.sy / P.tiles, clamp(60 / Math.sqrt(P.tiles) + 1.5, 2, 6));
   if (resumed) feed(`💾 Welcome back, commander of ${P.name}!`, 'good');
-  else { feed(`🎉 You lead ${P.name} with ${genOf(P.gen).icon} ${genOf(P.gen).name}. Grab ${Math.round(opts.victory * 100)}% of the world to win.`, 'good'); bumpProfile((pr) => { pr.countries[P.name] = (pr.countries[P.name] || 0) + 1; pr.started++; }); }
+  else {
+    if (CAMP.m) campBegin(P);
+    else feed(`🎉 You lead ${P.name} with ${genOf(P.gen).icon} ${genOf(P.gen).name}. Grab ${Math.round(opts.victory * 100)}% of the world to win.${G.ranked ? ' 📈 This is a ranked match!' : ''}`, 'good');
+    bumpProfile((pr) => { pr.countries[P.name] = (pr.countries[P.name] || 0) + 1; pr.started++; });
+  }
   sfx('stinger', true);
-  setSpeed(1); ui.top(); ui.board(); paintSeason(); paintBuildBar();
+  setSpeed(1); ui.top(); ui.board(); paintSeason(); paintBuildBar(); paintGoal();
   if (!resumed) saveGame();
 }
 function endGame(won) {
   if (G.over) return; G.over = true; setSpeed(0);
   const P = nations[G.player];
+  replaySnap();
+  if (CAMP.m && !G.campRes) G.campRes = campResult(won, won ? '' : P.alive ? 'You gave up.' : 'Your country was wiped out.');
+  if (G.ranked && !G.rankRes) G.rankRes = rankedResult(won, Math.max(G.stats.peakLand, P.tiles / landCount), false);
   const xp = recordGame(won);
   let coins = 0;
   let pxp = 0;
@@ -5562,18 +6272,38 @@ function endGame(won) {
   G.passXP = pxp;
   deleteSave();
   sfx(won ? 'win' : 'lose', true);
-  if (won) { announce('🏆', `${P.name} rules the world!`, 'gold'); celebrate(); }
-  openModal(endScreen(won, xp, coins), true);
+  if (won) { announce(CAMP.m ? '🎖️' : '🏆', CAMP.m ? `Mission complete: ${CAMP.m.name}!` : `${P.name} rules the world!`, 'gold'); celebrate(); }
+  paintGoal();
+  G.endHtml = endScreen(won, xp, coins);
+  openModal(G.endHtml, true);
   drawChart();
 }
-function openModal(h, wide) { if (NET.cap) { NET.cap.push(['modal', h, !!wide]); return; } $('modalBody').innerHTML = h; $('modalBody').classList.toggle('wide', !!wide); $('modal').hidden = false; }
+function openModal(h, wide) { if (NET.cap) { NET.cap.push(['modal', h, !!wide]); return; } stopReplay(); $('modalBody').innerHTML = h; $('modalBody').classList.toggle('wide', !!wide); $('modal').hidden = false; }
 $('modal').addEventListener('click', (e) => {
   if (e.target.id === 'modal') { $('modal').hidden = true; return; }
   const b = e.target.closest('button'); if (!b) return;
   const m = b.dataset.m;
-  if (m === 'new') { $('modal').hidden = true; deleteSave(); newWorld(); }
+  if (m === 'new') {
+    $('modal').hidden = true;
+    if (G.ranked && G.started && !G.over && !G.rankRes) rankedResult(false, nations[G.player] ? nations[G.player].tiles / landCount : 0, true);   // leaving a ranked match counts as a loss
+    deleteSave(); newWorld();
+  }
   else if (m === 'close') $('modal').hidden = true;
-  else if (m === 'watch') { $('modal').hidden = true; G.over = false; opts.victory = 2; G.speed = 1; }
+  // keep playing after the game ends: no more victory checks, without touching your saved settings
+  else if (m === 'watch') { $('modal').hidden = true; G.over = false; G.endless = true; CAMP.m = null; G.ranked = false; paintGoal(); setSpeed(1); }
+  else if (m === 'stats') openStats();
+  else if (m === 'stats-tab') { G.statTab = b.dataset.id; openStats(); }
+  else if (m === 'chart-tab') { $('chartTabs').querySelectorAll('button').forEach((q) => q.classList.toggle('on', q === b)); drawChart('chart', b.dataset.id); }
+  else if (m === 'end-back') { if (G.endHtml) { openModal(G.endHtml, true); drawChart(); } else $('modal').hidden = true; }
+  else if (m === 'replay') openReplay();
+  else if (m === 'saves') openSaves(b.dataset.id || 'save');
+  else if (m === 'slot-save') { const k = SLOTS[+b.dataset.i]; if (k && saveGame(k)) { toast('💾 Saved! Find it under 📂 Load a saved game on the start screen.', 'good'); sfx('coin'); } else toast('Could not save. Your browser storage may be full: delete an old save first.', 'bad'); openSaves('save'); }
+  else if (m === 'slot-load') { const d = readSave(b.dataset.k); if (d) { $('modal').hidden = true; loadGame(d); } }
+  else if (m === 'slot-del') { if (b.dataset.sure) { deleteSave(b.dataset.k); openSaves(b.dataset.mode || 'load'); paintContinue(); } else { b.dataset.sure = '1'; b.textContent = 'Sure? 🗑️'; } }
+  else if (m === 'camp') openCampaign();
+  else if (m === 'camp-go') { $('modal').hidden = true; campStart(+b.dataset.i); }
+  else if (m === 'ranked') openRanked();
+  else if (m === 'ranked-go') { $('modal').hidden = true; rankedStart(); }
   else if (m === 'log') openLog();
   else if (m === 'profile') openProfile();
   else if (m === 'menu') openMenu();
@@ -5623,14 +6353,15 @@ $('modal').addEventListener('change', (e) => { if (/^fm/.test(e.target.id)) fmPr
 function resetG() {
   Object.assign(G, { tick: 0, speed: 0, started: false, over: false, player: 0, tool: null, attacks: [], boats: [], trades: [], nukes: [], fx: [], floaters: [], requests: [], feed: [],
     ships: [], planes: [], spies: [], treaties: [], bridges: [], hist: [], stats: newStats(), selShip: 0, combatT: -9999, milestones: {}, wasTop: false, recorded: false, rank: 0, offerT: -9999,
-    ultis: [], cb: [], coined: false });
+    ultis: [], cb: [], coined: false, endless: false, ranked: false, campRes: null, rankRes: null, endHtml: '', statTab: 'v', passXP: 0 });
+  HEAT.v = 0; HEAT.hot = false; stopReplay(); replayReset();
   tradePaths.clear(); FOG.vis = null; FOG.reveal = {}; dnCache = { k: 0, start: 0 }; wasNight = false; CAPQ = []; FIELDS = []; TK.busy = false; CHAOS = { k: '', until: 0 }; FLOODS = 0;
   G.admin = false; G.selStruct = 0; G.cheat = { god: false, infinite: false, free: false, mega: false, peace: false, disco: false, limit: 1 }; $('admin').hidden = true;
 }
 function newWorld() {
   $('loading').hidden = false; document.body.classList.remove('playing');
   setTimeout(() => {
-    resetG();
+    specRestore(); resetG();
     opts.victory = +$('optVictory').value || 0.6;
     genWorld(opts.deg); initNations(); applySeason(true); initRender(); resize();
     if (cam.vw > 820) { const z = Math.min((cam.vw - 400) / W, (cam.vh - 40) / H) * 0.98; centerOn(W / 2 - 200 / z, H / 2, z); }
@@ -5639,7 +6370,7 @@ function newWorld() {
     $('natInfo').innerHTML = '<p class="muted">Click any country on the map, or pick one from the list.</p>';
     $('natSearch').value = ''; listNations('');
     $('start').hidden = false; $('loading').hidden = true; ui.feedDirty = true; ui.feed(); ui.board(); setTool(null); setSpeed(0);
-    paintContinue(); paintSeason(); paintBuildBar(); paintDaily();
+    paintContinue(); paintSeason(); paintBuildBar(); paintDaily(); paintModes(); paintGoal(); paintPause();
     if ((load('pf_seen') || 0) < GAME_VERSION) setTimeout(() => openLog(true), 400);
   }, 30);
 }
@@ -5647,7 +6378,7 @@ function newWorld() {
 // ================================================================ MULTIPLAYER · host a room, friends join with a code
 // The host's browser runs the whole war. Friends' browsers mirror it and send their clicks to the host.
 // Browsers talk directly to each other (WebRTC through PeerJS); the free PeerJS server only helps them find each other.
-const MP_V = 4, MP_PREFIX = 'pixelfront-gz-', MP_MAX = 8, SPAWN_MS = 20000, CODE_AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const MP_V = 5, MP_PREFIX = 'pixelfront-gz-', MP_MAX = 8, SPAWN_MS = 20000, CODE_AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const PHUES = [210, 0, 130, 45, 280, 175, 325, 25];
 const hasK = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const hueCss = (h) => `hsl(${h} 80% 47%)`;
@@ -5735,7 +6466,7 @@ function mpMenu() {
   $('mpFoot').innerHTML = '<button data-mp="back">← Back</button>';
   mpStat('');
 }
-function mpLobbyData() { return { code: NET.code, set: NET.set, p: NET.players.filter((p) => !p.gone).map((p) => [p.name, p.hue, p.pid === 'host' ? 1 : 0, p.pid, p.pid === 'host' ? myTitle() : p.title || '']) }; }
+function mpLobbyData() { return { code: NET.code, set: NET.set, p: NET.players.filter((p) => !p.gone).map((p) => [p.name, p.hue, p.pid === 'host' ? 1 : 0, p.pid, p.pid === 'host' ? myTitle() : p.title || '', p.team || 0]) }; }
 // only titles that really exist in the shop can be shown
 const okTitle = (s) => (SHOP.some((i) => i.cat === 'title' && i.price && `${i.ic} ${i.name}` === s) ? s : '');
 function mpLobbySync() { if (NET.role !== 'host') return; hostSendAll(Object.assign({ c: 'lobby' }, mpLobbyData())); if (!NET.phase) mpRoom(); }
@@ -5748,8 +6479,9 @@ function mpRoom() {
   $('mpBody').innerHTML = `
     <div class="code"><b>${esc(L.code)}</b><button data-mp="copy" title="Copy an invite link">📋 Copy invite</button></div>
     <p class="mpnote">Send the code (or the invite link) to your friends. They open Pixel Front → 🌐 Multiplayer → type the code → Join.</p>
-    <div class="mpf">Players ${L.p.length}/${MP_MAX}<ul class="mpl">${L.p.map((p) => `<li class="${p[3] === myPid ? 'me' : ''}"><i style="background:${hueCss(p[1])}"></i>${esc(p[0])}${p[4] ? ` <small class="ptitle">${esc(okTitle(p[4]))}</small>` : ''}<small>${p[2] ? '👑 host' : ''}${p[3] === myPid ? ' (you)' : ''}</small></li>`).join('')}</ul></div>
-    <div class="mpf">Your color${swatches(meP ? meP[1] : MPP.hue, L.p.map((p) => p[1]))}</div>
+    <div class="mpf">Players ${L.p.length}/${MP_MAX}<ul class="mpl">${L.p.map((p) => `<li class="${p[3] === myPid ? 'me' : ''}"><i style="background:${S.teams && p[5] ? hueCss(TEAMS[p[5] - 1][0]) : hueCss(p[1])}"></i>${S.teams && p[5] ? teamTag(p[5]) + ' ' : ''}${esc(p[0])}${p[4] ? ` <small class="ptitle">${esc(okTitle(p[4]))}</small>` : ''}<small>${p[2] ? '👑 host' : ''}${p[3] === myPid ? ' (you)' : ''}</small></li>`).join('')}</ul></div>
+    ${S.teams ? `<div class="mpf">Your team<div class="tms">${TEAMS.slice(0, S.teams).map(([h, nm, ic], i) => `<button type="button" data-team="${i + 1}" class="${meP && meP[5] === i + 1 ? 'on' : ''}" style="background:${hueCss(h)}">${ic} ${nm} · ${L.p.filter((p) => p[5] === i + 1).length}</button>`).join('')}${host ? '<button type="button" data-mp="shuffle" style="background:#6a7b8c">🔀 Shuffle</button>' : ''}</div></div>`
+      : `<div class="mpf">Your color${swatches(meP ? meP[1] : MPP.hue, L.p.map((p) => p[1]))}</div>`}
     ${host ? `<div class="mpgrid">
       <label class="mpf">Map${sel('deg', [[0.45, 'Small'], [0.3, 'Normal'], [0.22, 'Huge']])}</label>
       <label class="mpf">Bots${sel('bots', [[0, 'No bots'], [5, '5 bots'], [10, '10 bots'], [20, '20 bots'], [30, '30 bots'], [40, '40 bots'], [80, '80 bots'], [120, '120 bots'], [150, '150 bots']])}</label>
@@ -5759,12 +6491,13 @@ function mpRoom() {
       ${S.mode === 'koth' || S.mode === 'capitals' || S.mode === 'blitz' ? '' : `<label class="mpf">How to win${sel('win', [['land', '🗺️ First to X% land'], ['last', '⚔️ Last one standing'], ['time', '⏱️ Timed round']])}</label>
       ${S.win === 'land' ? `<label class="mpf">Land to win${sel('pct', [[20, '20%'], [30, '30%'], [40, '40%'], [50, '50%'], [70, '70%'], [90, '90%']])}</label>`
         : S.win === 'time' ? `<label class="mpf">Round length${sel('min', [[10, '10 minutes'], [15, '15 minutes'], [20, '20 minutes'], [30, '30 minutes']])}</label>` : '<span></span>'}`}
+      <label class="mpf">Teams${sel('teams', [[0, '🎯 Off (free for all)'], [2, '👥 2 teams'], [3, '👥 3 teams'], [4, '👥 4 teams']])}</label>
       <label class="mpf">Bot difficulty${sel('diff', [[0, '😊 Easy'], [1, '😐 Normal'], [2, '😈 Hard']])}</label>
       <label class="mpf">Admin panel${sel('adm', [[1, '🔓 Allowed'], [0, '🔒 Host only']])}</label>
     </div>
     <div class="mpf weird"><b>🛸 Weird events</b><div class="wgrid">${WEIRD.map(([k, t, d]) => `<label class="chk" title="${esc(d)}"><input type="checkbox" data-weird="${k}" ${S.weird && S.weird[k] ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>
     <div class="mpf"><button data-mp="editor" class="edbtn">🗺️ Map editor ${edOpen() ? '' : `<small>🔒 ${mpWins()}/20 wins</small>`}</button></div>`
-    : `<div class="mpsum"><span>🗺️ Map: ${SET_NAME.deg[S.deg] || 'Normal'} · ${esc(mapName(S))}</span><span>${S.era === 'old' ? '🏴‍☠️ Old War' : '🚀 Modern war'}</span><span>🎮 ${(MODES.find((m) => m[0] === (S.mode || 'classic')) || MODES[0])[1]}</span><span>🤖 ${S.bots ? `${S.bots} bots (${SET_NAME.diff[S.diff]})` : 'No bots'}</span><span>🏆 ${winName(S)}</span>${WEIRD.filter(([k]) => S.weird && S.weird[k]).map(([, t]) => `<span>${t}</span>`).join('')}</div>`}
+    : `<div class="mpsum"><span>🗺️ Map: ${SET_NAME.deg[S.deg] || 'Normal'} · ${esc(mapName(S))}</span><span>${S.era === 'old' ? '🏴‍☠️ Old War' : '🚀 Modern war'}</span><span>🎮 ${(MODES.find((m) => m[0] === (S.mode || 'classic')) || MODES[0])[1]}</span><span>🤖 ${S.bots ? `${S.bots} bots (${SET_NAME.diff[S.diff]})` : 'No bots'}</span>${S.teams ? `<span>👥 ${S.teams} teams</span>` : ''}<span>🏆 ${winName(S)}</span>${WEIRD.filter(([k]) => S.weird && S.weird[k]).map(([, t]) => `<span>${t}</span>`).join('')}</div>`}
     <p class="mpnote">${MODE_HELP[S.mode || 'classic'] || ''} ${S.mode === 'koth' || S.mode === 'capitals' || S.mode === 'blitz' ? '' : winHelp(S)}${S.era === 'old' ? ' 🏴‍☠️ Old War: no planes, missiles, nukes or modern ships. Fight with pirate ships, a Man-o\'-War, forts, cannons and pirate raids.' : ''}</p>`;
   $('mpFoot').innerHTML = host ? '<button data-mp="leave">🚪 Close room</button><button data-mp="start" class="primary">▶ Start game</button>'
     : '<button data-mp="leave">🚪 Leave</button><span class="muted" style="align-self:center;font-weight:800">Waiting for the host to start…</span>';
@@ -5780,8 +6513,15 @@ $('mp').addEventListener('click', (e) => {
     if (NET.role === 'host') { const me = NET.players[0]; if (!NET.players.some((p) => p !== me && !p.gone && p.hue === h)) me.hue = h; mpLobbySync(); } else netSend({ c: 'col', hue: h });
     return;
   }
+  const tb = e.target.closest('[data-team]');
+  if (tb) {
+    const tm = +tb.dataset.team;
+    if (NET.role === 'host') { if (NET.set.teams && tm >= 1 && tm <= NET.set.teams) { NET.players[0].team = tm; mpLobbySync(); } } else netSend({ c: 'team', team: tm });
+    return;
+  }
   const b = e.target.closest('[data-mp]'); if (!b || b.disabled) return;
   const a = b.dataset.mp;
+  if (a === 'shuffle') { if (NET.role === 'host' && !NET.phase) { shuffleTeams(); mpLobbySync(); } return; }
   if (a === 'back') { $('mp').hidden = true; $('start').hidden = false; document.body.classList.remove('mp'); mpStat(''); }
   else if (a === 'host') { mpReadMenu(); mpHost(); }
   else if (a === 'join') {
@@ -5806,6 +6546,7 @@ $('mp').addEventListener('change', (e) => {
   const k = e.target.dataset.set; if (!k || NET.role !== 'host' || NET.phase) return;
   NET.set[k] = k === 'win' || k === 'map' || k === 'mode' || k === 'era' ? e.target.value : +e.target.value;
   if (k === 'mode') NET.set.fog = e.target.value === 'fog' ? 1 : 0;   // fog of war is a game mode now
+  if (k === 'teams') fixTeams();
   if (k === 'map') { const cm = customOf(NET.set.map); NET.set.cname = cm ? cm.n : ''; }
   mpLobbySync();
 });
@@ -5882,13 +6623,14 @@ function hostData(conn, m) {
     const live = NET.players.filter((q) => !q.gone);
     if (live.length >= MP_MAX) return refuse(`That room is full (${MP_MAX} players).`);
     let hue = +m.hue; if (!PHUES.includes(hue) || live.some((q) => q.hue === hue)) hue = PHUES.find((h) => !live.some((q) => q.hue === h)) ?? PHUES[0];
-    p = { pid: conn.peer, name: uniqueName(cleanName(m.name)), hue, gen: GENERALS.some((g) => g.id === m.gen) ? m.gen : 'none', title: okTitle(m.title), flag: okFlag(m.flag), conn, id: 0 };
-    NET.players.push(p);
+    p = { pid: conn.peer, name: uniqueName(cleanName(m.name)), hue, gen: GENERALS.some((g) => g.id === m.gen) ? m.gen : 'none', title: okTitle(m.title), flag: okFlag(m.flag), conn, id: 0, team: 0 };
+    NET.players.push(p); fixTeams();
     mpLobbySync(); chatAll(null, `${p.name} joined the room.`); sfx('notify');
     return;
   }
   if (!p || p.gone) return;
   if (m.c === 'col') { const h = +m.hue; if (PHUES.includes(h) && !NET.players.some((q) => q !== p && !q.gone && q.hue === h)) { p.hue = h; mpLobbySync(); } return; }
+  if (m.c === 'team') { const tm = m.team | 0; if (!NET.phase && NET.set.teams && tm >= 1 && tm <= NET.set.teams) { p.team = tm; mpLobbySync(); } return; }
   if (m.c === 'chat') { const text = String(m.text || '').trim().slice(0, 120); if (text) chatAll(p, text); return; }
   if (m.c === 'bye') { hostDrop(conn); return; }
   if (m.c === 'admin') { // a friend unlocked the admin panel: check the password here too
@@ -5956,10 +6698,11 @@ function mpNation(id, e) {
   const human = e[0] === 'h', alien = e[0] === 'a', idx = human || alien ? 0 : e[2] | 0;
   let col, vivid;
   if (alien) { col = [120, 255, 90]; vivid = [40, 200, 40]; }
+  else if (human && e[5]) { const L = clamp(+e[6] || 56, 40, 70); col = hsl(e[2], 74, L + 4); vivid = hsl(e[2], 84, L - 14); }   // team battles: team colors
   else if (human) { col = hsl(e[2], 72, 60); vivid = hsl(e[2], 82, 44); }
   else { const hue = (idx * 137.508 + 25) % 360; col = hsl(hue, 52 + (idx % 4) * 8, 70 + (idx % 3) * 4); vivid = hsl(hue, 78, 46); }
   const n = mkNation(id, String(e[1]).slice(0, 24), col, vivid);
-  n.isPlayer = human; n.alien = alien; n.gen = e[3] || 'none';
+  n.isPlayer = human; n.alien = alien; n.gen = e[3] || 'none'; n.team = human ? clamp(e[5] | 0, 0, 4) : 0;
   if (alien) { n.ai.aggr = 1.4; n.alive = false; }   // the aliens show up later
   const c = document.createElement('canvas'); c.width = 30; c.height = 20;
   const cf = human ? okFlag(e[4]) : null;
@@ -5974,6 +6717,7 @@ function mpBuild(nat, you) {
   nat.forEach((e, i) => nations.push(mpNation(i + 1, e)));
   NN = nations.length; border = new Int32Array(NN * NN);
   for (const n of nations) if (n.id) n.grudge = new Float32Array(NN);
+  for (let a = 1; a < NN; a++) for (let b = a + 1; b < NN; b++) if (sameTeam(a, b)) ally(a, b);   // teammates fight side by side all game
   structs = []; recount();
   G.player = NET.me = you; NET.paths.clear();
   applySeason(true); initRender(); resize();
@@ -5989,7 +6733,16 @@ function mpStart() {
   if (hs.length < 2 && !S.bots) { mpStat('Add some bots, or wait for a friend to join.', true); return; }
   const cm = /^custom/.test(S.map || '') ? customOf(S.map) : null;
   if (/^custom/.test(S.map || '') && !cm) { mpStat('That custom map is gone. Pick another world.', true); return; }
-  const nat = hs.map((p) => ['h', p.name, p.hue, p.gen, p.pid === 'host' ? myFlag() : p.flag || null]);
+  if (S.teams) {
+    fixTeams();
+    if (new Set(hs.map((p) => p.team)).size < 2 && !S.bots) { mpStat('Everyone is on the same team! Split up, or add bots to fight together against them.', true); return; }
+  }
+  // teammates share their team's color, each a slightly different shade
+  const shade = {};
+  const nat = hs.map((p) => {
+    const tm = S.teams ? p.team | 0 : 0, k = tm ? (shade[tm] = (shade[tm] || 0) + 1) - 1 : 0;
+    return ['h', p.name, tm ? TEAMS[tm - 1][0] : p.hue, p.gen, p.pid === 'host' ? myFlag() : p.flag || null, tm, tm ? [56, 44, 66, 50][k % 4] : 0];
+  });
   const pool = NATIONS.map((_, i) => i), gen = () => Math.random() < 0.6 ? GENERALS[1 + Math.floor(Math.random() * (GENERALS.length - 1))].id : 'none';
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const bots = Math.min(S.bots | 0, 150), used = new Set(hs.map((p) => p.name));
@@ -6091,7 +6844,9 @@ function mpGo() {
   $('pName').textContent = P.name; $('pSw').outerHTML = flagImg(P).replace('<img ', '<img id="pSw" ');
   buildPalette(); for (let k = 0; k < landCount; k++) { const t = landList[k]; if (owner[t] === G.player) markDirty(t); }
   if (P.tiles) centerOn(P.sx / P.tiles, P.sy / P.tiles, 5);
+  replayReset(); replaySnap(); REPLAY.lastT = G.tick;
   localFeed(`🎉 The war has begun! ${winName(NET.set)}.`, 'good');
+  if (P.team) { const mates = nations.filter((n) => n.id !== P.id && sameTeam(n.id, P.id)).map((n) => n.name); localFeed(`${teamTxt(P.team)} You fight for Team ${TEAMS[P.team - 1][1]}${mates.length ? ` with ${mates.join(', ')}. Win together!` : '. Show them what one team can do!'}`, 'good'); }
   if (MODE_HELP[modeOf()]) localFeed(MODE_HELP[modeOf()], '');
   announce('⚔️', 'The war has begun!', 'gold'); sfx('stinger', true);
   setSpeed(1); ui.top(); ui.board(); mpChipTick(); paintBuildBar();
@@ -6128,7 +6883,8 @@ function netFrame() {
   let sig = structs.length; for (const s of structs) if (!s.dead) sig = (Math.imul(sig, 31) + s.id * 7 + s.lv * 131 + s.t + (emped(s) ? 977 : 0)) | 0;
   if (sig !== NET.sig) { NET.sig = sig; f.st = structs.filter((s) => !s.dead).map((s) => [s.id, s.type, s.t, s.lv, emped(s) ? s.emp - G.tick : 0]); f.cp = nations.map((n) => (n.capital === undefined ? -1 : n.capital)); }
   const pairs = []; for (let i = 1; i < NN; i++) for (const b of nations[i].allies) if (b > i) pairs.push(i, b);
-  const dip = JSON.stringify([pairs, G.treaties.map((t) => [t.a, t.b, t.kind, t.until]), G.cb.map((c) => [c.a, c.d, c.until])]);
+  const lords = []; for (let i = 1; i < NN; i++) if (nations[i].lord) lords.push([i, nations[i].lord, nations[i].lordAt | 0]);
+  const dip = JSON.stringify([pairs, G.treaties.map((t) => [t.a, t.b, t.kind, t.until]), G.cb.map((c) => [c.a, c.d, c.until]), lords]);
   if (dip !== NET.dip) { NET.dip = dip; f.dp = dip; }
   const out = new Float64Array(NN); for (const a of G.attacks) if (!a.done) out[a.a] += a.troops; for (const b of G.boats) if (!b.done) out[b.a] += b.troops;
   const e = [];
@@ -6139,7 +6895,7 @@ function netFrame() {
   f.tr = []; for (const tr of G.trades) { if (tr.done) continue; if (!tr.sent) { tr.sent = 1; np.push(['t' + tr.id, b64e(tr.path)]); } f.tr.push([tr.id, Math.round(tr.pos * 10) / 10]); }
   if (np.length) f.np = np;
   f.s = G.ships.filter((s) => !s.dead).map((s) => [s.id, s.a, s.t, s.hp, s.patrol, s.kind === 'carrier' ? 1 : 0, emped(s) ? s.emp - G.tick : 0]);
-  f.p = G.planes.filter((p) => !p.done).map((p) => [p.a, p.sx, p.sy, p.tx, p.ty, p.target, p.t, p.dur, p.kind === 'drop' ? 1 : p.kind === 'drone' ? 2 : 0]);
+  f.p = G.planes.filter((p) => !p.done).map((p) => [p.a, p.sx, p.sy, p.tx, p.ty, p.target, p.t, p.dur, p.kind === 'drop' ? 1 : p.kind === 'drone' ? 2 : p.kind === 'heli' ? 3 : 0, p.hp | 0]);
   if (NET.beat % 10 === 0 || NET.phase !== 'play') { f.at = warPairs().map((q) => [q[0], q[1]]); if (modeOf() === 'koth') { const k = []; NET.koth.forEach((v, i) => { if (v) k.push(i, v); }); f.kh = [NET.kothKing, k]; } }
   f.k = G.nukes.filter((k) => !k.done).map((k) => [k.a, k.sx, k.sy, k.tx, k.ty, k.target, k.t, k.dur, k.kind]);
   const fx = []; for (const x of G.fx) if (!x.sent && x.kind !== 'spark') { x.sent = 1; const c = Object.assign({}, x); delete c.sent; c.t0 = Math.round(x.t0 - now); fx.push(c); }
@@ -6162,6 +6918,7 @@ function mpCheckEnd() {
   const big = alive[0]; if (!big) return;
   let win = null, why = '';
   const rule = winRule(S);
+  if (S.teams && hum.length) { const r = teamCheckEnd(S, rule, alive); if (r) mpEnd(r.w, r.why, r.tm); return; }
   if (!hum.length) { win = big; why = 'Every player was wiped out.'; }
   else if (rule === 'koth') { let kb = 0; NET.koth.forEach((v, i) => { if (v >= KOTH_WIN && nations[i].alive && (!kb || v > NET.koth[kb])) kb = i; }); if (kb) { win = nations[kb]; why = `King of the Hill! ${KOTH_WIN} points.`; } }
   else if (rule === 'land') { if (big.tiles >= landCount * S.pct / 100) { win = big; why = `First to ${S.pct}% of the world!`; } }
@@ -6169,28 +6926,30 @@ function mpCheckEnd() {
   else if (G.tick >= roundMin(S) * 600) { win = big; why = "Time's up! The biggest country wins."; }
   if (win) mpEnd(win.id, why);
 }
-function mpEnd(w, why) {
+function mpEnd(w, why, tm) {
   G.over = true;
   const st = []; for (let i = 1; i < NN; i++) { const n = nations[i]; if (n.alive || n.isPlayer) st.push([i, Math.round(n.tiles / landCount * 1000) / 10]); }
   st.sort((a, b) => b[1] - a[1]);
-  const msg = { c: 'end', w, why, st: st.slice(0, 12) };
+  const msg = { c: 'end', w, why, st: st.slice(0, 12), tm: tm | 0 };
   netFrame(); hostSendAll(msg); mpShowEnd(msg);
 }
 function mpShowEnd(m) {
-  G.over = true; setTool(null); hideCtx();
-  const Wn = nations[m.w], won = m.w === NET.me; if (!Wn) return;
+  G.over = true; setTool(null); hideCtx(); replaySnap();
+  const tm = clamp(m.tm | 0, 0, 4), me = nations[NET.me];
+  const Wn = nations[m.w], won = tm ? !!(me && me.team === tm) : m.w === NET.me; if (!Wn) return;
   let coins = 0, pxp = 0, first = false;
   if (!G.coined) {
     G.coined = true; first = true; coins = earnCoins(won ? 200 : 40); const me = nations[NET.me];
     pxp = earnPass((won ? 400 : 80) + Math.round((me ? me.tiles / Math.max(1, landCount) : 0) * 600) + G.stats.elims * 20); paintBoosts();
   }
-  openModal(`<h2>${won ? '🏆 You win!' : '🏁 Game over'}</h2>
-    <p>${flagImg(Wn, 'flag big')} <b>${esc(Wn.name)}</b> wins! ${esc(m.why)}</p>
+  G.endHtml = `<h2>${won ? (tm ? '🏆 Your team wins!' : '🏆 You win!') : '🏁 Game over'}</h2>
+    <p>${tm ? `${teamTag(tm)} <b>Team ${TEAMS[tm - 1][1]}</b>` : `${flagImg(Wn, 'flag big')} <b>${esc(Wn.name)}</b>`} wins! ${esc(m.why)}</p>
     ${coins ? `<p>🪙 <b>+${coins} coins</b> for the shop (you have ${fmt(SHOPD.coins)})${pxp ? ` · 🎟️ <b>+${pxp}</b> season pass XP` : ''}.</p>` : ''}
-    <ol class="mpst">${m.st.map(([id, pct], i) => { const n = nations[id]; return n ? `<li class="${id === m.w ? 'win' : ''}">${i + 1}. ${flagImg(n)} ${esc(n.name)}${n.isPlayer ? ' 👤' : ''}${id === NET.me ? ' (you)' : ''}<b>${pct}%</b></li>` : ''; }).join('')}</ol>
+    <ol class="mpst">${m.st.map(([id, pct], i) => { const n = nations[id]; return n ? `<li class="${(tm ? n.team === tm : id === m.w) ? 'win' : ''}">${i + 1}. ${n.team ? teamTag(n.team) + ' ' : ''}${flagImg(n)} ${esc(n.name)}${n.isPlayer ? ' 👤' : ''}${id === NET.me ? ' (you)' : ''}<b>${pct}%</b></li>` : ''; }).join('')}</ol>
     <p class="muted">Played for ${fmtTime(G.tick)}.</p>
-    <div class="row">${NET.role === 'host' ? '<button data-m="rematch" class="primary">🔁 Rematch</button><button data-m="mplobby">🏠 Back to the lobby</button>' : '<button data-m="askrematch" class="primary">🙋 Ask for a rematch</button>'}<button data-m="close">👀 Look at the map</button><button data-m="pass">🎟️ Pass</button><button data-m="leave" class="danger">🚪 Leave</button></div>
-    ${NET.role === 'host' ? '<p class="muted">🔁 Rematch starts a new round right away with the same players and settings (and a new made-up world).</p>' : '<p class="muted">The host can start a rematch or take everyone back to the lobby.</p>'}`, true);
+    <div class="row">${NET.role === 'host' ? '<button data-m="rematch" class="primary">🔁 Rematch</button><button data-m="mplobby">🏠 Back to the lobby</button>' : '<button data-m="askrematch" class="primary">🙋 Ask for a rematch</button>'}<button data-m="replay">🎬 Replay</button><button data-m="stats">📊 Stats</button><button data-m="close">👀 Look at the map</button><button data-m="pass">🎟️ Pass</button><button data-m="leave" class="danger">🚪 Leave</button></div>
+    ${NET.role === 'host' ? '<p class="muted">🔁 Rematch starts a new round right away with the same players and settings (and a new made-up world).</p>' : '<p class="muted">The host can start a rematch or take everyone back to the lobby.</p>'}`;
+  openModal(G.endHtml, true);
   if (first) {
     const before = mpWins();
     bumpProfile((p) => { p.games++; if (won) p.wins++; else p.losses++; p.xp += won ? 600 : 150; p.mp = (p.mp || 0) + 1; if (won) p.mpWins = (p.mpWins || 0) + 1; });
@@ -6219,6 +6978,10 @@ function mpChipTick() {
     const k = NET.kothKing && nations[NET.kothKing];
     s = `👑 ${k ? `${k.name} ${NET.koth[NET.kothKing] || 0}` : 'Nobody'}/${KOTH_WIN}` + (NET.kothKing !== NET.me ? ` · you ${NET.koth[NET.me] || 0}` : ' · that\'s you!');
   } else if (rule === 'time') { const left = Math.max(0, roundMin(S) * 600 - G.tick) / 10; s = `${modeOf() === 'blitz' ? '⚡' : '⏱️'} ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left`; }
+  else if (rule === 'land' && S.teams && P && P.team) {
+    let mine = 0; for (let i = 1; i < NN; i++) if (nations[i].alive && nations[i].team === P.team) mine += nations[i].tiles;
+    s = `🎯 ${S.pct}% wins · ${teamTxt(P.team)} your team ${(mine / landCount * 100).toFixed(1)}%`;
+  }
   else if (rule === 'land') {
     let big = null; for (let i = 1; i < NN; i++) if (nations[i].alive && (!big || nations[i].tiles > big.tiles)) big = nations[i];
     s = `🎯 ${S.pct}% wins` + (big ? ` · #1 ${big.name} ${(big.tiles / landCount * 100).toFixed(1)}%` : '');
@@ -6317,9 +7080,10 @@ function applyFrame(f) {
   if (f.d) { const a = b64d(f.d, Uint32Array); for (let i = 0; i < a.length; i++) { const v = a[i]; applyTile(Math.floor(v / 1024), v & 255, (v >>> 8) & 3); } }
   if (f.st) applyStructs(f.st, f.cp);
   if (f.dp) {
-    const [pairs, tr, cb] = JSON.parse(f.dp);
-    for (let i = 1; i < NN; i++) nations[i].allies.clear();
+    const [pairs, tr, cb, lords] = JSON.parse(f.dp);
+    for (let i = 1; i < NN; i++) { nations[i].allies.clear(); nations[i].lord = 0; }
     for (let i = 0; i < pairs.length; i += 2) { nations[pairs[i]].allies.add(pairs[i + 1]); nations[pairs[i + 1]].allies.add(pairs[i]); }
+    for (const [v, l, at] of lords || []) if (nations[v] && nations[l]) { nations[v].lord = l; nations[v].lordAt = at; }
     G.treaties = tr.map(([a, b, kind, until]) => ({ a, b, kind, until }));
     G.cb = (cb || []).map(([a, d, until]) => ({ a, d, until }));
   }
@@ -6336,7 +7100,7 @@ function applyFrame(f) {
   for (const k of [...NET.paths.keys()]) if (!keep.has(k)) NET.paths.delete(k);
   G.ships = (f.s || []).map(([id, a, t, hp, patrol, car, e]) => ({ id, a, t, hp, patrol, kind: car ? 'carrier' : 'war', max: car ? SHIP_HP.carrier : SHIP_HP.war, emp: e ? G.tick + e : 0, dead: false }));
   if (G.selShip && !G.ships.some((s) => s.id === G.selShip)) G.selShip = 0;
-  G.planes = (f.p || []).map(([a, sx, sy, tx, ty, target, t, dur, dr]) => ({ a, sx, sy, tx, ty, target, t, dur, kind: dr === 2 ? 'drone' : dr ? 'drop' : 'bomb', done: false }));
+  G.planes = (f.p || []).map(([a, sx, sy, tx, ty, target, t, dur, dr, hp]) => ({ a, sx, sy, tx, ty, target, t, dur, kind: dr === 3 ? 'heli' : dr === 2 ? 'drone' : dr ? 'drop' : 'bomb', hp: hp || 3, done: false }));
   if (f.at) NET.at = f.at;
   if (f.kh) { NET.kothKing = f.kh[0]; NET.koth = []; for (let i = 0; i < f.kh[1].length; i += 2) NET.koth[f.kh[1][i]] = f.kh[1][i + 1]; }
   G.nukes = (f.k || []).map(([a, sx, sy, tx, ty, target, t, dur, kind]) => ({ a, sx, sy, tx, ty, target, t, dur, kind, done: false }));
@@ -6417,9 +7181,15 @@ function loop(now) {
     }
   }
   shakeStep(now);
-  if (now - uiT > 150) { uiT = now; if (G.started) { ui.top(); ui.feed(); if (G.requests.length) ui.requests(); } }
+  if (now - uiT > 150) { uiT = now; paintPause(); if (G.started) { ui.top(); ui.feed(); if (G.requests.length) ui.requests(); } }
   if (now - bT > 600) { bT = now; if (W) ui.board(); }
-  if (now - sT > 1000) { sT = now; seasonTick(); musicTick(); dnTick(); if (G.started) tickerKick(); else if ($('tkTxt').classList.contains('run')) { $('tkTxt').classList.remove('run'); TK.busy = false; } try { fogUpdate(); } catch (err) { console.error(err); } if (NET.role) mpChipTick(); if (G.started && !G.over && now - saveT > 30000) { saveT = now; saveGame(); } }
+  if (now - sT > 1000) {
+    sT = now; heatTick(); seasonTick(); musicTick(); dnTick();
+    if (G.started && !G.over && W) {
+      if (G.tick - REPLAY.lastT >= 50) { REPLAY.lastT = G.tick; replaySnap(); }   // a frame for the end-of-game replay every 5 game seconds
+      if (NET.role === 'client' && NET.phase === 'play' && (!G.hist.length || G.tick - G.hist[G.hist.length - 1].t >= 50)) sampleHistory();   // the host keeps its own history in tick()
+      paintGoal();
+    } if (G.started) tickerKick(); else if ($('tkTxt').classList.contains('run')) { $('tkTxt').classList.remove('run'); TK.busy = false; } try { fogUpdate(); } catch (err) { console.error(err); } if (NET.role) mpChipTick(); if (G.started && !G.over && now - saveT > 30000) { saveT = now; saveGame(); } }
 }
 let sT = 0, saveT = performance.now();
 window.addEventListener('resize', () => { resize(); AMB.size(); });
