@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="gz-lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passive-Aggressive Chess</title>
+<meta name="description" content="Chess for 1 to 4 players where the pieces have opinions.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23f3e3c3' stroke='%232a1b2e' stroke-width='7'/><circle cx='34' cy='48' r='8'/><circle cx='66' cy='48' r='8'/><path d='M22 30 44 38M78 30 56 38M34 74h32' stroke='%232a1b2e' stroke-width='8' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root {
+  --ink: #2a1b2e; --paper: #fff8ea; --paper2: #f4e6cb; --red: #e8503f; --gold: #ffc93c; --green: #43b581;
+  --bg1: #2f6b57; --bg2: #173c31; --light: #f3e3c3; --dark: #6f9a6a; --frame: #7a4d2b;
+  --disp: 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; color: var(--ink); font: 700 16px/1.45 Nunito, 'Segoe UI', sans-serif; overflow-x: hidden;
+  background: radial-gradient(circle at 50% 35%, var(--bg1), var(--bg2) 85%) fixed;
+}
+#amb, #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#amb { z-index: 0; } #fx { z-index: 60; }
+#app { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, h3, .disp { font-family: var(--disp); font-weight: 400; margin: 0; letter-spacing: .3px; line-height: 1.08; text-wrap: balance; }
+h2 { font-size: 30px; } h3 { font-size: 21px; }
+p { margin: 0; text-wrap: pretty; }
+
+/* ---- shared bits ---- */
+.card { background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 6px 0 var(--ink); }
+.btn {
+  font: 400 18px/1 var(--disp); letter-spacing: .3px; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 14px;
+  padding: 13px 18px; cursor: pointer; box-shadow: 0 5px 0 var(--ink); transition: transform .09s, box-shadow .09s, filter .15s; touch-action: manipulation;
+}
+.btn:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: 0 3px 0 var(--ink); }
+.btn.go { background: var(--gold); } .btn.red { background: var(--red); color: #fff; } .btn.grn { background: var(--green); color: #fff; }
+.btn.big { font-size: 22px; padding: 17px 24px; }
+.btn.small { font-size: 15px; padding: 8px 12px; border-radius: 11px; box-shadow: 0 3px 0 var(--ink); }
+:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+.coins { display: inline-flex; align-items: center; gap: 7px; font: 400 18px/1 var(--disp); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coins::before, .cost::before { content: ''; width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffeb9c, #f3b21d 65%); border: 2px solid var(--ink); flex: none; }
+.cost { display: inline-flex; align-items: center; gap: 6px; }
+.top { display: flex; align-items: center; gap: 10px; padding: 14px clamp(12px, 3vw, 28px); }
+.top .sp { flex: 1; }
+.top .coins { background: var(--paper); border: 3px solid var(--ink); border-radius: 99px; padding: 8px 14px 8px 10px; }
+.fld { display: block; margin-top: 12px; font-size: 14px; font-weight: 800; }
+input, select {
+  display: block; width: 100%; margin-top: 5px; font: 800 17px Nunito, sans-serif; color: var(--ink); background: #fff;
+  border: 3px solid var(--ink); border-radius: 12px; padding: 10px 12px;
+}
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 6px; }
+.seg button {
+  font: 400 17px/1.15 var(--disp); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 13px; padding: 12px 6px; cursor: pointer; transition: transform .12s, background .15s;
+}
+.seg button small { display: block; font: 700 12px/1.25 Nunito, sans-serif; margin-top: 4px; opacity: .8; }
+.seg button[aria-pressed=true] { background: var(--gold); transform: translateY(-2px); box-shadow: 0 4px 0 var(--ink); }
+
+/* ---- home ---- */
+.home { flex: 1; display: grid; justify-items: center; align-content: center; gap: clamp(18px, 3.4vh, 34px); padding: 8px 16px 48px; }
+.logo { color: var(--paper); font-size: clamp(42px, 8.2vw, 104px); text-align: center; line-height: .92; filter: drop-shadow(0 6px 0 var(--ink)); -webkit-text-stroke: clamp(6px, 1vw, 12px) var(--ink); paint-order: stroke fill; }
+.logo i { font-style: normal; display: inline-block; animation: sulk 5s ease-in-out infinite; transform-origin: 50% 100%; color: var(--gold); }
+@keyframes sulk { 0%, 62%, 100% { transform: none; } 70% { transform: rotate(-5deg) translateY(5px); } 82% { transform: rotate(4deg); } }
+.stage { position: relative; display: grid; grid-template-columns: repeat(6, clamp(50px, 11vw, 122px)); border: 6px solid var(--frame); border-radius: 14px; box-shadow: 0 0 0 3px var(--ink), 0 12px 0 3px var(--ink); }
+.stage > [data-t] { aspect-ratio: 1; position: relative; background: var(--dark); }
+.stage > [data-t]:nth-child(odd) { background: var(--light); }
+.stage .pc { width: 100%; height: 100%; cursor: pointer; }
+.stage .inner { transform: scale(1.22) translateY(-9%); }
+.menu { display: grid; grid-template-columns: repeat(2, minmax(0, 250px)); gap: 14px; width: min(100%, 520px); }
+.menu .btn { min-height: 74px; }
+.namebox { display: flex; align-items: center; gap: 10px; color: var(--paper); font-weight: 800; }
+.namebox input { width: 180px; margin: 0; }
+
+/* ---- forms, lobby, shop ---- */
+.mid { flex: 1; display: grid; place-items: center; padding: 6px 14px 50px; }
+.panel { width: min(100%, 540px); padding: clamp(18px, 4vw, 30px); }
+.panel h2 + p { margin-top: 6px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.row .btn { flex: 1 1 140px; }
+.code { font: 400 clamp(54px, 13vw, 88px)/1 var(--disp); letter-spacing: .16em; text-indent: .16em; text-align: center; background: var(--paper2); border: 3px dashed var(--ink); border-radius: 16px; padding: 16px 0 12px; margin: 14px 0; width: 100%; color: var(--ink); cursor: copy; }
+input.codein { font: 400 46px/1 var(--disp); letter-spacing: .2em; text-indent: .2em; text-align: center; text-transform: uppercase; }
+.seats { display: grid; gap: 9px; margin: 16px 0 0; padding: 0; list-style: none; }
+.seats li { display: flex; align-items: center; gap: 11px; border: 3px solid var(--ink); border-radius: 13px; padding: 9px 12px; background: #fff; min-height: 56px; }
+.seats li.open { background: transparent; border-style: dashed; }
+.seats li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blob { width: 25px; height: 25px; border-radius: 50%; border: 3px solid var(--ink); background: var(--c1); flex: none; }
+.err { color: #b3261e; margin-top: 10px; min-height: 1.4em; }
+.shop { width: min(100%, 1240px); margin: 0 auto; padding: 4px clamp(12px, 3vw, 28px) 60px; }
+.shop > h2 { color: var(--paper); font-size: clamp(34px, 6vw, 56px); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 24px 20px; }
+.item { overflow: hidden; display: flex; flex-direction: column; transition: transform .16s; }
+.item:hover { transform: translateY(-4px); }
+.item.on { box-shadow: 0 6px 0 var(--ink), 0 0 0 5px var(--gold); }
+.prev { display: grid; grid-template-columns: repeat(3, 1fr); padding: 24px 14px 14px; background: radial-gradient(circle, var(--b1), var(--b2)); border-bottom: 3px solid var(--ink); }
+.prev > div { aspect-ratio: 1; position: relative; }
+.prev .inner { transform: scale(1.1) translateY(-5%); }
+.item:hover .inner { animation: hop .5s ease both; animation-delay: calc(var(--i) * 55ms); }
+.item .txt { padding: 14px 16px 6px; flex: 1; } .item .txt p { font-size: 14px; margin-top: 4px; }
+.item .buy { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 8px 14px 16px; }
+.buy div { font-size: 13px; font-weight: 800; } .buy .btn { width: 100%; margin-top: 4px; display: flex; justify-content: center; align-items: center; min-height: 38px; padding: 6px; }
+
+/* ---- the game ---- */
+.game { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; padding: 0 clamp(12px, 2.5vw, 32px) 22px; align-items: start; max-width: 1500px; width: 100%; margin: 0 auto; }
+.arena { display: grid; justify-items: center; gap: 14px; }
+.board { --size: min(calc(100dvh - 206px), calc(100vw - 420px), 900px); width: var(--size); height: var(--size); position: relative; margin: 12px; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: 16px; }
+.board .rim, .board .sq { position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--n)); }
+.board .rim { background: var(--ink); box-shadow: 0 0 0 14px var(--ink), 0 9px 0 14px var(--ink); }
+.board .rim.r2 { background: var(--frame); box-shadow: 0 0 0 11px var(--frame); }
+.sq.li { background: var(--light); } .sq.da { background: var(--dark); }
+.sq::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #ffffff2b, transparent 55%); }
+.sq.last { box-shadow: inset 0 0 0 100px #ffd23f73; }
+.sq.sel { box-shadow: inset 0 0 0 100px #ffc93cb8; }
+.sq.cur { box-shadow: inset 0 0 0 4px var(--gold); }
+.sq.chk { animation: chk .7s infinite alternate; } @keyframes chk { from { box-shadow: inset 0 0 0 100px #e8503f99; } to { box-shadow: inset 0 0 0 100px #e8503fee; } }
+.sq.can { cursor: pointer; z-index: 3; }
+.sq.can::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: #2a1b2e70; border: 2px solid #ffffff90; animation: pop .22s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.sq.can.hit::after { inset: 4%; background: none; border: max(4px, .5vmin) solid #e8503f; }
+.sq.can:hover::after { transform: scale(1.18); }
+@keyframes pop { from { transform: scale(0); } }
+.sq em { position: absolute; font: 400 clamp(8px, 1.3vmin, 13px)/1 var(--disp); opacity: .55; color: var(--ink); left: 4px; bottom: 4px; pointer-events: none; }
+.sq.da em { color: #fff; opacity: .75; }
+
+.pc { --c2: color-mix(in srgb, var(--c1) 70%, #1b1030); --c3: color-mix(in srgb, var(--c1) 55%, #fff); --ol: #2a1b2e; --ex: 0px; --ey: 0px; }
+.board .pc { position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n)); pointer-events: none; z-index: 2; will-change: transform; }
+.board .pc.mine { pointer-events: auto; cursor: grab; }
+.board .pc.up { z-index: 20; } .board .pc.held { cursor: grabbing; z-index: 30; }
+.inner { position: absolute; inset: 0; transform-origin: 50% 90%; }
+.art { position: absolute; left: -3%; top: -13%; width: 106%; height: 112%; overflow: visible; filter: drop-shadow(0 2px 1px #0004); }
+.held .inner { animation: dangle .28s ease-in-out infinite alternate; }
+@keyframes dangle { from { transform: rotate(-9deg) scale(1.2); } to { transform: rotate(9deg) scale(1.2); } }
+.picked .inner { animation: ready .6s ease-in-out infinite alternate; }
+@keyframes ready { to { transform: translateY(-7%) scale(1.06); } }
+@keyframes hop { 40% { transform: translateY(-20%) scale(.96, 1.1); } 75% { transform: scale(1.12, .9); } }
+.o { stroke: var(--ol); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.fa { fill: var(--c1); } .fb { fill: var(--c2); } .fl { fill: var(--c3); }
+.pu { transform: translate(var(--ex), var(--ey)); transition: transform .12s; }
+.eye { transform-box: fill-box; transform-origin: center; transition: transform .07s; }
+.blink .eye { transform: scaleY(.08); }
+.mo { fill: none; stroke: var(--ol); stroke-width: 2.8; stroke-linecap: round; display: none; } .brow, .zz { display: none; }
+.hap .mo.hap, .meh .mo.meh, .sad .mo.sad { display: inline; } .sad .brow { display: inline; }
+.nap .eye { display: none; } .nap .zz { display: inline; } .nap .art { filter: brightness(.82) saturate(.7); }
+.nap::after { content: 'Zzz'; position: absolute; right: -4%; top: -14%; font: 400 calc(var(--size, 500px) / var(--n) * .3) var(--disp); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; animation: zz 1.8s ease-in-out infinite; }
+@keyframes zz { from { transform: translate(-4px, 6px) scale(.7); opacity: 0; } 40% { opacity: 1; } to { transform: translate(6px, -9px) scale(1.1); opacity: 0; } }
+.strike::after { content: 'NO!'; position: absolute; right: -12%; top: -10%; padding: 1px 4px; font: 400 calc(var(--size, 500px) / var(--n) * .22) var(--disp); background: #fff; border: 2px solid var(--ink); border-radius: 4px; animation: picket .5s ease-in-out infinite alternate; }
+@keyframes picket { from { transform: rotate(-14deg); } to { transform: rotate(12deg) translateY(-4px); } }
+.sulk .art { opacity: .72; }
+.dead .art { filter: grayscale(1) brightness(.75); opacity: .75; } .dead .face { opacity: .5; }
+.board.normal .plain .face { display: none; }
+.dancing .inner { animation: dance .42s ease-in-out 7; animation-delay: calc(var(--i) * 31ms); }
+@keyframes dance { 0%, 100% { transform: none; } 25% { transform: rotate(-13deg) translateY(-14%); } 50% { transform: scale(1.12, .88); } 75% { transform: rotate(13deg) translateY(-14%); } }
+.disco .sq { animation: disco .42s steps(1) 7; } .disco .sq.da { animation-delay: .21s; } @keyframes disco { 0% { filter: hue-rotate(80deg) saturate(2); } 50% { filter: hue-rotate(220deg) saturate(2); } }
+/* finishes for the metal and neon sets */
+.gold .fa { fill: color-mix(in srgb, var(--c1) 92%, #fff); } .gold .o { stroke: #1d1408; } .gold { filter: drop-shadow(0 0 3px #ffe9a0aa) contrast(1.12) !important; }
+.neon .o { stroke: var(--c1); } .neon .fa, .neon .fb { fill: #11132a; } .neon .fl { fill: color-mix(in srgb, var(--c1) 35%, #11132a); } .neon { filter: drop-shadow(0 0 4px var(--c1)) !important; }
+.neon .mo, .neon .brow, .neon .zz { stroke: var(--c1); }
+
+.bub { position: absolute; z-index: 40; pointer-events: none; width: max-content; max-width: min(210px, 46%); background: #fff; border: 3px solid var(--ink); border-radius: 15px; padding: 6px 11px; font-size: 14px; font-weight: 800; line-height: 1.22; transform-origin: var(--tx) 100%; animation: bub .26s cubic-bezier(.3, 1.7, .5, 1), bubout .2s 2.7s forwards; }
+.bub::after { content: ''; position: absolute; left: calc(var(--tx) - 7px); bottom: -9px; width: 12px; height: 12px; background: #fff; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.bub.below { transform-origin: var(--tx) 0; } .bub.below::after { bottom: auto; top: -9px; border-width: 3px 0 0 3px; }
+@keyframes bub { from { transform: scale(0); } } @keyframes bubout { to { opacity: 0; transform: translateY(-8px); } }
+
+.bar { min-height: 62px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; max-width: 100%; }
+.bar.card { border-radius: 16px; box-shadow: 0 4px 0 var(--ink); }
+.bar .moodtag { font-size: 13px; background: var(--paper2); border-radius: 8px; padding: 3px 9px; }
+.side { display: grid; gap: 14px; align-content: start; padding-top: 12px; }
+.pls { display: grid; gap: 9px; }
+.pl { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-radius: 15px; position: relative; transition: transform .2s; box-shadow: 0 4px 0 var(--ink); }
+.pl.turn { background: var(--gold); transform: translateX(-9px); } .pl.out { opacity: .62; } .pl.out b { text-decoration: line-through; }
+.pl b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pl small { font-weight: 800; }
+.pl .emo { position: absolute; right: 12px; top: -20px; font-size: 40px; animation: emo 2.2s forwards; }
+@keyframes emo { 0% { transform: scale(0) rotate(-30deg); } 14% { transform: scale(1.3) rotate(8deg); } 24%, 80% { transform: none; opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+.chat { display: flex; flex-direction: column; height: clamp(190px, calc(100dvh - 480px), 480px); overflow: hidden; }
+.chat h3 { padding: 11px 15px; border-bottom: 3px solid var(--ink); background: var(--paper2); }
+.log { flex: 1; overflow-y: auto; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.3; scrollbar-width: thin; }
+.msg { display: flex; gap: 8px; align-items: flex-end; animation: pop2 .22s; } @keyframes pop2 { from { transform: translateY(12px); opacity: 0; } }
+.msg .pc { width: 31px; height: 31px; position: relative; flex: none; }
+.msg span { background: #fff; border: 2px solid var(--ink); border-radius: 12px 12px 12px 3px; padding: 5px 10px; }
+.sys { text-align: center; font-size: 13px; opacity: .8; }
+.moves { font-variant-numeric: tabular-nums; display: grid; align-content: start; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.emos { display: flex; justify-content: space-between; } .emos button { font-size: 23px; line-height: 1; background: none; border: 0; padding: 7px; cursor: pointer; border-radius: 10px; transition: transform .12s; } .emos button:hover { transform: scale(1.3) rotate(-8deg); }
+.acts { display: flex; gap: 10px; } .acts .btn { flex: 1; }
+
+#modal { position: fixed; inset: 0; z-index: 70; background: #150c18b0; display: grid; place-items: center; padding: 16px; overflow: auto; animation: fade .2s; } @keyframes fade { from { opacity: 0; } }
+#modal > .card { width: min(100%, 470px); padding: 26px; animation: drop .34s cubic-bezier(.3, 1.5, .5, 1); } @keyframes drop { from { transform: translateY(-50px) scale(.9); opacity: 0; } }
+.over h2 { font-size: 42px; } .revs { display: grid; gap: 9px; margin: 16px 0; }
+.rev { display: flex; gap: 12px; align-items: center; background: var(--paper2); border-radius: 13px; padding: 8px 12px; font-size: 14px; } .rev .pc { width: 48px; height: 48px; position: relative; flex: none; } .stars { color: #b86f00; letter-spacing: 1px; }
+.promo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; } .promo .btn { aspect-ratio: 1; padding: 0; position: relative; }
+.how { display: grid; gap: 11px; margin: 14px 0 20px; }
+#toasts { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 80; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+#toasts div { background: var(--ink); color: #fff; border-radius: 99px; padding: 10px 20px; animation: drop .3s; text-align: center; }
+#dot { position: fixed; left: 7px; bottom: 7px; width: 14px; height: 14px; padding: 0; border: 0; border-radius: 50%; background: #fff; opacity: .07; z-index: 50; cursor: default; }
+.shake { animation: shake .3s; } @keyframes shake { 20%, 60% { transform: translate(-7px, 3px); } 40%, 80% { transform: translate(7px, -3px); } }
+
+@media (max-width: 900px) {
+  .game { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-bottom: 40px; }
+  .board { --size: min(calc(100vw - 48px), calc(100dvh - 240px)); }
+  .pls { grid-template-columns: 1fr 1fr; } .pl.turn { transform: translateY(-3px); } .chat { height: 220px; } .side { order: 2; }
+}
+@media (max-width: 480px) { .menu { gap: 11px; } .menu .btn { font-size: 18px; padding: 12px; } .top .btn { padding: 8px 10px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } .bub { animation: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="amb" aria-hidden="true"></canvas>
+<main id="app"></main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="modal" hidden></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<button id="dot" tabindex="-1" aria-hidden="true"></button>
+<script>
+window.BOT_URL = URL.createObjectURL(new Blob(["/* Chess rules for 2 players (8x8) and 3-4 players (14x14 cross, free-for-all). */\n(function (root) {\n  // Which way each side of the board marches: bottom, left, top, right.\n  const FWD = [[-1, 0], [0, 1], [1, 0], [0, -1]];\n  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];\n  const KJ = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];\n  const PROMO = 7; // rows from home at which a pawn promotes\n  const BACK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];\n  const T = {};\n\n  function valid(n, r, c) {\n    if (r < 0 || c < 0 || r >= n || c >= n) return false;\n    return n === 8 || !((r < 3 || r > 10) && (c < 3 || c > 10));\n  }\n  function advOf(n, side, sq) {\n    const r = (sq / n) | 0, c = sq % n;\n    return side === 0 ? n - 1 - r : side === 1 ? c : side === 2 ? r : n - 1 - c;\n  }\n  // Precomputed move tables per board size.\n  function tables(n) {\n    if (T[n]) return T[n];\n    const t = { ok: [], rays: [], kn: [], pawn: [[], [], [], []], pawnSrc: [[], [], [], []], adv: [[], [], [], []], cen: [] };\n    const at = (r, c) => (valid(n, r, c) ? r * n + c : -1);\n    for (let s = 0; s < n * n; s++) {\n      const r = (s / n) | 0, c = s % n;\n      t.ok[s] = valid(n, r, c);\n      t.rays[s] = DIRS.map(([dr, dc]) => {\n        const a = [];\n        for (let i = 1; valid(n, r + dr * i, c + dc * i); i++) a.push(at(r + dr * i, c + dc * i));\n        return a;\n      });\n      t.kn[s] = KJ.map(([dr, dc]) => at(r + dr, c + dc)).filter(x => x >= 0);\n      const m = (n - 1) / 2;\n      t.cen[s] = m - Math.max(Math.abs(r - m), Math.abs(c - m));\n      for (let d = 0; d < 4; d++) {\n        const [fr, fc] = FWD[d];\n        t.adv[d][s] = advOf(n, d, s);\n        t.pawn[d][s] = {\n          one: at(r + fr, c + fc), two: at(r + 2 * fr, c + 2 * fc),\n          caps: [at(r + fr + fc, c + fc + fr), at(r + fr - fc, c + fc - fr)].filter(x => x >= 0)\n        };\n        t.pawnSrc[d][s] = [at(r - fr + fc, c - fc + fr), at(r - fr - fc, c - fc - fr)].filter(x => x >= 0);\n      }\n    }\n    return (T[n] = t);\n  }\n\n  function create(players) {\n    const n = players === 2 ? 8 : 14, off = n === 8 ? 0 : 3;\n    const s = { n, b: Array(n * n).fill(null), turn: 0, pl: [], k: [], kh: [], cr: [], ep: null, half: 0, ply: 0, rep: {}, over: null };\n    let id = 1;\n    const sides = players === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, players);\n    sides.forEach((side, c) => {\n      s.pl.push({ side, alive: true });\n      const sq = (adv, i) => side === 0 ? (n - 1 - adv) * n + off + i : side === 2 ? adv * n + off + i\n        : side === 1 ? (off + i) * n + adv : (off + i) * n + n - 1 - adv;\n      for (let i = 0; i < 8; i++) {\n        s.b[sq(0, i)] = { t: BACK[i], c, id: id++, m: 60 + ((i * 7) % 25) };\n        s.b[sq(1, i)] = { t: 'p', c, id: id++, m: 45 + ((i * 11) % 30) };\n      }\n      s.k[c] = s.kh[c] = sq(0, 4);\n      s.cr[c] = [sq(0, 7), sq(0, 0)];\n    });\n    s.rep[key(s)] = 1;\n    return s;\n  }\n\n  const alive = s => s.pl.reduce((a, p) => a + (p.alive ? 1 : 0), 0);\n  function key(s) {\n    let o = '';\n    for (const p of s.b) o += p ? p.t + p.c : '.';\n    return o + s.turn + JSON.stringify(s.cr) + (s.ep ? s.ep.sq : '');\n  }\n\n  // Is `sq` attacked by any living opponent of colour c?\n  function attacked(s, sq, c) {\n    const t = tables(s.n), b = s.b, pl = s.pl, rays = t.rays[sq];\n    for (let d = 0; d < 8; d++) {\n      const ray = rays[d];\n      for (let i = 0; i < ray.length; i++) {\n        const p = b[ray[i]];\n        if (!p) continue;\n        if (p.c !== c && pl[p.c].alive && (p.t === 'q' || p.t === (d < 4 ? 'r' : 'b') || (i === 0 && p.t === 'k'))) return true;\n        break;\n      }\n    }\n    for (const x of t.kn[sq]) { const p = b[x]; if (p && p.t === 'n' && p.c !== c && pl[p.c].alive) return true; }\n    for (let q = 0; q < pl.length; q++) {\n      if (q === c || !pl[q].alive) continue;\n      for (const x of t.pawnSrc[pl[q].side][sq]) { const p = b[x]; if (p && p.t === 'p' && p.c === q) return true; }\n    }\n    return false;\n  }\n  const inCheck = (s, c) => attacked(s, s.k[c], c);\n\n  function pseudo(s, c, capsOnly) {\n    const t = tables(s.n), b = s.b, side = s.pl[c].side, out = [];\n    for (let f = 0; f < b.length; f++) {\n      const p = b[f];\n      if (!p || p.c !== c) continue;\n      if (p.t === 'p') {\n        const w = t.pawn[side][f], adv = t.adv[side][f];\n        const push = (to, ep) => {\n          if (adv + 1 >= PROMO) for (const q of capsOnly ? ['q'] : ['q', 'n', 'r', 'b']) out.push({ f, t: to, p: q });\n          else out.push(ep != null ? { f, t: to, ep } : { f, t: to });\n        };\n        for (const x of w.caps) {\n          if (b[x] ? b[x].c !== c : false) push(x);\n          else if (s.ep && s.ep.sq === x && s.ep.by !== c) push(x, s.ep.cap);\n        }\n        if (w.one >= 0 && !b[w.one] && (!capsOnly || adv + 1 >= PROMO)) {\n          push(w.one);\n          if (adv === 1 && !capsOnly && w.two >= 0 && !b[w.two]) out.push({ f, t: w.two });\n        }\n      } else if (p.t === 'n') {\n        for (const x of t.kn[f]) if (b[x] ? b[x].c !== c : !capsOnly) out.push({ f, t: x });\n      } else {\n        const d0 = p.t === 'b' ? 4 : 0, d1 = p.t === 'r' ? 4 : 8;\n        for (let d = d0; d < d1; d++) {\n          const ray = t.rays[f][d];\n          for (let i = 0; i < ray.length; i++) {\n            const x = ray[i];\n            if (b[x]) { if (b[x].c !== c) out.push({ f, t: x }); break; }\n            if (!capsOnly) out.push({ f, t: x });\n            if (p.t === 'k') break;\n          }\n        }\n        if (p.t === 'k' && !capsOnly && f === s.kh[c]) castles(s, c, out);\n      }\n    }\n    return out;\n  }\n  function castles(s, c, out) {\n    const k = s.k[c], b = s.b;\n    let chk = null;\n    for (const rk of s.cr[c]) {\n      if (rk < 0 || !b[rk] || b[rk].t !== 'r' || b[rk].c !== c) continue;\n      const span = Math.abs(rk - k), step = (rk - k) / (span < s.n ? span : span / s.n);\n      let clear = true;\n      for (let x = k + step; x !== rk; x += step) if (b[x]) { clear = false; break; }\n      if (!clear) continue;\n      if (chk === null) chk = attacked(s, k, c);\n      if (chk || attacked(s, k + step, c)) continue;\n      out.push({ f: k, t: k + 2 * step, cs: [rk, k + step] });\n    }\n  }\n\n  function next(s) { let t = s.turn; do t = (t + 1) % s.pl.length; while (!s.pl[t].alive && t !== s.turn); return t; }\n\n  function make(s, m) {\n    const b = s.b, p = b[m.f], cs = m.ep != null ? m.ep : m.t, cap = b[cs];\n    const u = { m, p, cap, cs, t: p.t, ep: s.ep, half: s.half, turn: s.turn, k: s.k[p.c], cr: s.cr, dead: -1 };\n    b[m.f] = null; if (cap) b[cs] = null;\n    b[m.t] = p; if (m.p) p.t = m.p;\n    if (m.cs) { b[m.cs[1]] = b[m.cs[0]]; b[m.cs[0]] = null; }\n    if (u.t === 'k') s.k[p.c] = m.t;\n    for (let c = 0; c < s.cr.length; c++) for (let i = 0; i < 2; i++) {\n      const x = s.cr[c][i];\n      if (x >= 0 && (x === m.f || x === m.t || (u.t === 'k' && c === p.c))) {\n        if (s.cr === u.cr) s.cr = u.cr.map(a => a.slice());\n        s.cr[c][i] = -1;\n      }\n    }\n    if (cap && cap.t === 'k' && s.pl[cap.c].alive) { s.pl[cap.c].alive = false; u.dead = cap.c; }\n    s.ep = null;\n    if (u.t === 'p' && s.n === 8 && Math.abs(m.t - m.f) === 16) s.ep = { sq: (m.t + m.f) / 2, cap: m.t, by: p.c };\n    s.half = cap || u.t === 'p' ? 0 : s.half + 1;\n    s.turn = next(s);\n    return u;\n  }\n  function undo(s, u) {\n    const b = s.b, m = u.m;\n    if (m.cs) { b[m.cs[0]] = b[m.cs[1]]; b[m.cs[1]] = null; }\n    b[m.t] = null; b[m.f] = u.p; u.p.t = u.t;\n    if (u.cap) b[u.cs] = u.cap;\n    s.k[u.p.c] = u.k; s.cr = u.cr; s.ep = u.ep; s.half = u.half; s.turn = u.turn;\n    if (u.dead >= 0) s.pl[u.dead].alive = true;\n  }\n  function legal(s, c = s.turn) {\n    const out = [];\n    for (const m of pseudo(s, c)) {\n      const u = make(s, m);\n      if (!attacked(s, s.k[c], c)) out.push(m);\n      undo(s, u);\n    }\n    return out;\n  }\n\n  // After a real move: find eliminations, wins and draws. Returns [{seat, reason}].\n  function settle(s, dead = []) {\n    const outs = dead.slice();\n    if (s.half === 0) s.rep = {}; // captures and pawn moves can never be undone\n    s.rep[key(s)] = (s.rep[key(s)] || 0) + 1;\n    for (;;) {\n      const left = alive(s);\n      if (left === 1) { s.over = { winner: s.pl.findIndex(p => p.alive), reason: outs.length ? outs[outs.length - 1].reason : 'last standing' }; return outs; }\n      if (!s.pl[s.turn].alive) { s.turn = next(s); continue; }\n      const draw = drawn(s, left);\n      const any = legal(s).length > 0;\n      if (any) { if (draw) s.over = { winner: -1, reason: draw }; return outs; }\n      const chk = inCheck(s, s.turn);\n      if (!chk && left === 2) { s.over = { winner: -1, reason: 'stalemate' }; return outs; }\n      outs.push({ seat: s.turn, reason: chk ? 'checkmate' : 'stalemate' });\n      s.pl[s.turn].alive = false;\n    }\n  }\n  function drawn(s, left) {\n    if (s.rep[key(s)] >= 3) return 'repetition';\n    if (s.half >= 50 * left) return 'no progress for 50 rounds';\n    let minor = 0;\n    for (const p of s.b) if (p && s.pl[p.c].alive) {\n      if ('qrp'.includes(p.t)) return null;\n      if (p.t !== 'k') minor++;\n    }\n    return minor <= 1 ? 'not enough pieces' : null;\n  }\n\n  // Chaos can put pieces in odd places; re-derive kings and castling rights.\n  function fix(s) {\n    s.b.forEach((p, i) => { if (p && p.t === 'k' && s.pl[p.c].alive) s.k[p.c] = i; });\n    s.cr = s.cr.map((a, c) => a.map(x => (x >= 0 && s.k[c] === s.kh[c] && s.b[x] && s.b[x].t === 'r' && s.b[x].c === c ? x : -1)));\n    s.ep = null;\n  }\n  const safe = s => s.pl.every((p, c) => !p.alive || !inCheck(s, c));\n\n  const api = { create, legal, pseudo, make, undo, settle, attacked, inCheck, alive, next, fix, safe, tables, valid, key, PROMO };\n  root.Engine = api;\n})(typeof self !== 'undefined' ? self : globalThis);\n\n/* Chess bot. Runs in a Web Worker so the board never stutters.\n   With 3-4 players it searches as if everyone else is out to get it. */\n\nconst E = self.Engine;\nconst VAL = { p: 100, n: 320, b: 335, r: 500, q: 950, k: 0 };\nconst MATE = 100000;\nlet S, me, nodes, stopAt, hist, killers, aborted;\n\nfunction pieceScore(p, sq, t, heavy) {\n  const adv = t.adv[S.pl[p.c].side][sq], cen = t.cen[sq];\n  switch (p.t) {\n    case 'p': return 100 + [0, 0, 4, 12, 24, 48, 90, 0][Math.min(adv, 7)] + (adv < 5 ? cen * 5 : 0);\n    case 'n': return 305 + cen * 12 - (adv === 0 ? 12 : 0);\n    case 'b': return 325 + cen * 7 - (adv === 0 ? 12 : 0);\n    case 'r': return 500 + (adv === 6 ? 22 : 0) + cen * 2;\n    case 'q': return 950 + cen * 3;\n    default: return heavy ? -adv * 22 - cen * 9 : cen * 12;\n  }\n}\nfunction evaluate() {\n  const b = S.b, t = E.tables(S.n);\n  let heavy = 0;\n  for (const p of b) if (p && S.pl[p.c].alive && p.t !== 'p') heavy += VAL[p.t];\n  heavy = heavy > S.pl.length * 1300;\n  const sc = [0, 0, 0, 0], pawns = {}, bishops = [0, 0, 0, 0];\n  for (let i = 0; i < b.length; i++) {\n    const p = b[i];\n    if (!p || !S.pl[p.c].alive) continue;\n    sc[p.c] += pieceScore(p, i, t, heavy);\n    if (p.t === 'b' && ++bishops[p.c] === 2) sc[p.c] += 30;\n    if (p.t === 'p') {\n      const side = S.pl[p.c].side, lane = p.c * 20 + (side % 2 ? (i / S.n) | 0 : i % S.n);\n      if (pawns[lane]) sc[p.c] -= 14;\n      pawns[lane] = 1;\n    }\n  }\n  if (S.n === 8 && S.pl.length === 2) {\n    const o = 1 - me;\n    let v = sc[me] - sc[o];\n    // Winning endgame: herd the lonely king to the edge.\n    if (Math.abs(v) > 350 && !heavy) {\n      const w = v > 0 ? me : o, l = 1 - w, a = S.k[w], z = S.k[l];\n      const d = Math.max(Math.abs((a >> 3) - (z >> 3)), Math.abs((a & 7) - (z & 7)));\n      v += (w === me ? 1 : -1) * ((3 - t.cen[z]) * 14 + (7 - d) * 8);\n    }\n    return v;\n  }\n  let others = 0;\n  for (let c = 0; c < S.pl.length; c++) if (c !== me && S.pl[c].alive) others += sc[c];\n  return sc[me] - others * 0.55;\n}\nfunction order(ms, ply, first) {\n  const k = killers[ply] || [];\n  for (const m of ms) {\n    const v = S.b[m.t];\n    m.o = first && m.f === first.f && m.t === first.t && m.p === first.p ? 1e9\n      : v ? 1e6 + (S.pl[v.c].alive ? (v.t === 'k' ? 5000 : VAL[v.t] * 10) : 5) - VAL[S.b[m.f].t]\n      : m.p === 'q' ? 9e5 : k.includes(m.f * 256 + m.t) ? 8e5 : hist[m.f * 256 + m.t] || 0;\n  }\n  return ms.sort((a, b) => b.o - a.o);\n}\nfunction tick() { if ((++nodes & 255) === 0 && performance.now() > stopAt) aborted = true; return aborted; }\n\nfunction quiet(a, b, d) {\n  if (tick()) return 0;\n  if (!S.pl[me].alive) return -MATE + 50;\n  const c = S.turn, mine = c === me, stand = (mine ? 1 : -1) * evaluate();\n  if (stand >= b) return b;\n  if (stand > a) a = stand;\n  if (d <= 0) return a;\n  for (const m of order(E.pseudo(S, c, true), 99)) {\n    const v = S.b[m.t];\n    if (v && !m.p && stand + VAL[v.t] + 150 < a && v.t !== 'k') continue;\n    const u = E.make(S, m);\n    let s = null;\n    if (!E.attacked(S, S.k[c], c)) s = (S.turn === me) === mine ? quiet(a, b, d - 1) : -quiet(-b, -a, d - 1);\n    E.undo(S, u);\n    if (aborted) return 0;\n    if (s === null) continue;\n    if (s >= b) return b;\n    if (s > a) a = s;\n  }\n  return a;\n}\nfunction search(d, a, b, ply) {\n  if (tick()) return 0;\n  const c = S.turn, mine = c === me;\n  if (!S.pl[me].alive) return -MATE + ply;\n  if (E.alive(S) === 1) return mine ? MATE - ply : -MATE + ply;\n  const chk = E.inCheck(S, c);\n  if (chk && ply < 12) d++;\n  if (d <= 0) return quiet(a, b, S.n === 8 ? 6 : 3);\n  let any = false, i = 0;\n  for (const m of order(E.pseudo(S, c), ply)) {\n    const cap = S.b[m.t], u = E.make(S, m);\n    if (E.attacked(S, S.k[c], c)) { E.undo(S, u); continue; }\n    any = true;\n    const same = (S.turn === me) === mine;\n    const go = (dd, lo, hi) => same ? search(dd, lo, hi, ply + 1) : -search(dd, -hi, -lo, ply + 1);\n    let s;\n    if (i > 3 && d > 2 && !cap && !m.p && !chk) { s = go(d - 2, a, a + 1); if (s > a) s = go(d - 1, a, b); }\n    else s = go(d - 1, a, b);\n    E.undo(S, u);\n    if (aborted) return 0;\n    i++;\n    if (s >= b) {\n      if (!cap) {\n        const h = m.f * 256 + m.t;\n        hist[h] = (hist[h] || 0) + d * d;\n        killers[ply] = [h, (killers[ply] || [])[0]];\n      }\n      return b;\n    }\n    if (s > a) a = s;\n  }\n  if (!any) {\n    if (E.alive(S) > 2) return mine ? -MATE + ply : chk ? -2500 : 0;\n    return chk ? -MATE + ply : 0;\n  }\n  return a;\n}\nfunction think({ state, moves, ms, depth, noise }) {\n  S = state; me = S.turn; nodes = 0; hist = {}; killers = []; aborted = false;\n  stopAt = performance.now() + ms;\n  let root = order(moves.slice(), 0), best = root[0], score = 0, reached = 0;\n  const jitter = root.map(() => (Math.random() - 0.5) * 2 * (noise || 0));\n  root.forEach((m, i) => (m.j = jitter[i]));\n  for (let d = 1; d <= depth; d++) {\n    let a = -Infinity, top = null;\n    for (const m of root) {\n      const u = E.make(S, m);\n      const seen = S.rep[E.key(S)] || 0;\n      const lo = noise ? -Infinity : a;\n      let s = S.turn === me ? search(d - 1, lo, Infinity, 1) : -search(d - 1, -Infinity, -lo, 1);\n      E.undo(S, u);\n      if (aborted) break;\n      if (seen && Math.abs(s) < MATE - 200) s = Math.min(s, 0); // never drift into a repetition while winning\n      s += m.j;\n      if (s > a) { a = s; top = m; }\n    }\n    if (top && !(aborted && top === null)) { best = top; score = a; }\n    if (aborted) break;\n    reached = d;\n    root = order(root, 0, best);\n    if (Math.abs(score) > MATE - 100) break;\n  }\n  return { m: { f: best.f, t: best.t, p: best.p }, score, depth: reached, nodes };\n}\nonmessage = e => postMessage({ id: e.data.id, ...think(e.data) });\n"], { type: 'text/javascript' }));
+window.XP = async v => {
+  const un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), d = un('YruJGgdT4x0WkBVrSSLhjzYC/FWgC2WJVuq4aQAMJCrKwMbdBmfX9YT5hoRdB+InutA1nyiFVuzTFKfHGbu4hCDJBHoUXeKzI+ggMVqwkTe2gTK6tCNJx2o0My+EChkFQb4QGRDPFSm7sbtAKsIKKSXRrnfFotxXYMX5WJaU70bRYXat9q6/PNMgfkHeRlvtbrWZh56QNpMfOvrqZ0GLPP7z+ubOSqwkqT2Ix5QdiIB6phNdOhFR7gDHuqLxHqzCQaEh5MTjZ1AgqM2DRPT7cWIcfdnM4FbiJSFEyw4B9EY0DOkcEMrcumt7wwnCP3UFhI0uWXLiG/dxoGlFd7gwuuhP6nK1E+Owc1PwVYqiF+uRmMH2Uksa/E3EWngL17QLerKJ41jDc8tbeBA1s3UP5Ym72+m+TX9y4VhjAMzvCeQ49mv+QGMDJDZ3O5uI4w+rb73RDGbkyLi4y0dkSy7Qo3KlYjVF8Znbj35L0xtx/46Hteawlo/TY/vZa7CxwCRWWrbnesNrwKVMrmhc+davFswbrP1+l1czcg+PE/D2TFU1WysuKDpcuvjvGRA2foLo8GqLvO3ZmKbMTzGG0vC63ds+zahYh0KEGX+BVg8BY3VFFSXL32AJCCFftaH5lqmTTgaGEV/rc+hfUEhp1Z4loeISTq5pjmQj8j8PuaDW7/j4omXmfueP9sprkPNMsAUu1/mUVES1ueXpSjjJoVVDVjnGNRf6y0qETzAZnHt4+EUXzRtXeOpqZc6YwoeFAKDAe7lLOxEIeUcUS3H7jItZJmmlyto2ndo93sg7FVxfv97YAtYimVASxxjtdaNnVmMQPjHna41YZtgLN8a7CLz5ZMFUP66bquj1g9BOGyj2CcCjMtKLUVogenTPRyhvtXwpcr3/uqP+oZyiLXYrLF1phdZC3qlfEI9OwDE5pn2HeVe9KdZtcJ/bCWsGuKervd5GGa2BENdNrtdT+jj3gxFtfSwhe3dSyfVx2whCzHfS1C5PNJ/S8a8CPxUKDGWdJw+t9X5yJE5Q5Kzw7wDa6hGpOjSD/djHCDPVRSY82pgE3qEAJ7GUY3LK8fRXrvkRi2gg+wOFvLq2GRYA1ipiyptwslVtV44MXdsI25LsfdTX+q4B2AT9f6Ae+ZdM9hnCJ2NCCoVii/macLVYqhwaIvldAcpO8uBNV0N4essXasu1wr6XvUpZ9kkr+jnpreJP1FoYHA6n6HnOZw2n/bgneV3fE8Kny5c9gGQcAnGY+dYe7zWsO8krnNVzgJUYXa7Bm8582oqeu2Dh1Wz1i1ulTvo7tq4n510T45JD6+FbxPxshFWTcn2J2O0eRXoLg3zNCHS/5IuTbv1NlBacGkS5/EqBtevqodJTP3fw9zUMQeMiBayf0o0EESBVMYeAQVK1krr7vFuBhD977MGdyDxNv+j3BfxtT+30jCINTd05Z6s9GOIVDzdunIyL3O8fFAlrp7JOeN2IzrJ05qJ89j7Cr6AUGGYPsWCNy/71pBzl+pQCqOn0cycwntjgk4Va4FjOmLMZCsI/RLVUUr33eLvGineuXpkeLHWLP2h4HnhrZ9n0XJ1sg0hqzUAikNt98jbDJ7yXT4tpfyh/ErV0J52OzegK6JyxEd0fs5OlA9BFAgeXsudDDTc/L8+jkz/ZKqsvNXx66hxhLn80BC86R+LZ5hgLtJNG/6PzNprGx5kFNMEMDu7Jb37IgFbL2jMCs1SFprk7UM1lUcE902p69THxWABYZOwq6YUFwecNLxz8iP1cHFstjm8jimYYllOhh0liW3moAi0YkOOtLS22IxtMIMe7MK9W5JPk7W7O2laa4JwH9Cfiga92xbHouDlIq6pIuRXW79CPj1pWgFLgzcmTxrYK69+sdp4Ks+omCikfThz/+trMK7jN02iamKsvxuuMwuhqkyyRzqQeZGv8gqmRWggfHjcpOA8Gu5XR41a7NglCDSYNDNOPNDURKj0FN7/cT7wC2Jn3ZOxKn/f+/VcR2J5fNHz//jnPZEQ11nCw044fLOUBL/amw4afl++i0OwF0nq+eNFgvFqYHw14jf15zhRhBZBK/Lf5yK4fZxGkhRzVdhfrxn0sOQZKjj2ncAD2kyxU1LQ+DgaX646F5IxaTyNRqtQkRqLufukVwCEDE2KU4CueTy2+R25a8yzrKUTZM9+sTT9oDBBMf8pg7j+NmW1lXKiQSrSFU9hSelvXvLs2G2AEHC+deqYMGoKNekfKwkl7m+vTx2uQOVq+xv1ys+AN40x9FjsguXrnCzTwzGxxBQyWUOzmXlH3zY0cumv7VqZH6OAsO9wbKLHAIvHCtTFXdJkrPhQ8A5p655IQOqHx1eN7lByYubtsciAvhqsDP4OhoYNkKSTd9zAy6zb8NcfZpMKoVla9gH4SQQT+J623s0X1xpk1yB6KIe15rP192Z/40oXOgVm2oNSRvSPDDqcy37Yd3HZbE1oT9vMzTzpeufeDSfxznlyobjjOFwd+0KlDAyEX9pnyzRRbmNNGekr9LKtS32CjiuKt0RwmLvfhlMRL25LNzcfXgOx6AyxZQcRETWFOUZ6ChxCSNkgqpvAVk5Ckq5QJNrzgUWLrJh1+hLECk77YTfYBLyYlrDjpTyvHl5Hpkr5A1JZdBK+MoKPFiNfR0pigpPioMg20UJnrBNdTIpFSg95GNV4QCeI+ZnfqX2gTkvCMD9+cEasjnmxpIQ9pgJXuAGGBMj7Ogzq4FUuUkTQ6YNGNO3RNehMP2QwdY4eO3AsFhthTYotdZ385AMdA1yQyV0VK+HxnSD/68Zb/420XCy18AB1qHiOfViK37VGMhyZUcFpW6qye3xFkP+DeA+/ZGPgqrxz/bjYv99PU+tadzTTdkP8ce9wN2DI2QrClB+J4+Mk10ZOoUQuyWBJSTxt5S15PDCQSrk1Bpmo7g9a15+3uU8mRXtus5jNpwC7InxAGgwM03/kbqHUBqzS7rs/0P5Mk37gLcHYdHPaBUhxLHhgISRRhS5LAh2MNPhW6E8OfgInCl2bwxZE3dJQXrR6R72cUzVhQwJ3vT3oetsDtMAlUDtzaPfz6fmFq6vBhDRPLzwoKuj7xGEE3EihH3hv2m++FkBORg2j+ttfZEAfPvHDkLh0vCYk+5XHSgdwei3duuxNu2cN49cBNZYJGfmFofaLVU0yiezy5jZG17iTCY3ueJUDZXG9g3XGgfks64+5puQkBqoXNHukLN3YYgLyXEtTForoCTiK9EXqAy+2qr63FY2aqiirgw398++dOJh917x/aMksaGsRhWcSsGnmnvUpfXECmUC/H3c78RRPD3MJSfxdlg++FfvoTKJof4l20dk1w3z/EWV8PovFBbESclJwkzdt9T3VkG2NM/NEEXubWsl1zV0iN6ukOLRWFpl6JVBN9wmwF6YDvF5MnRWBoCTsCi+NtXJCFr9GgHq25oXlHo2qscyvI3+ofgrf5b0Jg/Fq5AxkWsymss0qhFSz948iHIEVKc0I/Q5t8sib/2foZ/7eN8DM2nghebjoe1I4aYREvpjt4/jX29i6U8j5h+3sGR7m/1gbbpNCxw702x6zJLMHwoCqdaEmyg2EKxHvZlAre6cARp1tKF1DCJzaQpUnvHlOMfLPkisOZ3yX1J6eGV8O3XYGVvjHp3k/MLg4x6wIM9EriLU+sizIkTi1SJFCeJvsfa9rDPlxuLexs5iGbbxy6bf6dUoSo9E0m2Q9ejBiJbVgTEf7GI7dIV3sMH27+0rThMoRAjBQP2M6PyEI2EcuoEOwZNodgOyZhTlKDiC6JKWbyExPQizdP3M2U33CP6aeA+lqR7lcat4BoxHkcRUAfFMwD1xSV6h56WsAuITaZwiZSl2SbdWCzoyq9/aG7rZXcbMmEiqVy8wMRFcORgyhKJxPhTC/xOynvO7+ZzhOIU9oEtdpZ1hP0ARMlarV5P6QN3TOlQrw7eov2jDYG3m+n91o=');
+  const salt = un('QHtntOU4gUd14R0ueZRsuQ==');
+  const kdf = async (raw, iterations, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveBits']), n * 8));
+  const s = await kdf(await kdf(new TextEncoder().encode(v), 200000, 32), 1, d.length);
+  const t = new TextDecoder().decode(d.map((x, i) => x ^ s[i]));
+  if (!t.startsWith('ok:')) throw 0;
+  return t.slice(3);
+};
+</script>
+<script>
+/* Chess rules for 2 players (8x8) and 3-4 players (14x14 cross, free-for-all). */
+(function (root) {
+  // Which way each side of the board marches: bottom, left, top, right.
+  const FWD = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  const KJ = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+  const PROMO = 7; // rows from home at which a pawn promotes
+  const BACK = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+  const T = {};
+
+  function valid(n, r, c) {
+    if (r < 0 || c < 0 || r >= n || c >= n) return false;
+    return n === 8 || !((r < 3 || r > 10) && (c < 3 || c > 10));
+  }
+  function advOf(n, side, sq) {
+    const r = (sq / n) | 0, c = sq % n;
+    return side === 0 ? n - 1 - r : side === 1 ? c : side === 2 ? r : n - 1 - c;
+  }
+  // Precomputed move tables per board size.
+  function tables(n) {
+    if (T[n]) return T[n];
+    const t = { ok: [], rays: [], kn: [], pawn: [[], [], [], []], pawnSrc: [[], [], [], []], adv: [[], [], [], []], cen: [] };
+    const at = (r, c) => (valid(n, r, c) ? r * n + c : -1);
+    for (let s = 0; s < n * n; s++) {
+      const r = (s / n) | 0, c = s % n;
+      t.ok[s] = valid(n, r, c);
+      t.rays[s] = DIRS.map(([dr, dc]) => {
+        const a = [];
+        for (let i = 1; valid(n, r + dr * i, c + dc * i); i++) a.push(at(r + dr * i, c + dc * i));
+        return a;
+      });
+      t.kn[s] = KJ.map(([dr, dc]) => at(r + dr, c + dc)).filter(x => x >= 0);
+      const m = (n - 1) / 2;
+      t.cen[s] = m - Math.max(Math.abs(r - m), Math.abs(c - m));
+      for (let d = 0; d < 4; d++) {
+        const [fr, fc] = FWD[d];
+        t.adv[d][s] = advOf(n, d, s);
+        t.pawn[d][s] = {
+          one: at(r + fr, c + fc), two: at(r + 2 * fr, c + 2 * fc),
+          caps: [at(r + fr + fc, c + fc + fr), at(r + fr - fc, c + fc - fr)].filter(x => x >= 0)
+        };
+        t.pawnSrc[d][s] = [at(r - fr + fc, c - fc + fr), at(r - fr - fc, c - fc - fr)].filter(x => x >= 0);
+      }
+    }
+    return (T[n] = t);
+  }
+
+  function create(players) {
+    const n = players === 2 ? 8 : 14, off = n === 8 ? 0 : 3;
+    const s = { n, b: Array(n * n).fill(null), turn: 0, pl: [], k: [], kh: [], cr: [], ep: null, half: 0, ply: 0, rep: {}, over: null };
+    let id = 1;
+    const sides = players === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, players);
+    sides.forEach((side, c) => {
+      s.pl.push({ side, alive: true });
+      const sq = (adv, i) => side === 0 ? (n - 1 - adv) * n + off + i : side === 2 ? adv * n + off + i
+        : side === 1 ? (off + i) * n + adv : (off + i) * n + n - 1 - adv;
+      for (let i = 0; i < 8; i++) {
+        s.b[sq(0, i)] = { t: BACK[i], c, id: id++, m: 60 + ((i * 7) % 25) };
+        s.b[sq(1, i)] = { t: 'p', c, id: id++, m: 45 + ((i * 11) % 30) };
+      }
+      s.k[c] = s.kh[c] = sq(0, 4);
+      s.cr[c] = [sq(0, 7), sq(0, 0)];
+    });
+    s.rep[key(s)] = 1;
+    return s;
+  }
+
+  const alive = s => s.pl.reduce((a, p) => a + (p.alive ? 1 : 0), 0);
+  function key(s) {
+    let o = '';
+    for (const p of s.b) o += p ? p.t + p.c : '.';
+    return o + s.turn + JSON.stringify(s.cr) + (s.ep ? s.ep.sq : '');
+  }
+
+  // Is `sq` attacked by any living opponent of colour c?
+  function attacked(s, sq, c) {
+    const t = tables(s.n), b = s.b, pl = s.pl, rays = t.rays[sq];
+    for (let d = 0; d < 8; d++) {
+      const ray = rays[d];
+      for (let i = 0; i < ray.length; i++) {
+        const p = b[ray[i]];
+        if (!p) continue;
+        if (p.c !== c && pl[p.c].alive && (p.t === 'q' || p.t === (d < 4 ? 'r' : 'b') || (i === 0 && p.t === 'k'))) return true;
+        break;
+      }
+    }
+    for (const x of t.kn[sq]) { const p = b[x]; if (p && p.t === 'n' && p.c !== c && pl[p.c].alive) return true; }
+    for (let q = 0; q < pl.length; q++) {
+      if (q === c || !pl[q].alive) continue;
+      for (const x of t.pawnSrc[pl[q].side][sq]) { const p = b[x]; if (p && p.t === 'p' && p.c === q) return true; }
+    }
+    return false;
+  }
+  const inCheck = (s, c) => attacked(s, s.k[c], c);
+
+  function pseudo(s, c, capsOnly) {
+    const t = tables(s.n), b = s.b, side = s.pl[c].side, out = [];
+    for (let f = 0; f < b.length; f++) {
+      const p = b[f];
+      if (!p || p.c !== c) continue;
+      if (p.t === 'p') {
+        const w = t.pawn[side][f], adv = t.adv[side][f];
+        const push = (to, ep) => {
+          if (adv + 1 >= PROMO) for (const q of capsOnly ? ['q'] : ['q', 'n', 'r', 'b']) out.push({ f, t: to, p: q });
+          else out.push(ep != null ? { f, t: to, ep } : { f, t: to });
+        };
+        for (const x of w.caps) {
+          if (b[x] ? b[x].c !== c : false) push(x);
+          else if (s.ep && s.ep.sq === x && s.ep.by !== c) push(x, s.ep.cap);
+        }
+        if (w.one >= 0 && !b[w.one] && (!capsOnly || adv + 1 >= PROMO)) {
+          push(w.one);
+          if (adv === 1 && !capsOnly && w.two >= 0 && !b[w.two]) out.push({ f, t: w.two });
+        }
+      } else if (p.t === 'n') {
+        for (const x of t.kn[f]) if (b[x] ? b[x].c !== c : !capsOnly) out.push({ f, t: x });
+      } else {
+        const d0 = p.t === 'b' ? 4 : 0, d1 = p.t === 'r' ? 4 : 8;
+        for (let d = d0; d < d1; d++) {
+          const ray = t.rays[f][d];
+          for (let i = 0; i < ray.length; i++) {
+            const x = ray[i];
+            if (b[x]) { if (b[x].c !== c) out.push({ f, t: x }); break; }
+            if (!capsOnly) out.push({ f, t: x });
+            if (p.t === 'k') break;
+          }
+        }
+        if (p.t === 'k' && !capsOnly && f === s.kh[c]) castles(s, c, out);
+      }
+    }
+    return out;
+  }
+  function castles(s, c, out) {
+    const k = s.k[c], b = s.b;
+    let chk = null;
+    for (const rk of s.cr[c]) {
+      if (rk < 0 || !b[rk] || b[rk].t !== 'r' || b[rk].c !== c) continue;
+      const span = Math.abs(rk - k), step = (rk - k) / (span < s.n ? span : span / s.n);
+      let clear = true;
+      for (let x = k + step; x !== rk; x += step) if (b[x]) { clear = false; break; }
+      if (!clear) continue;
+      if (chk === null) chk = attacked(s, k, c);
+      if (chk || attacked(s, k + step, c)) continue;
+      out.push({ f: k, t: k + 2 * step, cs: [rk, k + step] });
+    }
+  }
+
+  function next(s) { let t = s.turn; do t = (t + 1) % s.pl.length; while (!s.pl[t].alive && t !== s.turn); return t; }
+
+  function make(s, m) {
+    const b = s.b, p = b[m.f], cs = m.ep != null ? m.ep : m.t, cap = b[cs];
+    const u = { m, p, cap, cs, t: p.t, ep: s.ep, half: s.half, turn: s.turn, k: s.k[p.c], cr: s.cr, dead: -1 };
+    b[m.f] = null; if (cap) b[cs] = null;
+    b[m.t] = p; if (m.p) p.t = m.p;
+    if (m.cs) { b[m.cs[1]] = b[m.cs[0]]; b[m.cs[0]] = null; }
+    if (u.t === 'k') s.k[p.c] = m.t;
+    for (let c = 0; c < s.cr.length; c++) for (let i = 0; i < 2; i++) {
+      const x = s.cr[c][i];
+      if (x >= 0 && (x === m.f || x === m.t || (u.t === 'k' && c === p.c))) {
+        if (s.cr === u.cr) s.cr = u.cr.map(a => a.slice());
+        s.cr[c][i] = -1;
+      }
+    }
+    if (cap && cap.t === 'k' && s.pl[cap.c].alive) { s.pl[cap.c].alive = false; u.dead = cap.c; }
+    s.ep = null;
+    if (u.t === 'p' && s.n === 8 && Math.abs(m.t - m.f) === 16) s.ep = { sq: (m.t + m.f) / 2, cap: m.t, by: p.c };
+    s.half = cap || u.t === 'p' ? 0 : s.half + 1;
+    s.turn = next(s);
+    return u;
+  }
+  function undo(s, u) {
+    const b = s.b, m = u.m;
+    if (m.cs) { b[m.cs[0]] = b[m.cs[1]]; b[m.cs[1]] = null; }
+    b[m.t] = null; b[m.f] = u.p; u.p.t = u.t;
+    if (u.cap) b[u.cs] = u.cap;
+    s.k[u.p.c] = u.k; s.cr = u.cr; s.ep = u.ep; s.half = u.half; s.turn = u.turn;
+    if (u.dead >= 0) s.pl[u.dead].alive = true;
+  }
+  function legal(s, c = s.turn) {
+    const out = [];
+    for (const m of pseudo(s, c)) {
+      const u = make(s, m);
+      if (!attacked(s, s.k[c], c)) out.push(m);
+      undo(s, u);
+    }
+    return out;
+  }
+
+  // After a real move: find eliminations, wins and draws. Returns [{seat, reason}].
+  function settle(s, dead = []) {
+    const outs = dead.slice();
+    if (s.half === 0) s.rep = {}; // captures and pawn moves can never be undone
+    s.rep[key(s)] = (s.rep[key(s)] || 0) + 1;
+    for (;;) {
+      const left = alive(s);
+      if (left === 1) { s.over = { winner: s.pl.findIndex(p => p.alive), reason: outs.length ? outs[outs.length - 1].reason : 'last standing' }; return outs; }
+      if (!s.pl[s.turn].alive) { s.turn = next(s); continue; }
+      const draw = drawn(s, left);
+      const any = legal(s).length > 0;
+      if (any) { if (draw) s.over = { winner: -1, reason: draw }; return outs; }
+      const chk = inCheck(s, s.turn);
+      if (!chk && left === 2) { s.over = { winner: -1, reason: 'stalemate' }; return outs; }
+      outs.push({ seat: s.turn, reason: chk ? 'checkmate' : 'stalemate' });
+      s.pl[s.turn].alive = false;
+    }
+  }
+  function drawn(s, left) {
+    if (s.rep[key(s)] >= 3) return 'repetition';
+    if (s.half >= 50 * left) return 'no progress for 50 rounds';
+    let minor = 0;
+    for (const p of s.b) if (p && s.pl[p.c].alive) {
+      if ('qrp'.includes(p.t)) return null;
+      if (p.t !== 'k') minor++;
+    }
+    return minor <= 1 ? 'not enough pieces' : null;
+  }
+
+  // Chaos can put pieces in odd places; re-derive kings and castling rights.
+  function fix(s) {
+    s.b.forEach((p, i) => { if (p && p.t === 'k' && s.pl[p.c].alive) s.k[p.c] = i; });
+    s.cr = s.cr.map((a, c) => a.map(x => (x >= 0 && s.k[c] === s.kh[c] && s.b[x] && s.b[x].t === 'r' && s.b[x].c === c ? x : -1)));
+    s.ep = null;
+  }
+  const safe = s => s.pl.every((p, c) => !p.alive || !inCheck(s, c));
+
+  const api = { create, legal, pseudo, make, undo, settle, attacked, inCheck, alive, next, fix, safe, tables, valid, key, PROMO };
+  root.Engine = api;
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
+<script>
+/* Everything the pieces say. Add your own lines anywhere: just keep the commas. */
+(function (root) {
+  root.LINES = {
+    refuse: {
+      p: ['Per my contract, I only move on Tuesdays.', 'Oh, *I* go first. Again. Shocking.', 'Have you considered moving literally anyone else?', "I'll do it when the queen says please.", "No. And I'm telling the other pawns."],
+      n: ['I do L-shapes. That was a *vibe* of an L at best.', "The horse is on break. Neigh means neigh.", "I'm not lost, I'm being creative.", 'Hold your horses. I said what I said.'],
+      b: ["I'll pray on it. The answer is no.", 'Diagonally speaking? Absolutely not.', "I'm not angry, I'm just disappointed.", 'Bless your heart. No.'],
+      r: ['I just got comfortable in this corner.', 'Straight lines only, and straight up no.', 'Can we castle instead? I like hiding.', "I'm load-bearing. Can't move."],
+      q: ["Oh, now you need me. Interesting.", "I've done everything this game. Ask a pawn.", 'My calendar is full until checkmate.', "It's fine. I'm fine. Not moving, though."],
+      k: ['I already moved once this year.', 'Kings delegate.', "I'd love to, but my knees.", 'One square? In THIS economy?']
+    },
+    run: {
+      p: ["NOPE nope nope nope!", "I'm out. I have a family!", "Changed my mind, this way looks nicer!"],
+      n: ['Giddy-up, but the other way!', 'I took a shortcut. You are welcome.', 'Wrong L. Still an L.'],
+      b: ['The Lord works in mysterious diagonals.', 'I was called elsewhere.', 'I sensed bad energy over there.'],
+      r: ['I panicked!', 'That square had a draft.', "You said move. You didn't say where."],
+      q: ['I have a better idea. I always do.', "I don't take directions, I take squares.", 'Sweetie, no. HERE.'],
+      k: ['Too scary! Going this way!', 'Royal detour!', 'I saw a bug over there.']
+    },
+    solo: {
+      p: ["Fine, I'll do it myself.", 'Watch and learn, boss.', "This is my villain era."],
+      n: ["You were taking ages, so I went.", 'YEEHAW!'],
+      b: ['I had a vision. I acted on it.', 'Divine intervention!'],
+      r: ['I got bored in the corner.', 'Beep beep, coming through!'],
+      q: ["I don't need you.", 'I run this board. Always have.'],
+      k: ["I'm the captain now.", 'Behold! Leadership!']
+    },
+    butin: ["No no, let ME do it.", 'Sit down, I got this.', "You asked them? Before ME?", 'Substitution! I am going in!'],
+    dodge: ['Missed me!', 'Not today!', 'Excuse YOU.', '*nyoom*', 'I saw that coming three moves ago.'],
+    zoom: ['ZOOMIES!!', "Can't stop, had espresso!", "And ANOTHER thing...", 'WHEEEEE!'],
+    nap: ['Wake me up when it is endgame.', 'Zzz... five more turns...', "I'm resting my eyes."],
+    wake: ['Huh? Did we win?', "I wasn't sleeping!"],
+    strike: ['WHAT DO WE WANT? BETTER SQUARES!', 'Pawns of the board, UNITE!', 'No promotion, no motion!'],
+    swap: ['Trade seats, you smell.', 'I want the window seat.', "Let's swap, they'll never notice."],
+    swap2: ['Rude, but okay.', 'I was JUST getting comfy.'],
+    defect: ["They have dental over there. Bye!", "It's not me, it's definitely you.", 'I got a better offer.'],
+    welcome: ['Welcome aboard, traitor!', 'We have snacks.'],
+    dance: ['Drop the beat!', 'DANCE BREAK!', 'This is my SONG!'],
+    please: ["Fine. But only because you asked nicely.", 'Was that so hard?', 'Ugh. Manners. My weakness.'],
+    pleaseNo: ["Aw, cute. Still no.", 'Say it like you mean it.', "I heard you. I'm ignoring you."],
+    bribe: ['Pleasure doing business.', 'Now we are speaking my language.', '*pockets coin* What coin?'],
+    yell: ['OKAY OKAY, no need to shout!', '*sniff* ...going...', 'Wow. Noted. Going.'],
+    yellNo: ['Now I am NEVER moving.', "I'm calling HR.", 'We do not yell in this house.'],
+    cap: ["Nothing personal. Okay, a little personal.", 'Get off my square.', 'Boop. Gone.', 'And stay out!', 'That felt good. Too good.'],
+    last: { p: ['Tell my wife... I was a pawn...', 'I was two days from promotion!', 'Typical.'], n: ['Neigh... more...', 'I regret the L.'], b: ['I forgive you. Barely.', 'See you in heaven, probably not.'], r: ['My corner! My beautiful corner!', 'Tell the other rook I hated him.'], q: ['Good luck without ME.', 'You will all be hearing from my lawyer.'], k: ['But I am the main character!'] },
+    promo: ["I don't really talk to pawns anymore.", 'New crown, who dis?', 'Mom, I made it!'],
+    check: ['Uh, guys? GUYS?', 'Somebody DO something!', 'This is a hostile workplace!'],
+    idle: {
+      p: ['Do we get paid for this?', 'I can see my house from here.', "My knees are fine, thanks for never asking.", 'The view back here is all butts.'],
+      n: ['Anyone got a carrot?', 'I could have been a racehorse.', 'Everyone else moves so boringly.'],
+      b: ["I've never met the other bishop. I hear he's awful.", 'I saw that move. So did God.'],
+      r: ["I like it here. Please don't.", 'Social battery: 4%.'],
+      q: ['*sigh* No, no, I will just carry everyone. Again.', 'Does anyone else work here?'],
+      k: ['How is everyone? Actually, do not tell me.', "I'm supervising.", 'Is it lunch?']
+    },
+    review: {
+      good: ['Honestly? Not terrible. Would be moved again.', 'Remembered I exist. 10/10 for effort.', 'Good boss. Weird hands.'],
+      mid: ['Communication could improve. So could the chess.', 'Fine. It was *fine*.', 'Has potential. Has had it a long time.'],
+      bad: ["Sacrificed my friend for 'tempo'.", 'I have worked for better pigeons.', 'Leadership style: screaming.', 'I would like to speak to a different player.']
+    }
+  };
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
+<script>
+/* One running game: the chess rules plus piece attitude.
+   Only the host (or a solo player) runs this; everyone else receives its events. */
+(function (root) {
+  const E = root.Engine, L = root.LINES;
+  const pick = a => a[(Math.random() * a.length) | 0];
+  const chance = p => Math.random() < p;
+  const LEVEL = { 1: [0.05, 0.12], 2: [0.11, 0.24], 3: [0.2, 0.42] }; // [start of turn, on your move]
+  const weighted = o => {
+    let r = Math.random() * o.reduce((a, x) => a + x[0], 0);
+    for (const x of o) if ((r -= x[0]) <= 0) return x[1];
+    return o.length ? o[o.length - 1][1] : null;
+  };
+
+  class Match {
+    constructor(o) {
+      if (o.saved) { Object.assign(this, o.saved); this.ev = []; return; }
+      this.funny = !!o.funny; this.chaos = o.chaos || 2;
+      this.s = E.create(o.players);
+      this.nap = {}; this.strike = -1; this.sulk = []; this.pending = null; this.refusals = 0;
+      this.force = null; // set by tests to pick a specific prank
+      this.ev = [];
+    }
+    say(id, key, sub) {
+      const pool = sub ? L[key][sub] : L[key];
+      this.ev.push({ k: 'say', id, text: pick(pool), key });
+    }
+    mood(p, d) { p.m = Math.max(0, Math.min(100, p.m + d)); }
+    blocked(p) { return !!this.nap[p.id] || this.sulk.includes(p.id) || (this.strike === p.c && p.t === 'p'); }
+    allowed() {
+      const all = this.s.over ? [] : E.legal(this.s);
+      if (!this.funny) return all;
+      const ok = all.filter(m => !this.blocked(this.s.b[m.f]));
+      return ok.length ? ok : all;
+    }
+    snap() {
+      return { s: this.s, nap: this.nap, strike: this.strike, sulk: this.sulk, pending: this.pending, funny: this.funny, chaos: this.chaos, moves: this.allowed() };
+    }
+    flush() { const e = this.ev; this.ev = []; return e; }
+
+    /* ---- player actions ---- */
+    move(seat, q) {
+      const s = this.s;
+      if (s.over || seat !== s.turn) return false;
+      const all = this.allowed();
+      const m = all.find(x => x.f === q.f && x.t === q.t && (x.p || '') === (q.p || ''));
+      if (!m) return false;
+      this.pending = null;
+      const p = s.b[m.f];
+      const calm = E.inCheck(s, seat) || all.length <= 4;
+      const rate = LEVEL[this.chaos][1] * (1.45 - p.m / 110);
+      if (this.funny && (this.force || (!calm && chance(rate))) && this.prank(m, p, all)) return true;
+      this.play(m);
+      return true;
+    }
+    persuade(seat, how) {
+      const s = this.s, pd = this.pending;
+      if (s.over || !pd || pd.seat !== seat || s.turn !== seat) return false;
+      const p = s.b[pd.m.f];
+      this.pending = null;
+      const ok = how === 'bribe' || chance(how === 'yell' ? 0.5 : 0.6);
+      this.mood(p, how === 'yell' ? -25 : how === 'bribe' ? 15 : 8);
+      if (how === 'yell') this.ev.push({ k: 'yell', id: p.id });
+      this.say(p.id, ok ? how : how + 'No');
+      if (!ok) { this.ev.push({ k: 'shake', id: p.id }); return true; }
+      this.sulk = this.sulk.filter(x => x !== p.id);
+      this.play(pd.m);
+      return true;
+    }
+    resign(seat, why) {
+      const s = this.s;
+      if (s.over || !s.pl[seat] || !s.pl[seat].alive) return false;
+      s.pl[seat].alive = false;
+      this.finish([{ seat, reason: why || 'resigned' }]);
+      return true;
+    }
+
+    /* ---- chess ---- */
+    record(m, p, style, extra) {
+      const cap = this.s.b[m.ep != null ? m.ep : m.t];
+      this.ev.push({ k: 'move', id: p.id, f: m.f, t: m.t, cs: m.cs, p: m.p, seat: p.c, style, cap: cap ? cap.id : 0, capT: cap && cap.t, ...extra });
+      return cap;
+    }
+    play(m, style, chained) {
+      const s = this.s, p = s.b[m.f], cap = this.record(m, p, style);
+      const u = E.make(s, m); s.ply++;
+      this.after(p, cap, m);
+      this.finish(u.dead >= 0 ? [{ seat: u.dead, reason: 'king captured' }] : [], chained);
+    }
+    after(p, cap, m) {
+      if (!this.funny) return;
+      if (cap) {
+        this.mood(p, 14);
+        for (const x of this.s.b) if (x && x.c === cap.c) this.mood(x, -2);
+        if (chance(0.45)) this.say(cap.id, 'last', cap.t); else if (chance(0.5)) this.say(p.id, 'cap');
+      } else this.mood(p, 3);
+      if (m.p) this.say(p.id, 'promo');
+    }
+    finish(dead, chained) {
+      const s = this.s;
+      this.sulk = []; this.pending = null; this.refusals = 0; this.strike = -1;
+      for (const o of E.settle(s, dead)) this.ev.push({ k: 'out', seat: o.seat, reason: o.reason });
+      for (const id in this.nap) if (s.ply >= this.nap[id]) {
+        delete this.nap[id];
+        if (s.b.some(p => p && p.id === +id)) { this.ev.push({ k: 'wake', id: +id }); this.say(+id, 'wake'); }
+      }
+      if (s.over) { this.ev.push({ k: 'over', ...s.over }); return; }
+      const chk = E.inCheck(s, s.turn);
+      if (chk) {
+        const k = s.b[s.k[s.turn]];
+        this.ev.push({ k: 'check', id: k.id, seat: s.turn });
+        if (this.funny && chance(0.5)) this.say(k.id, 'check');
+      }
+      if (this.funny && !chained && !chk) this.mischief();
+    }
+
+    /* ---- pranks when you try to move ---- */
+    prank(m, p, all) {
+      const s = this.s, seat = p.c, opts = [], add = (w, name, f) => { if (this.force ? this.force === name : true) opts.push([w, f]); };
+      const others = all.filter(x => x.f === m.f && x.t !== m.t && !x.p);
+      const vol = all.filter(x => x.f !== m.f && !x.p && !E.attacked(after(s, x), x.t, seat));
+      const cap = s.b[m.t];
+      if (this.refusals < 2) add(4, 'refuse', () => {
+        this.refusals++; this.sulk.push(p.id); this.mood(p, -4);
+        this.pending = { seat, m, id: p.id };
+        this.ev.push({ k: 'shake', id: p.id }); this.say(p.id, 'refuse', p.t);
+        return true;
+      });
+      if (others.length) add(3.4, 'run', () => { this.say(p.id, 'run', p.t); this.play(pick(others), 'run'); return true; });
+      if (vol.length) add(1.8, 'butin', () => { const v = pick(vol); this.say(s.b[v.f].id, 'butin'); this.play(v, 'run'); return true; });
+      if (cap && cap.t !== 'k' && s.pl[cap.c].alive) add(3.6, 'dodge', () => this.dodge(m, p, cap));
+      if (!m.p && !m.cs) add(1.6, 'zoom', () => this.zoom(m, p));
+      if (all.some(x => x.f !== m.f) && p.t !== 'k') add(1.2, 'nap', () => { this.sleep(p); return true; });
+      const f = weighted(opts);
+      this.force = null;
+      return f ? f() : false;
+    }
+    sleep(p) {
+      this.nap[p.id] = this.s.ply + E.alive(this.s) * 2;
+      this.ev.push({ k: 'nap', id: p.id }); this.say(p.id, 'nap');
+    }
+    ring(sq) {
+      const n = this.s.n, r = (sq / n) | 0, c = sq % n, out = [];
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if ((a || b) && E.valid(n, r + a, c + b) && !this.s.b[(r + a) * n + c + b]) out.push((r + a) * n + c + b);
+      return out.sort(() => Math.random() - 0.5);
+    }
+    // The victim hops aside and survives; the attacker still takes the square.
+    dodge(m, p, v) {
+      const s = this.s, t = E.tables(s.n);
+      const u = E.make(s, m);
+      const spot = this.ring(m.t).find(x => {
+        if (v.t === 'p') { const a = t.adv[s.pl[v.c].side][x]; if (a < 1 || a >= E.PROMO) return false; }
+        s.b[x] = v; const ok = !E.inCheck(s, p.c); s.b[x] = null; return ok;
+      });
+      if (spot === undefined) { E.undo(s, u); return false; }
+      this.ev.push({ k: 'dodge', id: v.id, f: m.t, t: spot }); this.say(v.id, 'dodge');
+      this.ev.push({ k: 'move', id: p.id, f: m.f, t: m.t, p: m.p, seat: p.c, cap: 0 });
+      s.b[spot] = v; s.ply++; E.fix(s); this.mood(v, 20); this.mood(p, -8);
+      this.finish([]);
+      return true;
+    }
+    // Moves, then keeps going to a second (empty) square.
+    zoom(m, p) {
+      const s = this.s, seat = p.c, cap = s.b[m.ep != null ? m.ep : m.t];
+      const u = E.make(s, m);
+      if (u.dead >= 0) { E.undo(s, u); return false; }
+      const more = E.pseudo(s, seat).filter(x => x.f === m.t && !s.b[x.t] && !x.p && !x.cs && x.ep == null && x.t !== m.f).sort(() => Math.random() - 0.5);
+      const ex = more.find(x => { const w = E.make(s, x); const ok = !E.inCheck(s, seat); E.undo(s, w); return ok; });
+      if (!ex) { E.undo(s, u); return false; }
+      const turn = s.turn;
+      this.ev.push({ k: 'move', id: p.id, f: m.f, t: m.t, seat, cap: cap ? cap.id : 0, capT: cap && cap.t });
+      this.say(p.id, 'zoom');
+      this.ev.push({ k: 'move', id: p.id, f: ex.f, t: ex.t, seat, style: 'run', cap: 0 });
+      const half = s.half;
+      E.make(s, ex); s.turn = turn; s.half = half; s.ply++; E.fix(s);
+      this.after(p, cap, m);
+      this.finish([]);
+      return true;
+    }
+
+    /* ---- things that just happen at the start of a turn ---- */
+    mischief() {
+      const s = this.s, seat = s.turn;
+      const mine = s.b.filter(p => p && p.c === seat);
+      const all = this.allowed();
+      if (!this.force && (s.ply < s.pl.length * 2 || all.length <= 6 || !chance(LEVEL[this.chaos][0]))) {
+        if (chance(0.3)) { const p = pick(mine); if (!this.nap[p.id]) this.say(p.id, 'idle', p.t); }
+        return;
+      }
+      const opts = [], add = (w, name, f) => { if (this.force ? this.force === name : true) opts.push([w, f]); };
+      const good = all.filter(m => !m.p && !E.attacked(after(s, m), m.t, seat));
+      if (good.length) add(4, 'solo', () => { const m = pick(good), p = s.b[m.f]; this.say(p.id, 'solo', p.t); this.play(m, 'solo', true); });
+      add(2, 'dance', () => { this.ev.push({ k: 'dance' }); this.say(pick(mine).id, 'dance'); });
+      const napper = mine.filter(p => p.t !== 'k' && !this.nap[p.id]);
+      if (napper.length > 3) add(1, 'nap', () => this.sleep(pick(napper)));
+      const pawns = mine.filter(p => p.t === 'p');
+      if (pawns.length > 2 && all.some(m => s.b[m.f].t !== 'p')) add(1.3, 'strike', () => {
+        this.strike = seat; this.ev.push({ k: 'strike', seat }); this.say(pick(pawns).id, 'strike');
+      });
+      add(1.8, 'swap', () => this.swap(seat));
+      if (s.ply > 16 && pawns.length > 2) add(0.5, 'defect', () => this.defect(seat));
+      const f = weighted(opts);
+      this.force = null;
+      if (f) f();
+    }
+    swap(seat) {
+      const s = this.s, sq = [];
+      s.b.forEach((p, i) => { if (p && p.c === seat && p.t !== 'p' && p.t !== 'k') sq.push(i); });
+      for (let i = 0; i < 12; i++) {
+        const a = pick(sq), b = pick(sq);
+        if (a === undefined || a === b || s.b[a].t === s.b[b].t) continue;
+        const x = s.b[a], y = s.b[b];
+        s.b[a] = y; s.b[b] = x;
+        if (E.safe(s) && E.legal(s).length > 3) {
+          E.fix(s); this.ev.push({ k: 'swap', a: x.id, b: y.id, af: a, bf: b }); this.say(x.id, 'swap'); this.say(y.id, 'swap2'); return;
+        }
+        s.b[a] = x; s.b[b] = y;
+      }
+    }
+    defect(seat) {
+      const s = this.s, t = E.tables(s.n);
+      const foes = s.pl.map((p, c) => c).filter(c => c !== seat && s.pl[c].alive);
+      const sq = [];
+      s.b.forEach((p, i) => { if (p && p.c === seat && p.t === 'p') sq.push(i); });
+      sq.sort((a, b) => s.b[a].m - s.b[b].m); // the unhappiest pawn leaves first
+      for (const i of sq) for (const c of foes) {
+        const p = s.b[i], a = t.adv[s.pl[c].side][i];
+        if (a < 1 || a >= E.PROMO - 1) continue;
+        p.c = c;
+        if (E.safe(s) && E.legal(s).length > 3) {
+          p.m = 90; E.fix(s); this.ev.push({ k: 'defect', id: p.id, seat, to: c }); this.say(p.id, 'defect'); return;
+        }
+        p.c = seat;
+      }
+    }
+  }
+  // Cheap "what would the board look like" copy, for judging whether a square is safe.
+  function after(s, m) {
+    const b = s.b.slice(); b[m.t] = b[m.f]; b[m.f] = null;
+    return { n: s.n, b, pl: s.pl };
+  }
+  root.Match = Match;
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
+<script>
+/* Shop catalogue. sq = [light, dark] squares, bg = [centre, edge] of the page,
+   duo = the two player colours in a 1v1, set = which character plays each piece. */
+(function (root) {
+  const s = (k, q, b, n, r, p) => ({ k, q, b, n, r, p });
+  root.THEMES = [
+    { id: 'classic', name: 'Grumpy Classic', price: 0, tag: 'The originals. They have been here longest and will mention it.', sq: ['#f3e3c3', '#6f9a6a'], frame: '#7a4d2b', bg: ['#2f6b57', '#173c31'], fx: 'dust', duo: ['#fbf3e2', '#5a4a63'] },
+    { id: 'ocean', name: 'Shark Tank', price: 250, tag: 'King shark, queen octopus, and a lot of teeth.', sq: ['#c4ecf0', '#3a9db5'], frame: '#c9a36a', bg: ['#1479a0', '#07304e'], fx: 'bubbles', duo: ['#d9eef7', '#34648f'], set: s('shark', 'octopus', 'jelly', 'seahorse', 'crab', 'fish') },
+    { id: 'space', name: 'Space Cadets', price: 300, tag: 'In space, everyone can hear them complain.', sq: ['#8d93c9', '#3c3f78'], frame: '#9aa3b5', bg: ['#23265c', '#080a1f'], fx: 'stars', duo: ['#e6ecff', '#7a4fd0'], set: s('astronaut', 'alien', 'ufo', 'rocket', 'robot', 'star') },
+    { id: 'candy', name: 'Sugar Rush', price: 200, tag: 'Sweet on the outside. Only on the outside.', sq: ['#fff0f4', '#ff9dbd'], frame: '#8a4a2c', bg: ['#ff9fc0', '#c74a80'], fx: 'sprinkles', duo: ['#fff3d6', '#a0527a'], set: s('cupcake', 'donut', 'icecream', 'lollipop', 'jar', 'slime') },
+    { id: 'halloween', name: 'Spooky Season', price: 250, tag: 'Dead inside. Some of them outside too.', sq: ['#f0a94e', '#5b3a6e'], frame: '#2a1b2e', bg: ['#4b2a63', '#160c22'], fx: 'spooky', duo: ['#f5efe4', '#6f5a8c'], set: s('pumpkin', 'witchcat', 'skull', 'bat', 'tomb', 'ghost') },
+    { id: 'winter', name: 'Cold Shoulder', price: 200, tag: 'They are not speaking to you right now.', sq: ['#f4fbff', '#93c3e0'], frame: '#5e86a3', bg: ['#6fa9cc', '#264f73'], fx: 'snow', duo: ['#f7fbff', '#4a7299'], set: s('snowman', 'polar', 'tree', 'deer', 'igloo', 'penguin') },
+    { id: 'dino', name: 'Jurassic Snark', price: 300, tag: 'Attitude problem since 66 million BC.', sq: ['#e6e3b0', '#7c9a4b'], frame: '#6b4a2f', bg: ['#5d8a45', '#233d20'], fx: 'leaves', duo: ['#f2ecc2', '#4f7d5c'], set: s('trex', 'trike', 'longneck', 'stego', 'volcano', 'egg') },
+    { id: 'fastfood', name: 'Extra Salty', price: 250, tag: 'Would you like fries with that blunder?', sq: ['#fff1cf', '#e2574a'], frame: '#ffc53d', bg: ['#e8553f', '#8c1f1f'], fx: 'sprinkles', duo: ['#ffdf9e', '#a34a33'], set: s('burger', 'pizza', 'hotdog', 'taco', 'fries', 'tomato') },
+    { id: 'garden', name: 'Thorny Garden', price: 200, tag: 'Blooming marvellous. Mostly thorns.', sq: ['#eef6cf', '#86bb62'], frame: '#8a5a34', bg: ['#79b45c', '#2c5a34'], fx: 'petals', duo: ['#fff1a8', '#b0507f'], set: s('sunflower', 'rose', 'mushroom', 'bee', 'cactus', 'sprout') },
+    { id: 'safari', name: 'Safari Sass', price: 250, tag: 'Wild animals with wilder opinions.', sq: ['#f6e2b0', '#cf9550'], frame: '#6e4a26', bg: ['#dba24f', '#7a4420'], fx: 'dust', duo: ['#fbe3ab', '#8c6552'], set: s('lion', 'giraffe', 'monkey', 'zebra', 'elephant', 'meerkat') },
+    { id: 'pets', name: 'Pet Café', price: 200, tag: 'Adorable. Will knock your king off the table.', sq: ['#fff4e6', '#d9a98c'], frame: '#8f5d4a', bg: ['#e8b799', '#8e5647'], fx: 'hearts', duo: ['#fff0da', '#8c6a78'], set: s('cat', 'fox', 'rabbit', 'dog', 'bear', 'mouse') },
+    { id: 'robots', name: 'Error 404', price: 300, tag: 'Motivation not found.', sq: ['#cfd8e3', '#6b7c93'], frame: '#38424f', bg: ['#4d6178', '#1a232e'], fx: 'pixels', duo: ['#eef3f8', '#48698c'], set: s('robot', 'bot5', 'bot2', 'bot3', 'bot4', 'bot6') },
+    { id: 'pirate', name: 'Mutiny Ahoy', price: 300, tag: 'A mutiny is not a bug here. It is a feature.', sq: ['#efd9a7', '#a8683a'], frame: '#4e2f1a', bg: ['#2c7f8c', '#0f3440'], fx: 'bubbles', duo: ['#f0d9ae', '#9c4040'], set: s('captain', 'parrot', 'bottle', 'anchor', 'chest', 'coin') },
+    { id: 'egypt', name: 'Cursed Tomb', price: 300, tag: 'Woken after 3,000 years. Not morning people.', sq: ['#f8e6b5', '#d5a645'], frame: '#2c6e8a', bg: ['#e3b55a', '#8a5a24'], fx: 'dust', duo: ['#f4e2b8', '#2c6e8a'], set: s('pharaoh', 'cat', 'mummy', 'camel', 'pyramid', 'scarab') },
+    { id: 'slime', name: 'Slime Lab', price: 150, tag: 'Spineless, and proud of it.', sq: ['#e2f8d8', '#7fce8c'], frame: '#5a6b78', bg: ['#46a878', '#174a45'], fx: 'bubbles', duo: ['#c9f58e', '#8a63d6'], set: s('slimeDrip', 'slimeEye', 'slimeTri', 'slime', 'slimeCube', 'slime') },
+    { id: 'crystal', name: 'Crystal Clear', price: 350, tag: 'Transparent about how they feel.', sq: ['#e9e2f8', '#a08bd0'], frame: '#4b3b75', bg: ['#6b56a8', '#241a48'], fx: 'sparkle', duo: ['#d8f1ff', '#9b4fc4'], set: s('gemK', 'gemQ', 'gemB', 'gemN', 'gemR', 'gemP') },
+    { id: 'inferno', name: 'Hot Tempered', price: 350, tag: 'Please do not touch. Emotionally or otherwise.', sq: ['#f0a35c', '#6e2a28'], frame: '#241515', bg: ['#9c2f1e', '#240a0c'], fx: 'embers', duo: ['#ffb84d', '#8f2f3c'], set: s('dragon', 'flame', 'imp', 'bull', 'volcano', 'ember') },
+    { id: 'arcade', name: 'Insert Coin', price: 350, tag: '8 bits. 0 patience.', sq: ['#4a4f8f', '#25284f'], frame: '#ff4f79', bg: ['#1f2350', '#0a0b1e'], fx: 'pixels', duo: ['#6ff7e8', '#ff5f9e'], set: s('pixK', 'pixQ', 'pixB', 'pixN', 'pixR', 'pixP') },
+    { id: 'sakura', name: 'Sakura Shade', price: 300, tag: 'Beautiful. Serene. Judging you.', sq: ['#fff2ef', '#eda9b5'], frame: '#8c2f39', bg: ['#e79aaa', '#8a4258'], fx: 'petals', duo: ['#fff5ee', '#b23b48'], set: s('daruma', 'koi', 'lantern', 'kitsune', 'pagoda', 'onigiri') },
+    { id: 'midas', name: 'Midas Touchy', price: 500, tag: 'Solid gold. Do not breathe on them.', sq: ['#efe3c8', '#3c352c'], frame: '#c9952c', bg: ['#4a3c22', '#15110a'], fx: 'sparkle', duo: ['#ffd257', '#4d4a57'], finish: 'gold' },
+    { id: 'neon', name: 'Neon Nights', price: 500, tag: 'They glow. They also glower.', sq: ['#23264a', '#12142b'], frame: '#24f0d0', bg: ['#1c1f45', '#07080f'], fx: 'stars', duo: ['#2ff5e0', '#ff4fa3'], finish: 'neon' }
+  ];
+  // Free-for-all always uses these, so nobody mixes up four armies.
+  root.QUAD = ['#f0705f', '#5aa2ee', '#f7c948', '#67c274'];
+  root.QUAD_NAMES = ['Red', 'Blue', 'Yellow', 'Green'];
+})(self);
+</script>
+<script>
+/* All piece art. Every piece is an SVG in a 100x100 box.
+   Fills 'a' (player colour), 'b' (darker), 'l' (lighter) follow the owner; hex fills are fixed. */
+(function (root) {
+  const F = f => (f.length === 1 ? `class="o f${f}"` : `class="o" style="fill:${f}"`);
+  const P = (d, f = 'a') => `<path ${F(f)} d="${d}"/>`;
+  const C = (x, y, r, f = 'a') => `<circle ${F(f)} cx="${x}" cy="${y}" r="${r}"/>`;
+  const O = (x, y, a, b, f = 'a') => `<ellipse ${F(f)} cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`;
+  const R = (x, y, w, h, r = 3, f = 'a') => `<rect ${F(f)} x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+  const L = (d, w = 3, c = 'var(--ol)') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const S = (d, f) => `<path d="${d}" ${f.length === 1 ? `class="f${f}"` : `fill="${f}"`}/>`; // shape without outline
+  const D = (pts, r, f) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" ${f.length === 1 ? `class="f${f}"` : `fill="${f}"`}/>`).join('');
+  const shine = (x, y, a = 5, b = 9, t = 25) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" transform="rotate(${t} ${x} ${y})" fill="#fff" opacity=".38"/>`;
+
+  /* ---------- faces: eyes that follow the cursor, brows and mouths that follow the mood ---------- */
+  function face(x, y, r = 6, gap = 10, mouth = true) {
+    const eye = (ex, i) => `<g class="eye"><circle cx="${ex}" cy="${y}" r="${r}" fill="#fff" stroke="var(--ol)" stroke-width="2"/><circle class="pu" cx="${ex}" cy="${y}" r="${r * 0.52}" fill="#1b1420"/></g>`
+      + `<path class="brow" d="M${ex - r} ${y - r - (i ? 1 : 5)} L${ex + r} ${y - r - (i ? 5 : 1)}" stroke="var(--ol)" stroke-width="3" stroke-linecap="round"/>`
+      + `<path class="zz" d="M${ex - r} ${y} Q${ex} ${y + r} ${ex + r} ${y}" stroke="var(--ol)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    const my = y + r + 5, w = gap * 0.62;
+    return `<g class="face">${eye(x - gap, 0)}${eye(x + gap, 1)}${mouth ? `
+      <path class="mo hap" d="M${x - w} ${my - 1} Q${x} ${my + 7} ${x + w} ${my - 1}"/>
+      <path class="mo meh" d="M${x - w} ${my + 2} H${x + w}"/>
+      <path class="mo sad" d="M${x - w} ${my + 5} Q${x} ${my - 3} ${x + w} ${my + 5}"/>` : ''}</g>`;
+  }
+
+  /* ---------- hats: these tell you which chess piece it is, in every theme ---------- */
+  const G = '#ffd257', G2 = '#e8a92c';
+  const HAT = {
+    k: P('M34 30 L30 9 L42 18 L50 5 L58 18 L70 9 L66 30Z', G) + R(33, 26, 34, 7, 2, G2) + L('M50 -8 V6 M43 -3 H57', 8) + L('M50 -8 V6 M43 -3 H57', 3.6, G) + D([[42, 29.5], [50, 29.5], [58, 29.5]], 2, '#e2483d'),
+    q: P('M35 30 L27 13 L40 19 L43 5 L50 17 L57 5 L60 19 L73 13 L65 30Z', '#ff8fb8') + R(34, 26, 32, 6, 3, '#e65c91') + [[27, 11], [43, 3], [57, 3], [73, 11]].map(([x, y]) => C(x, y, 4, G)).join(''),
+    b: P('M36 31 Q32 14 50 -2 Q68 14 64 31Z', '#fdf6e6') + L('M50 6 V25 M43 14 H57', 4, '#e2483d') + R(34, 27, 32, 6, 3, G),
+    n: P('M40 31 Q38 21 45 17 Q36 20 31 17 Q29 12 34 9 Q42 4 45 -2 L51 2 Q66 6 64 31Z', '#c98a4b') + L('M52 2 Q64 10 62 28', 5, '#6b3e1f') + D([[44, 9]], 2, '#1b1420') + R(36, 28, 30, 5, 2.5, G),
+    r: P('M33 31 V9 H41 V15 H46 V9 H54 V15 H59 V9 H67 V31Z', '#b9bfc9') + L('M34 22 H66 M44 22 V30 M56 16 V22', 2, '#7c8492') + R(31, 27, 38, 6, 2, '#8c94a3'),
+    p: ''
+  };
+  const BASE = O(50, 90, 27, 6.5, 'b') + O(50, 87, 23, 5, 'l');
+
+  /* ---------- characters: [art, hat height, face x, face y, eye size, eye gap, mouth] ---------- */
+  const body = P('M26 87 Q20 38 50 34 Q80 38 74 87Z');
+  const animal = (ears, extra = '', muzzle = 'l') => [
+    ears + O(50, 76, 20, 13) + C(50, 56, 23) + (muzzle ? O(50, 66, 11, 8, muzzle) + O(50, 62, 4, 2.8, '#3b2430') : '') + extra, 36, 50, 52, 5.5, 9.5, !muzzle];
+  const cone = (x, y, d) => P(`M${x - 7} ${y} L${x + d} ${y - 20} L${x + 9} ${y - 5}Z`);
+  const Z = {
+    shark: [P('M68 48 Q80 34 90 30 Q88 50 76 66Z', 'b') + P('M27 60 L8 74 L26 80Z', 'b') + P('M73 60 L92 74 L74 80Z', 'b') + P('M25 87 Q18 40 50 32 Q82 40 75 87Z') + S('M33 86 Q34 70 50 69 Q66 70 67 86Z', '#ffffff') + P('M32 61 Q50 57 68 61 Q65 77 50 77 Q35 77 32 61Z', '#7d1f33') + S('M34 61.5 L39 68 L44 60.5 L50 68 L56 60.5 L61 68 L66 61.5 Q50 58 34 61.5Z', '#fff') + L('M27 66 L31 68 M26 71 L30 73', 2), 35, 50, 48, 6, 12, false],
+    octopus: [[22, 34, 66, 78].map((x, i) => L(`M${x + (i < 2 ? 6 : -6)} 66 Q${x - (i < 2 ? 8 : -8)} 78 ${x} 86`, 11) + L(`M${x + (i < 2 ? 6 : -6)} 66 Q${x - (i < 2 ? 8 : -8)} 78 ${x} 86`, 6, 'var(--c1)')).join('') + P('M24 56 Q24 32 50 32 Q76 32 76 56 Q76 72 62 74 L60 86 Q50 90 40 86 L38 74 Q24 72 24 56Z') + D([[31, 48], [68, 46], [64, 40]], 3, 'b') + shine(36, 42), 35, 50, 54, 6.5, 11, true],
+    jelly: [[34, 44, 56, 66].map(x => L(`M${x} 60 q-6 7 0 13 q6 7 0 13`, 4, 'var(--c2)')).join('') + P('M22 62 Q20 32 50 32 Q80 32 78 62 Q71 56 64 62 Q57 56 50 62 Q43 56 36 62 Q29 56 22 62Z') + shine(35, 43), 35, 50, 47, 5, 9, true],
+    seahorse: [P('M66 46 Q82 48 78 66 Q70 68 64 62Z', 'b') + L('M54 76 Q66 82 58 87 Q50 88 52 82', 6) + P('M40 40 Q46 30 60 36 Q72 44 66 62 Q66 78 52 82 Q42 80 46 66 Q48 60 42 58 L26 60 Q20 56 26 51 L36 49Z') + L('M53 60 H66 M51 68 H64 M50 75 H60', 2.5, 'var(--c2)'), 36, 49, 46, 5, 7, false],
+    crab: [P('M22 52 Q6 46 12 32 L20 38 L26 30 Q34 42 28 54Z', 'b') + P('M78 52 Q94 46 88 32 L80 38 L74 30 Q66 42 72 54Z', 'b') + L('M26 74 L16 84 M30 80 L24 88 M74 74 L84 84 M70 80 L76 88', 5) + O(50, 66, 30, 20) + L('M42 50 V40 M58 50 V40', 6) + shine(34, 60, 4, 8, 50), 36, 50, 56, 6, 10, true],
+    fish: [P('M74 62 L92 48 L90 78Z', 'b') + P('M42 46 Q52 32 62 48Z', 'b') + O(50, 64, 28, 21) + L('M64 54 Q70 64 64 74', 3, 'var(--c2)') + P('M50 74 Q58 88 64 78Z', 'b') + shine(36, 54), 44, 42, 60, 6, 9, true],
+
+    astronaut: [R(24, 58, 52, 26, 10, 'b') + R(32, 66, 36, 22, 9, '#f2f4f8') + C(50, 52, 23, '#f2f4f8') + O(50, 53, 17, 14, 'a') + shine(39, 47, 3, 7, 35) + D([[43, 79], [50, 79]], 2.6, '#e2483d') + S('M55 76.500h8v5h-8z', 'a'), 34, 50, 51, 5, 8, true],
+    alien: [L('M38 38 L30 24 M62 38 L70 24', 3) + C(30, 23, 4, '#b8ff5e') + C(70, 23, 4, '#b8ff5e') + O(50, 78, 14, 10, 'b') + P('M22 50 Q24 32 50 32 Q76 32 78 50 Q76 74 50 78 Q24 74 22 50Z') + shine(33, 44), 35, 50, 53, 8, 12, true],
+    ufo: [S('M34 70 L22 88 H78 L66 70Z', '#fff7a366') + P('M32 58 Q32 34 50 34 Q68 34 68 58Z', '#c9f3ff') + O(50, 64, 34, 12) + D([[26, 65], [38, 70], [62, 70], [74, 65]], 3, '#ffe45c'), 36, 50, 50, 5, 8, false],
+    rocket: [P('M34 66 L20 84 L36 82Z', 'b') + P('M66 66 L80 84 L64 82Z', 'b') + P('M42 82 L50 95 L58 82Z', '#ff9d2e') + P('M33 82 Q26 48 50 32 Q74 48 67 82Z') + S('M36 76 Q50 72 64 76 L64 70 Q50 66 36 70Z', '#e2483d'), 38, 50, 55, 6, 8.5, false],
+    robot: [L('M22 58 H78', 8) + R(33, 68, 34, 19, 4, 'b') + R(27, 36, 46, 34, 7) + R(33, 43, 34, 20, 5, '#1d2836') + C(20, 58, 5, 'l') + C(80, 58, 5, 'l') + D([[43, 78], [50, 78], [57, 78]], 2.6, '#7dffb2'), 38, 50, 51, 5, 8, false],
+    star: [P('M50 34 L58 51 L77 54 L63 67 L67 86 L50 77 L33 86 L37 67 L23 54 L42 51Z') + shine(43, 55, 3, 6), 40, 50, 60, 5, 7, true],
+
+    cupcake: [P('M29 62 L35 88 H65 L71 62Z', 'b') + L('M40 66 L43 86 M50 66 V86 M60 66 L57 86', 2.5) + P('M24 64 Q18 54 30 51 Q28 40 42 41 Q50 30 58 41 Q72 40 70 51 Q82 54 76 64 Q50 70 24 64Z') + D([[32, 57], [66, 47], [70, 58], [37, 46]], 2.4, '#ff5f8f'), 37, 50, 54, 5.500, 9, true],
+    donut: [C(50, 62, 26, '#e2a765') + P('M26 60 Q26 38 50 38 Q74 38 74 60 Q74 68 67 66 Q62 76 54 71 Q46 80 40 71 Q32 74 30 66 Q25 66 26 60Z') + [[36, 46, '#fff'], [62, 45, '#ffe45c'], [68, 56, '#6fe0ff'], [32, 58, '#ffe45c'], [48, 42, '#ff5f8f']].map(([x, y, c]) => L(`M${x} ${y} l4 3`, 3, c)).join(''), 39, 50, 56, 6, 10, true],
+    icecream: [P('M31 60 L50 93 L69 60Z', '#e2a765') + L('M38 66 L56 82 M62 66 L44 82 M50 62 L62 72 M50 62 L38 72', 2, '#a8672d') + P('M26 60 Q24 34 50 34 Q76 34 74 60 Q70 68 64 61 Q58 70 51 62 Q44 70 38 61 Q30 68 26 60Z') + shine(36, 44), 37, 50, 50, 5.500, 9, true],
+    lollipop: [R(47, 74, 6, 16, 2, '#fff') + C(50, 57, 24) + L('M50 57 Q58 50 62 58 Q62 72 48 71 Q34 68 36 54 Q40 40 54 41 Q68 44 70 56', 4, 'var(--c3)'), 36, 50, 56, 5.500, 9, true],
+    jar: [R(29, 44, 42, 44, 9, '#ffffffbb') + S('M32 60 Q50 54 68 60 V80 Q68 85 62 85 H38 Q32 85 32 80Z', 'a') + D([[38, 78], [48, 80], [59, 78], [64, 72], [36, 70]], 4, 'l') + R(31, 37, 38, 9, 3, 'b'), 39, 50, 60, 5.500, 9, true],
+    slime: [P('M20 86 Q14 78 26 70 Q26 42 50 40 Q74 42 74 70 Q88 78 80 86 Q66 90 50 88 Q32 90 20 86Z') + D([[34, 78], [66, 76], [60, 82]], 3.500, 'l') + shine(37, 52), 43, 50, 60, 6.500, 10, true],
+    slimeDrip: [P('M24 84 Q22 36 50 34 Q78 36 76 84 Q72 92 68 84 Q63 78 58 86 Q53 94 48 85 Q43 78 38 86 Q30 92 24 84Z') + shine(36, 46) + D([[64, 70], [38, 74]], 4, 'l'), 37, 50, 55, 7, 11, true],
+    slimeCube: [P('M24 46 Q24 38 32 38 H68 Q76 38 76 46 V80 Q76 88 68 88 H32 Q24 88 24 80Z') + S('M30 44 H70 V52 H30Z', 'l') + D([[34, 78], [66, 80]], 3.500, 'l'), 40, 50, 62, 6.500, 11, true],
+    slimeTri: [P('M50 34 Q56 34 62 48 Q82 80 78 86 Q50 92 22 86 Q18 80 38 48 Q44 34 50 34Z') + shine(40, 56, 4, 9), 38, 50, 64, 6.500, 10, true],
+    slimeEye: [P('M22 86 Q22 44 50 40 Q78 44 78 86 Q50 92 22 86Z') + L('M34 46 L28 34 M66 46 L72 34', 5) + C(27, 33, 5, 'l') + C(73, 33, 5, 'l') + D([[36, 78], [50, 82], [64, 78]], 3, 'l'), 41, 50, 60, 7, 11, true],
+
+    pumpkin: [P('M46 38 Q44 30 54 28 L55 40Z', '#4c7a34') + O(33, 64, 14, 21, 'b') + O(67, 64, 14, 21, 'b') + O(50, 64, 18, 23) + S('M36 72 L42 70 L45 75 L50 70 L55 75 L58 70 L64 72 Q58 83 50 82 Q42 83 36 72Z', '#3a1605'), 38, 50, 58, 6, 10, false],
+    ghost: [P('M26 88 Q20 34 50 33 Q80 34 74 88 L66 80 L58 88 L50 80 L42 88 L34 80Z') + P('M26 60 Q12 58 14 48 Q22 50 28 52Z') + P('M74 60 Q88 58 86 48 Q78 50 72 52Z') + shine(37, 44), 36, 50, 52, 6, 10, true],
+    skull: [P('M24 56 Q24 33 50 33 Q76 33 76 56 Q76 68 66 71 V84 Q50 90 34 84 V71 Q24 68 24 56Z') + S('M50 62 L46 69 H54Z', '#2a1b2e') + L('M42 76 V86 M50 76 V87 M58 76 V86', 2.500), 36, 50, 54, 7.500, 11, false],
+    bat: [P('M32 58 Q18 36 4 48 Q12 52 10 62 Q18 60 20 70 Q28 66 34 72Z', 'b') + P('M68 58 Q82 36 96 48 Q88 52 90 62 Q82 60 80 70 Q72 66 66 72Z', 'b') + P('M34 44 L32 30 L44 38Z') + P('M66 44 L68 30 L56 38Z') + O(50, 62, 20, 24) + S('M44 74 L46 80 L48.500 74Z M51.500 74 L54 80 L56 74Z', '#fff'), 38, 50, 56, 6, 9, false],
+    tomb: [P('M28 88 V54 Q28 34 50 34 Q72 34 72 54 V88Z') + L('M37 80 H63 M42 85 H58', 2.500) + L('M66 60 L60 66 L64 72', 2) + S('M18 90 Q24 78 28 88 Q36 80 40 90Z M62 90 Q68 80 72 88 Q78 80 84 90Z', '#6da14a'), 37, 50, 56, 6, 9, true],
+    witchcat: animal(cone(34, 46, -8) + P('M57 38 L74 26 L73 48Z'), L('M20 60 L34 63 M20 68 L34 67 M80 60 L66 63 M80 68 L66 67', 2)),
+
+    snowman: [L('M26 66 L10 56 M12 62 L10 56 L16 53 M74 66 L90 56 M88 62 L90 56 L84 53', 3.500, '#6b4a2f') + C(50, 74, 18) + C(50, 50, 18) + P('M50 54 L66 58 L50 60Z', '#ff8a2b') + P('M32 62 Q50 70 68 62 L68 68 Q50 76 32 68Z', '#e2483d') + D([[50, 78], [50, 84]], 2.400, '#3b2430'), 36, 50, 47, 4.500, 7.500, false],
+    penguin: [P('M27 58 Q12 70 18 80 Q28 76 30 72Z', 'b') + P('M73 58 Q88 70 82 80 Q72 76 70 72Z', 'b') + P('M26 86 Q20 36 50 34 Q80 36 74 86Z') + S('M34 86 Q32 58 42 52 Q50 48 58 52 Q68 58 66 86Z', '#fff') + P('M43 60 H57 L50 68Z', '#ffa62b') + O(40, 88, 8, 3.500, '#ffa62b') + O(60, 88, 8, 3.500, '#ffa62b'), 37, 50, 53, 5.500, 9, false],
+    tree: [R(44, 80, 12, 10, 2, '#7a4d2b') + P('M50 32 L82 84 Q50 92 18 84Z') + S('M50 32 L60 48 Q55 46 50 51 Q45 46 40 48Z M27 74 Q34 70 39 77 L34 83 L20 82Z', '#fff') + D([[64, 74], [40, 66], [56, 82]], 3.500, '#ffd257'), 40, 50, 63, 5.500, 8.500, true],
+    igloo: [P('M18 86 Q16 40 50 38 Q84 40 82 86Z') + L('M24 60 H76 M20 74 H36 M64 74 H80 M40 40 V60 M60 40 V60', 2, 'var(--c2)') + P('M38 87 V78 Q38 68 50 68 Q62 68 62 78 V87Z', '#24465e'), 41, 50, 54, 6, 10, false],
+    polar: animal(C(32, 40, 8) + C(68, 40, 8)),
+    deer: animal(L('M38 38 L30 22 M34 30 L24 28 M62 38 L70 22 M66 30 L76 28', 5, '#8a5a34') + O(28, 48, 9, 5) + O(72, 48, 9, 5), O(50, 62, 5, 4, '#e2483d')),
+
+    trex: [P('M66 74 Q88 76 94 60 Q92 86 66 87Z') + P('M30 87 Q26 64 34 58 L24 58 Q16 50 24 42 Q36 32 56 34 Q76 38 74 64 L74 87Z') + S('M26 57 L30 63 L34 57 L38 63 L42 57 L46 62 L50 57Z', '#fff') + L('M24 57 H50', 3) + L('M34 72 L26 74 M34 72 L28 78', 4) + P('M66 38 L76 36 L72 46 L82 48 L75 56Z', 'b') + S('M40 87 Q38 72 50 70 Q58 74 56 87Z', 'l'), 36, 47, 46, 5.500, 8, false],
+    trike: [P('M22 58 Q16 30 50 32 Q84 30 78 58 Q66 72 50 70 Q34 72 22 58Z', 'b') + D([[28, 46], [38, 38], [62, 38], [72, 46]], 3, 'l') + O(50, 82, 20, 7) + P('M30 56 Q32 44 50 44 Q68 44 70 56 Q68 82 50 84 Q32 82 30 56Z') + P('M34 50 L24 30 L42 44Z', '#fff4da') + P('M66 50 L76 30 L58 44Z', '#fff4da') + P('M46 64 L50 54 L54 64Z', '#fff4da'), 36, 50, 60, 5, 10, true],
+    longneck: [P('M58 78 Q86 80 92 68 Q88 88 60 88Z') + P('M26 88 Q28 72 40 72 L38 58 Q22 60 24 46 Q28 34 46 36 Q60 38 58 58 L58 70 Q74 74 74 88Z') + D([[64, 80], [54, 78], [50, 66]], 3, 'b'), 37, 41, 48, 5, 7, false],
+    stego: [P('M24 60 L22 44 L36 48 L42 32 L54 44 L66 34 L68 50 L82 50 L76 64Z', '#ff9d45') + P('M74 74 Q90 74 96 66 Q92 84 72 84Z') + P('M20 88 Q16 54 50 50 Q82 54 78 88 H66 L64 80 H38 L36 88Z') + D([[62, 66], [70, 74]], 3, 'b'), 42, 40, 66, 5.500, 8.500, true],
+    volcano: [P('M18 87 L36 44 Q50 50 64 44 L82 87Z') + P('M36 44 Q50 36 64 44 L68 56 Q64 66 60 56 Q56 50 53 60 Q49 70 45 58 Q40 52 37 60 Q33 62 33 52Z', '#ff6a2b'), 42, 50, 71, 5.500, 9, true],
+    egg: [P('M26 66 Q28 34 50 34 Q72 34 74 66 Q72 88 50 88 Q28 88 26 66Z') + S('M27 60 L35 54 L42 61 L50 54 L58 61 L65 54 L73 60 L73 66 L65 60 L58 67 L50 60 L42 67 L35 60 L27 66Z', 'b') + D([[36, 80], [64, 80]], 3, 'b') + shine(38, 44), 38, 50, 74, 5, 9, false],
+
+    burger: [P('M22 80 Q22 88 32 88 H68 Q78 88 78 80Z', '#e2a052') + P('M20 72 Q28 80 36 73 Q44 81 52 73 Q60 81 68 73 Q76 80 82 72 L80 67 H20Z', '#7ac143') + R(21, 70, 58, 9, 4, '#6d3a22') + P('M21 68 Q20 36 50 36 Q80 36 79 68Z') + D([[34, 46], [46, 41], [60, 42], [68, 51]], 2, '#fff4da'), 38, 50, 55, 6, 10, true],
+    pizza: [P('M20 46 Q50 28 80 46 L50 90Z', '#ffd257') + P('M16 48 Q50 24 84 48 L80 54 Q50 34 20 54Z') + D([[38, 68], [60, 66], [51, 78]], 5, '#d8432f') , 36, 50, 56, 6, 10, false],
+    hotdog: [R(28, 44, 44, 44, 18, '#e2a052') + R(38, 34, 24, 54, 12) + L('M50 66 q-7 4 0 7 q7 4 0 7 q-5 3 0 5', 3.500, '#ffd257'), 37, 50, 50, 5, 7, true],
+    taco: [P('M22 62 Q26 38 38 48 Q44 32 54 44 Q66 34 72 50 Q82 52 80 64Z', '#7ac143') + D([[36, 50], [56, 46], [70, 54]], 5, '#e2483d') + P('M16 86 Q16 50 50 50 Q84 50 84 86Z') + D([[30, 76], [70, 78], [62, 84]], 2, 'b'), 42, 50, 67, 6, 10, true],
+    fries: [[30, 38, 46, 54, 62].map((x, i) => R(x, [44, 36, 40, 35, 43][i], 8, 30, 1, '#ffd257')).join('') + P('M26 58 Q50 70 74 58 L69 88 H31Z') + shine(35, 74, 3, 7, 0), 40, 50, 73, 5.500, 9, true],
+    tomato: [C(50, 64, 24) + P('M50 44 L38 40 L46 38 L50 30 L54 38 L62 40Z', '#4c9a3a') + shine(37, 55), 40, 50, 62, 6, 9, true],
+
+    sunflower: [L('M50 74 V88', 7, '#4c9a3a') + Array.from({ length: 12 }, (_, i) => `<g transform="rotate(${i * 30} 50 56)">${O(50, 35, 6, 11)}</g>`).join('') + C(50, 56, 17, '#7a4a25'), 33, 50, 54, 5.500, 8, true],
+    rose: [L('M50 74 V88', 6, '#4c9a3a') + P('M50 82 Q66 72 72 82 Q62 90 50 84Z', '#4c9a3a') + [0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a} 50 56)">${C(50, 42, 13)}</g>`).join('') + C(50, 56, 15, 'l'), 34, 50, 54, 5.500, 8, true],
+    mushroom: [P('M36 62 Q34 88 38 88 H62 Q66 88 64 62Z', '#fff4da') + P('M18 62 Q18 34 50 34 Q82 34 82 62 Q50 70 18 62Z') + D([[34, 48], [54, 42], [70, 54]], 5, '#fff'), 37, 50, 71, 5, 7.500, true],
+    bee: [O(26, 46, 13, 9, '#e9fbffcc') + O(74, 46, 13, 9, '#e9fbffcc') + L('M42 38 L36 28 M58 38 L64 28', 3) + P('M46 86 L50 94 L54 86Z', '#3b2430') + O(50, 62, 23, 26) + S('M28 68 Q50 74 72 68 L70 75 Q50 81 30 75Z M34 80 Q50 86 66 80 L62 85 Q50 89 38 85Z', '#3b2430'), 38, 50, 53, 6, 9, true],
+    cactus: [P('M34 66 Q18 68 18 52 Q18 46 23 46 Q28 46 28 54 Q29 58 34 56Z') + P('M66 60 Q82 62 82 46 Q82 40 77 40 Q72 40 72 48 Q71 52 66 50Z') + P('M34 82 V50 Q34 34 50 34 Q66 34 66 50 V82Z') + L('M42 74 V79 M58 72 V78 M50 76 V80', 2, 'var(--c3)') + P('M30 80 H70 L66 91 H34Z', '#d9743f'), 37, 50, 54, 5.500, 8, true],
+    sprout: [L('M50 58 V42', 4, '#4c9a3a') + P('M50 44 Q34 46 30 32 Q48 28 50 44Z', '#7ac143') + P('M50 44 Q66 46 70 32 Q52 28 50 44Z', '#7ac143') + P('M28 60 H72 L66 88 H34Z') + R(25, 54, 50, 9, 3, 'l'), 40, 50, 71, 5.500, 9, true],
+
+    lion: [Array.from({ length: 12 }, (_, i) => `<g transform="rotate(${i * 30} 50 56)">${C(50, 33, 8, '#d9813b')}</g>`).join('') + O(50, 80, 18, 9) + C(50, 56, 20) + O(50, 65, 10, 7, 'l') + O(50, 61.500, 4, 2.800, '#3b2430'), 32, 50, 52, 5.500, 9, false],
+    giraffe: [L('M42 34 V24 M58 34 V24', 4) + C(42, 24, 3.500, 'b') + C(58, 24, 3.500, 'b') + O(26, 42, 9, 5) + O(74, 42, 9, 5) + P('M34 88 L38 64 H62 L66 88Z') + P('M30 46 Q30 34 50 34 Q70 34 70 46 Q68 74 50 74 Q32 74 30 46Z') + O(50, 65, 12, 8, 'l') + D([[46, 64], [54, 64]], 1.800, '#3b2430') + D([[43, 81], [56, 79], [50, 86]], 3.500, 'b'), 36, 50, 49, 5.500, 9, false],
+    monkey: animal(C(26, 56, 9, 'l') + C(74, 56, 9, 'l'), S('M34 54 Q34 43 43 43 Q50 43 50 47 Q50 43 57 43 Q66 43 66 54 Q66 62 50 62 Q34 62 34 54Z', 'l')),
+    zebra: animal(O(32, 38, 5, 9) + O(68, 38, 5, 9), S('M46 34 L50 46 L54 34Z M28 54 L38 58 L28 61Z M72 54 L62 58 L72 61Z M30 44 L39 48 L34 40Z M70 44 L61 48 L66 40Z', '#2a2233')),
+    elephant: [O(22, 54, 15, 18, 'b') + O(78, 54, 15, 18, 'b') + O(50, 78, 20, 11) + C(50, 54, 21) + L('M50 60 V74 Q50 84 60 82', 12) + L('M50 60 V74 Q50 84 60 82', 7, 'var(--c1)') + P('M39 66 L36 76 L44 68Z', '#fff4da') + P('M61 66 L64 76 L56 68Z', '#fff4da'), 35, 50, 51, 5.500, 10, false],
+    meerkat: animal(C(33, 42, 5, 'b') + C(67, 42, 5, 'b'), S('M33 52 Q40 43 48 52 Q42 60 33 52Z M67 52 Q60 43 52 52 Q58 60 67 52Z', 'b')),
+
+    cat: animal(cone(34, 46, -8) + P('M57 38 L74 26 L73 48Z'), L('M20 60 L34 63 M20 68 L34 67 M80 60 L66 63 M80 68 L66 67 M46 36 V42 M50 35 V43 M54 36 V42', 2)),
+    fox: animal(P('M28 50 L22 24 L46 38Z') + P('M72 50 L78 24 L54 38Z'), S('M28 58 Q38 62 44 72 Q34 74 28 58Z M72 58 Q62 62 56 72 Q66 74 72 58Z', '#fff'), '#ffffff'),
+    rabbit: animal(O(38, 32, 7, 18) + O(62, 32, 7, 18) + O(38, 33, 3, 12, '#ffb3c7') + O(62, 33, 3, 12, '#ffb3c7'), S('M46.500 70 H53.500 V76 H46.500Z', '#fff')),
+    dog: animal('', P('M30 42 Q14 42 18 66 Q28 70 32 54Z', 'b') + P('M70 42 Q86 42 82 66 Q72 70 68 54Z', 'b') + P('M46 72 H54 V77 Q50 82 46 77Z', '#ff7d92')),
+    bear: animal(C(31, 40, 8.500) + C(69, 40, 8.500) + C(31, 40, 4, 'l') + C(69, 40, 4, 'l')),
+    mouse: animal(C(28, 42, 13) + C(72, 42, 13) + C(28, 42, 7, '#ffb3c7') + C(72, 42, 7, '#ffb3c7'), L('M24 64 L36 66 M76 64 L64 66', 2)),
+
+    bot2: [L('M50 36 V26', 3) + C(50, 25, 4, '#ff5f5f') + P('M26 84 Q22 38 50 36 Q78 38 74 84Z') + S('M29 66 H71 V72 H29Z', 'b') + R(33, 46, 34, 16, 8, '#1d2836') + D([[36, 78], [64, 78]], 3, '#ffe45c'), 38, 50, 54, 5, 8, false],
+    bot3: [R(30, 72, 40, 15, 7, '#3d4656') + D([[38, 80], [50, 80], [62, 80]], 4, '#8f9aac') + R(32, 40, 36, 34, 4) + L('M32 56 L18 48 M68 56 L82 48', 6) + C(17, 46, 6, 'l') + C(83, 46, 6, 'l') + L('M40 66 H60 M44 63 V69 M50 63 V69 M56 63 V69', 2), 42, 50, 53, 6.500, 9, false],
+    bot4: [P('M30 86 L36 70 H64 L70 86Z', 'b') + C(50, 54, 21) + L('M29 54 H71', 2.500, 'var(--c2)') + C(28, 54, 6, 'l') + C(72, 54, 6, 'l') + shine(40, 42, 4, 7, 45), 36, 50, 54, 6.500, 9, true],
+    bot5: [P('M28 88 V46 L38 36 H62 L72 46 V88Z') + R(36, 70, 28, 12, 2, '#1d2836') + L('M40 78 L44 73 L48 79 L52 72 L56 78 L60 75', 2, '#7dffb2') + D([[33, 50], [67, 50], [33, 84], [67, 84]], 2, 'b'), 38, 50, 56, 6.500, 10, false],
+    bot6: [C(50, 68, 19) + S('M32 72 Q50 80 68 72 Q64 86 50 87 Q36 86 32 72Z', 'b') + L('M50 49 V40', 3) + C(50, 38, 4, '#7dffb2'), 40, 50, 65, 6, 8, false],
+
+    captain: [P('M30 60 Q30 40 50 40 Q70 40 70 60 Q70 70 63 72 V84 Q50 89 37 84 V72 Q30 70 30 60Z', '#fff4da') + L('M44 77 V85 M50 77 V86 M56 77 V85', 2.200) + S('M50 64 L47 70 H53Z', '#3b2430') + P('M20 48 Q26 28 50 28 Q74 28 80 48 Q50 38 20 48Z') + P('M54 52 Q60 46 67 52 Q66 63 60 63 Q54 62 54 52Z', '#2a2233') + L('M34 46 L68 50', 2.500), 32, 46, 57, 6, 8, false],
+    parrot: [P('M66 60 Q88 66 82 88 Q66 86 60 76Z', '#3fa9f5') + P('M30 87 Q20 36 50 34 Q76 36 72 70 Q70 87 52 88Z') + P('M42 58 Q50 54 58 58 Q58 74 48 76 Q50 68 42 66Z', '#ffb02e') + S('M34 86 Q32 74 44 76 Q56 80 54 87Z', '#ffd257') + P('M66 58 Q78 64 70 82 Q60 76 62 62Z', 'b'), 37, 50, 50, 6, 9, false],
+    bottle: [R(44, 34, 12, 8, 2, '#a8672d') + P('M42 42 H58 V50 Q72 54 72 66 V82 Q72 88 66 88 H34 Q28 88 28 82 V66 Q28 54 42 50Z') + R(33, 74, 34, 10, 2, '#fff4da') + L('M44 77 L56 82 M56 77 L44 82', 2.500, '#e2483d') + shine(35, 62, 2.500, 6, 10), 38, 50, 63, 5.500, 9, false],
+    anchor: [C(50, 40, 6, 'b') + P('M46 46 H54 V52 H66 V59 H54 V76 Q66 74 68 64 L62 65 L74 54 L82 68 L76 67 Q72 88 50 90 Q28 88 24 67 L18 68 L26 54 L38 65 L32 64 Q34 74 46 76 V59 H34 V52 H46Z'), 38, 50, 65, 5.500, 7, false],
+    chest: [P('M22 60 Q22 40 38 40 H62 Q78 40 78 60Z') + R(22, 58, 56, 30, 3) + S('M24 58 H76 V63 H24Z', G) + D([[34, 58], [44, 56], [57, 56], [67, 58]], 4, G) + R(44, 74, 12, 11, 2, G) + L('M50 78 V82', 2.500), 42, 50, 50, 5.500, 10, false],
+    coin: [C(50, 64, 24, G2) + C(50, 64, 18) + shine(40, 55, 3, 7), 42, 50, 62, 5.500, 8, true],
+
+    pharaoh: [P('M22 86 Q20 34 50 33 Q80 34 78 86 L64 84 L62 56 H38 L36 84Z') + L('M25 60 H37 M24 70 H36 M24 79 H36 M63 60 H75 M64 70 H76 M64 79 H76', 4, '#ffd257') + P('M35 50 Q50 40 65 50 Q66 76 50 80 Q34 76 35 50Z', '#d99a5b') + R(46, 77, 8, 11, 3, '#3b2430') + P('M46 44 Q46 34 50 32 Q54 34 54 44Z', '#ffd257'), 35, 50, 57, 5, 8, true],
+    mummy: [body.replace('class="o fa"', 'class="o" style="fill:#f3ead6"') + S('M29 48 Q50 42 71 48 L73 62 Q50 57 27 62Z', 'b') + L('M36 42 Q52 46 66 40 M27 68 Q50 74 73 66 M27 77 Q50 72 74 78 M32 86 Q50 80 70 84', 2.200, '#a89a7c') + P('M72 74 Q86 76 88 88 L82 87 Q80 80 72 80Z', 'a'), 37, 50, 53, 6, 10, false],
+    camel: [P('M22 88 Q18 66 34 64 Q42 46 54 64 Q62 50 72 66 Q82 70 80 88Z') + P('M24 74 Q32 72 32 58 L24 56 Q18 48 26 42 Q36 34 48 40 Q54 48 46 62 Q44 80 34 84Z') + R(52, 60, 22, 8, 3, '#e2483d'), 38, 36, 48, 5, 7, false],
+    pyramid: [P('M50 34 L86 86 H14Z') + S('M50 34 L86 86 H62Z', 'b') + L('M36 56 H64 M26 70 H74 M50 56 V70', 2, 'var(--c2)') + L('M50 34 L86 86 H14Z', 3), 40, 48, 66, 6, 9, true],
+    scarab: [L('M28 56 L16 48 M26 68 H12 M30 80 L18 88 M72 56 L84 48 M74 68 H88 M70 80 L82 88', 4) + O(50, 68, 24, 20) + L('M50 60 V88', 2.500) + P('M32 56 Q34 42 50 42 Q66 42 68 56 Q50 62 32 56Z', 'b') + shine(38, 68, 4, 8), 44, 50, 52, 5, 8, false],
+
+    dragon: [P('M30 62 Q10 40 6 58 Q14 60 14 70 Q22 68 30 76Z', 'b') + P('M70 62 Q90 40 94 58 Q86 60 86 70 Q78 68 70 76Z', 'b') + P('M36 42 L28 22 L46 36Z', '#fff4da') + P('M64 42 L72 22 L54 36Z', '#fff4da') + P('M28 87 Q24 36 50 34 Q76 36 72 87Z') + S('M38 86 Q38 72 50 71 Q62 72 62 86Z', '#ffc65c') + O(50, 65, 12, 7, 'l') + D([[45, 64], [55, 64]], 1.800, '#3b1420'), 37, 50, 51, 6, 10, false],
+    flame: [P('M50 26 Q56 42 68 46 Q66 36 72 32 Q86 60 74 78 Q66 90 50 89 Q34 90 26 78 Q14 60 32 40 Q34 48 40 50 Q42 34 50 26Z') + S('M50 54 Q58 62 64 64 Q70 84 50 86 Q30 84 36 64 Q44 62 50 54Z', '#ffd257'), 37, 50, 68, 6, 9, true],
+    imp: [L('M72 78 Q92 82 88 62', 4) + P('M88 64 L82 60 L90 52 L94 62Z', 'b') + P('M34 44 Q20 38 24 24 Q34 28 44 38Z', '#fff4da') + P('M66 44 Q80 38 76 24 Q66 28 56 38Z', '#fff4da') + body + S('M42 71 L45 77 L48 72Z M52 72 L55 77 L58 71Z', '#fff') + L('M40 71 Q50 75 60 71', 3), 37, 50, 55, 6.500, 10, false],
+    bull: animal(P('M32 46 Q14 46 14 28 Q24 36 38 38Z', '#fff4da') + P('M68 46 Q86 46 86 28 Q76 36 62 38Z', '#fff4da'), L('M45 69 Q50 76 55 69', 2.800, '#ffd257')),
+    ember: [P('M50 38 Q60 50 68 58 Q80 86 50 88 Q20 86 32 58 Q40 50 50 38Z') + S('M50 60 Q60 68 60 76 Q58 85 50 85 Q42 85 40 76 Q40 68 50 60Z', '#ffd257'), 42, 50, 68, 5.500, 8.500, true],
+
+    daruma: [P('M22 66 Q20 34 50 34 Q80 34 78 66 Q76 88 50 88 Q24 88 22 66Z') + P('M30 56 Q30 42 50 43 Q70 42 70 56 Q68 68 50 68 Q32 68 30 56Z', '#fff4da') + L('M42 76 Q50 72 58 76 M38 82 Q50 77 62 82', 2.500, '#ffd257'), 37, 50, 55, 5.500, 9, true],
+    koi: [P('M66 74 Q86 70 90 86 Q74 92 62 84Z', '#ff8a4c') + P('M26 62 L12 74 L28 76Z', 'b') + P('M74 60 L88 66 L74 74Z', 'b') + P('M28 80 Q18 36 50 34 Q82 36 72 80 Q50 94 28 80Z') + S('M36 39 Q48 34 58 38 Q56 46 46 44 Q38 46 36 39Z M58 74 Q68 70 70 80 Q62 84 56 82Z M31 70 Q40 70 40 80 Q34 82 31 78Z', '#ff6b3d') + L('M34 64 Q26 68 24 64 M66 64 Q74 68 76 64', 2.200), 37, 50, 55, 6, 11, true],
+    lantern: [L('M50 34 V30 M50 84 V93', 3) + O(50, 60, 26, 23) + L('M36 41 Q26 60 36 79 M50 37 V83 M64 41 Q74 60 64 79', 2, 'var(--c2)') + R(38, 34, 24, 6, 2, '#3b2430') + R(38, 80, 24, 6, 2, '#3b2430') + D([[50, 91]], 3, '#ffd257'), 36, 50, 58, 6, 10, true],
+    kitsune: animal(P('M28 50 L22 24 L46 38Z') + P('M72 50 L78 24 L54 38Z'), S('M50 38 L46 45 L50 49 L54 45Z M28 60 L36 62 L29 65Z M72 60 L64 62 L71 65Z', '#e2483d'), '#ffffff'),
+    pagoda: [R(34, 70, 32, 18, 1, '#fff4da') + P('M16 72 Q30 68 34 58 H66 Q70 68 84 72 Q80 76 76 75 H24 Q20 76 16 72Z') + R(38, 48, 24, 11, 1, '#fff4da') + P('M24 50 Q36 46 40 37 H60 Q64 46 76 50 L70 53 H30Z') + S('M45 80 H55 V88 H45Z', '#7a2c2c'), 38, 50, 66, 5.500, 9, false],
+    onigiri: [P('M50 38 Q56 38 62 48 L78 76 Q82 88 70 88 H30 Q18 88 22 76 L38 48 Q44 38 50 38Z') + R(38, 74, 24, 14, 2, '#26352b') + D([[40, 60], [62, 66], [56, 50]], 1.500, 'b'), 42, 50, 63, 5.500, 9, true]
+  };
+  // Crystals: same idea, six different cuts.
+  const facet = (d, lines) => [P(d) + L(lines, 1.800, 'var(--c3)') + shine(39, 52, 3, 8), 39, 50, 60, 6, 9, true];
+  Object.assign(Z, {
+    gemK: facet('M50 34 L78 52 L70 80 L50 89 L30 80 L22 52Z', 'M22 52 L38 50 L50 34 L62 50 L78 52 M38 50 L30 80 M62 50 L70 80'),
+    gemQ: facet('M34 40 H66 L82 56 L50 90 L18 56Z', 'M18 56 H82 M34 40 L40 56 L50 88 L60 56 L66 40'),
+    gemB: facet('M50 32 L68 50 V74 L50 90 L32 74 V50Z', 'M32 50 L50 56 L68 50 M50 72 V90'),
+    gemN: facet('M36 38 L60 34 L78 56 L66 86 L36 88 L22 64Z', 'M36 38 L44 52 L22 64 M44 52 L78 56'),
+    gemR: facet('M34 38 H66 L76 48 V78 L66 88 H34 L24 78 V48Z', 'M34 38 V48 H24 M66 38 V48 H76 M34 88 V78 H24 M66 88 V78 H76'),
+    gemP: facet('M50 42 L72 62 L50 88 L28 62Z', 'M28 62 H72 M50 42 L42 62 L50 86 M50 42 L58 62 L50 86')
+  });
+  // Arcade: drawn from little bitmaps. x = body, o = dark, w = white, y = yellow.
+  const pix = rows => {
+    const w = rows[0].length, u = 56 / Math.max(w, rows.length), x0 = 50 - (w * u) / 2, y0 = 89 - rows.length * u;
+    let back = '', out = '';
+    rows.forEach((r, j) => [...r].forEach((c, i) => {
+      if (c === '.') return;
+      const q = `x="${(x0 + i * u).toFixed(2)}" y="${(y0 + j * u).toFixed(2)}" width="${u + 0.15}" height="${u + 0.15}"`;
+      back += `<rect ${q} fill="var(--ol)" stroke="var(--ol)" stroke-width="5"/>`;
+      out += `<rect ${q} ${{ x: 'class="fa"', o: 'class="fb"', w: 'fill="#fff"', y: 'fill="#ffd257"' }[c]}/>`;
+    }));
+    return [back + out, y0 + 3, 50, y0 + rows.length * u * 0.43, 5.500, 9, false];
+  };
+  Object.assign(Z, {
+    pixK: pix(['..xxxxxxx..', '.xxxxxxxxx.', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxowowowoxx', '.xxxxxxxxx.', '.oo.ooo.oo.', '.oo.....oo.']),
+    pixQ: pix(['...xxxxx...', '..xxxxxxx..', '.xxxxxxxxx.', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxoooooxxx', 'xxxxxxxxxxx', 'xx.xxxxx.xx', 'x...x.x...x']),
+    pixB: pix(['..x.....x..', '...x...x...', '..xxxxxxx..', '.xxxxxxxxx.', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'x.xxxxxxx.x', 'x.x.....x.x', '...oo.oo...']),
+    pixN: pix(['x...xxx...x', 'xx.xxxxx.xx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', '.xxxxxxxxx.', '..xxoooxx..', '...xx.xx...', '..oo...oo..']),
+    pixR: pix(['xx.xx.xx.xx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xxxxxxxxxxx', 'xoxxxxxxxox', 'xxxxyyyxxxx', 'xoxxyyyxxox', 'xxxxyyyxxxx']),
+    pixP: pix(['...xxx...', '..xxxxx..', '.xxxxxxx.', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxoooxxx', '.xxxxxxx.', '.oo...oo.'])
+  });
+
+  /* ---------- the classic tournament set (also used by Midas and Neon) ---------- */
+  const foot = P('M22 92 Q22 84 34 81 H66 Q78 84 78 92Z', 'b');
+  const stem = P('M39 56 Q42 72 31 83 H69 Q58 72 61 56Z');
+  const CLASSIC = {
+    p: stem + foot + O(50, 58, 16, 4.500, 'l') + C(50, 42, 16) + shine(43, 34, 3, 5) + face(50, 41, 4.500, 6.500),
+    r: P('M35 46 L38 62 L31 83 H69 L62 62 L65 46Z') + foot + P('M28 20 H38 V27 H45 V20 H55 V27 H62 V20 H72 V40 L66 47 H34 L28 40Z') + shine(41, 60, 2.500, 8, 6) + face(50, 54, 5, 7.500),
+    n: P('M33 83 Q32 66 46 56 Q36 58 28 57 Q18 54 23 45 Q34 37 37 26 L38 12 L49 21 Q80 24 77 58 Q75 72 70 83Z') + L('M53 23 Q71 30 69 60', 4, 'var(--c2)') + foot + D([[27, 50]], 1.800, 'b') + face(45, 37, 4.800, 6.500, false),
+    b: stem + foot + O(50, 60, 18, 4.500, 'l') + P('M50 15 Q76 36 65 57 H35 Q24 36 50 15Z') + L('M58 23 L51 33', 4) + C(50, 13, 4.500, 'l') + face(50, 44, 5, 7.500),
+    q: P('M36 54 Q42 72 29 83 H71 Q58 72 64 54Z') + foot + P('M33 57 L21 25 L36 37 L40 16 L50 34 L60 16 L64 37 L79 25 L67 57Z') + C(21, 23, 4, 'l') + C(40, 14, 4, 'l') + C(60, 14, 4, 'l') + C(79, 23, 4, 'l') + O(50, 58, 19, 4.500, 'l') + face(50, 45, 5, 8),
+    k: P('M36 54 Q42 72 29 83 H71 Q58 72 64 54Z') + foot + L('M50 2 V22 M42 9 H58', 8) + L('M50 3 V21 M43 9 H57', 3.500, 'var(--c3)') + P('M33 57 Q14 28 34 24 Q46 22 50 29 Q54 22 66 24 Q86 28 67 57Z') + O(50, 58, 19, 4.500, 'l') + face(50, 42, 5.500, 9)
+  };
+  const memo = {};
+  function art(set, t) {
+    const k = set + t;
+    if (memo[k]) return memo[k];
+    const th = root.THEMES.find(x => x.id === set) || root.THEMES[0];
+    let g;
+    if (!th.set) g = CLASSIC[t];
+    else {
+      const [a, top, fx, fy, er, gap, mouth] = Z[th.set[t]];
+      g = BASE + a + face(fx, fy, er, gap, mouth) + (HAT[t] ? `<g transform="translate(0 ${top - 32})">${HAT[t]}</g>` : '');
+      if (t === 'p') g = `<g transform="translate(9 17) scale(.82)">${g}</g>`;
+    }
+    return (memo[k] = `<svg viewBox="0 -12 100 112" class="art${th.finish ? ' ' + th.finish : ''}" aria-hidden="true">${g}</svg>`);
+  }
+  root.Pieces = { art, creatures: Z };
+})(self);
+</script>
+<script>
+/* Particles (drifting background + bursts) and synthesised sound effects. */
+(function (root) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const amb = document.getElementById('amb'), fx = document.getElementById('fx');
+  const A = amb.getContext('2d'), X = fx.getContext('2d');
+  let W, H, kind = null, drift = [], bits = [], last = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    for (const [c, g] of [[amb, A], [fx, X]]) { c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  }
+  addEventListener('resize', size); size();
+
+  // [shape, colours, count, speed x, speed y, min size, max size, spin]
+  const KINDS = {
+    dust: ['dot', ['#ffffff30', '#ffe9b030'], 34, 6, -5, 1.5, 4, 0],
+    bubbles: ['ring', ['#ffffff66', '#bff3ff55'], 32, 4, -34, 4, 16, 0],
+    stars: ['twinkle', ['#ffffff', '#b9c4ff', '#ffe9a8'], 90, -3, 0, .8, 2.6, 0],
+    snow: ['dot', ['#ffffffcc', '#ffffff80'], 70, 12, 34, 1.5, 5, 0],
+    leaves: ['petal', ['#a8cf5a99', '#e0b04c99', '#6fa04299'], 22, 26, 30, 7, 13, 1.2],
+    petals: ['petal', ['#ffe3eab0', '#ffc4d3b0', '#ffffffa0'], 30, 24, 30, 6, 11, 1.4],
+    sprinkles: ['bar', ['#fff8', '#ffe45c99', '#8fe9ff99', '#ffb3d199'], 34, 5, 24, 5, 9, 1],
+    embers: ['dot', ['#ffb347cc', '#ff6a2bcc', '#ffe08acc'], 50, 9, -46, 1.2, 3.6, 0],
+    pixels: ['box', ['#ffffff30', '#6ff7e840', '#ff5f9e40'], 34, 0, -22, 4, 11, 0],
+    sparkle: ['spark', ['#fff6d0', '#ffffff'], 36, 2, -6, 3, 8, 0],
+    hearts: ['heart', ['#ffffff55', '#ff8fa866'], 22, 6, -22, 6, 12, 0],
+    spooky: ['bat', ['#00000055', '#ffb34755'], 16, 34, -8, 9, 17, 0]
+  };
+  function ambient(k) {
+    kind = KINDS[k];
+    drift = Array.from({ length: calm ? kind[2] >> 1 : kind[2] }, () => ({ x: rnd(0, W), y: rnd(0, H), s: rnd(kind[5], kind[6]), c: pick(kind[1]), p: rnd(0, 7), v: rnd(.5, 1.3), a: rnd(0, 6) }));
+    if (calm) { A.clearRect(0, 0, W, H); drift.forEach(d => draw(A, kind[0], d, 0)); }
+  }
+  function draw(g, shape, d, t) {
+    g.save(); g.translate(d.x, d.y); g.rotate(d.a); g.fillStyle = g.strokeStyle = d.c;
+    const s = d.s; g.beginPath();
+    switch (shape) {
+      case 'dot': g.arc(0, 0, s, 0, 7); g.fill(); break;
+      case 'ring': g.lineWidth = 1.6; g.arc(0, 0, s, 0, 7); g.stroke(); g.beginPath(); g.arc(-s * .35, -s * .35, s * .18, 0, 7); g.fill(); break;
+      case 'twinkle': g.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * .8 + d.p)); g.arc(0, 0, s, 0, 7); g.fill(); break;
+      case 'petal': g.moveTo(0, -s); g.quadraticCurveTo(s, 0, 0, s); g.quadraticCurveTo(-s * .7, 0, 0, -s); g.fill(); break;
+      case 'bar': g.roundRect(-s, -s / 3, s * 2, s / 1.5, s / 3); g.fill(); break;
+      case 'box': g.fillRect(-s / 2, -s / 2, s, s); break;
+      case 'spark': { const k = s * Math.abs(Math.sin(t + d.p)); g.moveTo(0, -k); g.quadraticCurveTo(0, 0, k, 0); g.quadraticCurveTo(0, 0, 0, k); g.quadraticCurveTo(0, 0, -k, 0); g.quadraticCurveTo(0, 0, 0, -k); g.fill(); break; }
+      case 'heart': g.moveTo(0, s * .8); g.bezierCurveTo(-s * 1.4, -s * .3, -s * .5, -s * 1.1, 0, -s * .35); g.bezierCurveTo(s * .5, -s * 1.1, s * 1.4, -s * .3, 0, s * .8); g.fill(); break;
+      case 'bat': { const f = Math.sin(t * 9 + d.p) * s * .5; g.moveTo(0, 0); g.quadraticCurveTo(-s * .6, -s * .8 + f, -s * 1.5, f); g.quadraticCurveTo(-s * .7, -s * .1 + f * .4, 0, s * .5); g.quadraticCurveTo(s * .7, -s * .1 + f * .4, s * 1.5, f); g.quadraticCurveTo(s * .6, -s * .8 + f, 0, 0); g.fill(); }
+    }
+    g.restore();
+  }
+  function frame(ms) {
+    const t = ms / 1000, dt = Math.min(.05, t - last); last = t;
+    if (kind && !calm) {
+      A.clearRect(0, 0, W, H);
+      for (const d of drift) {
+        d.x += (kind[3] + Math.sin(t + d.p) * 9) * d.v * dt; d.y += kind[4] * d.v * dt; d.a += kind[7] * dt * d.v;
+        if (d.y < -30) d.y = H + 25; if (d.y > H + 30) d.y = -25; if (d.x > W + 30) d.x = -25; if (d.x < -30) d.x = W + 25;
+        draw(A, kind[0], d, t);
+      }
+    }
+    if (bits.length || fx.dirty) {
+      X.clearRect(0, 0, W, H); fx.dirty = bits.length > 0;
+      bits = bits.filter(b => (b.l -= dt) > 0);
+      for (const b of bits) {
+        b.vy += b.g * dt; b.vx *= 1 - b.f * dt; b.vy *= 1 - b.f * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
+        X.globalAlpha = Math.min(1, b.l * 3); draw(X, b.shape, b, t);
+      }
+      X.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function burst(x, y, o = {}) {
+    if (calm) return;
+    const { n = 18, c = ['#fff', '#ffd257'], shape = 'dot', v = 260, g = 500, s = [3, 8], l = .7, f = 1.5, up = 0 } = o;
+    for (let i = 0; i < n; i++) {
+      const a = rnd(0, 6.3), q = rnd(.3, 1) * v;
+      bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - up, g, f, s: rnd(...s), c: pick(c), l: rnd(.5, 1) * l, a: rnd(0, 6), w: rnd(-9, 9), shape });
+    }
+  }
+  function confetti() {
+    for (let i = 0; i < 6; i++) setTimeout(() => burst(rnd(W * .1, W * .9), rnd(H * .1, H * .45), { n: 46, c: ['#ffc93c', '#e8503f', '#43b581', '#5aa2ee', '#fff'], shape: pick(['bar', 'box', 'petal']), v: 480, g: 420, l: 2.4, s: [4, 9] }), i * 230);
+  }
+
+  /* ---- sound ---- */
+  let ac = null; const S = { on: true };
+  function tone(f0, f1, d, type = 'sine', vol = .16, at = 0) {
+    if (!S.on) return;
+    try {
+      ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+    } catch { /* no audio available */ }
+  }
+  const SND = {
+    move() { tone(330, 170, .09, 'triangle', .28); tone(120, 70, .08, 'sine', .3, .02); },
+    cap() { tone(240, 60, .2, 'square', .13); tone(900, 200, .12, 'triangle', .18, .03); },
+    no() { tone(210, 150, .13, 'sawtooth', .09); tone(180, 110, .2, 'sawtooth', .09, .14); },
+    run() { for (let i = 0; i < 5; i++) tone(480 + i * 70, 700 + i * 80, .06, 'triangle', .13, i * .06); },
+    dodge() { tone(300, 1300, .2, 'sine', .16); },
+    talk() { for (let i = 0; i < 3; i++) tone(rnd(280, 520), rnd(260, 560), .055, 'triangle', .07, i * .065); },
+    check() { tone(620, 620, .11, 'square', .07); tone(820, 820, .16, 'square', .07, .12); },
+    win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .26, 'triangle', .17, i * .11)); },
+    lose() { [392, 349, 311, 233].forEach((f, i) => tone(f, f * .97, .34, 'triangle', .15, i * .2)); },
+    coin() { tone(988, 988, .07, 'square', .07); tone(1319, 1319, .24, 'square', .07, .07); },
+    click() { tone(520, 380, .05, 'triangle', .12); },
+    zz() { tone(130, 80, .5, 'sawtooth', .04); },
+    dance() { for (let i = 0; i < 14; i++) { tone(110, 45, .12, 'sine', .32, i * .21); tone(pick([440, 523, 659, 784]), 440, .09, 'square', .04, i * .21 + .1); } }
+  };
+  root.FX = { ambient, burst, confetti, snd: SND, sound: S, calm };
+})(self);
+</script>
+<script>
+(() => {
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const app = $('#app'), modalEl = $('#modal');
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const sleep = ms => new Promise(r => setTimeout(r, document.hidden ? 0 : ms));
+  const pick = a => a[(Math.random() * a.length) | 0];
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  const theme = id => THEMES.find(t => t.id === id) || THEMES[0];
+
+  /* ================= saved profile ================= */
+  const me = Object.assign({ name: '', coins: 250, boards: ['classic'], sets: ['classic'], board: 'classic', set: 'classic', sound: true, solo: { players: 2, funny: true, chaos: 2, level: 2 }, host: { players: 2, funny: true, chaos: 2 } }, (() => { try { return JSON.parse(localStorage.pac || '{}'); } catch { return {}; } })());
+  const save = () => { try { localStorage.pac = JSON.stringify(me); } catch { /* private mode */ } };
+  const boardPrice = t => Math.round(t.price * 0.6 / 10) * 10;
+  function coins(n) { me.coins += n; save(); $$('[data-coins]').forEach(e => (e.textContent = me.coins)); if (n > 0) FX.snd.coin(); }
+  FX.sound.on = me.sound;
+  function paintTheme() {
+    const t = theme(me.board), r = document.documentElement.style;
+    r.setProperty('--light', t.sq[0]); r.setProperty('--dark', t.sq[1]); r.setProperty('--frame', t.frame);
+    r.setProperty('--bg1', t.bg[0]); r.setProperty('--bg2', t.bg[1]); FX.ambient(t.fx);
+  }
+  const setCls = id => (theme(id).set ? '' : ' plain');
+  const token = (t, color, set = me.set, cls = 'hap') => `<div class="pc ${cls}${setCls(set)}" style="--c1:${color}"><div class="inner">${Pieces.art(set, t)}</div></div>`;
+
+  /* ================= small UI helpers ================= */
+  function toast(t) { const d = document.createElement('div'); d.textContent = t; $('#toasts').append(d); setTimeout(() => d.remove(), 2800); }
+  function modal(html, closable = true) {
+    modalEl.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; modalEl.hidden = false;
+    modalEl.onclick = e => { if (closable && e.target === modalEl) closeModal(); };
+    const f = $('input, .btn', modalEl); if (f) f.focus({ preventScroll: true });
+    return modalEl.firstChild;
+  }
+  function closeModal() { modalEl.hidden = true; modalEl.innerHTML = ''; }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !modalEl.hidden && modalEl.onclick && !$('[data-stay]', modalEl)) closeModal(); });
+  document.addEventListener('click', e => { if (e.target.closest('.btn, .seg button')) FX.snd.click(); });
+  const topbar = (back = true) => `<header class="top">${back ? '<button class="btn small" data-home>Back</button>' : ''}<span class="sp"></span>
+    <span class="coins" title="Coins"><span data-coins>${me.coins}</span></span><button class="btn small" data-snd>${me.sound ? 'Sound on' : 'Sound off'}</button></header>`;
+  function wireTop(back = home) {
+    const h = $('[data-home]', app); if (h) h.onclick = back;
+    const s = $('[data-snd]', app); if (s) s.onclick = () => { me.sound = FX.sound.on = !me.sound; save(); s.textContent = me.sound ? 'Sound on' : 'Sound off'; };
+  }
+  const seg = (key, val, opts) => `<div class="seg" data-seg="${key}">${opts.map(([v, l, d]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${l}${d ? `<small>${d}</small>` : ''}</button>`).join('')}</div>`;
+  function wireSegs(o, done) {
+    $$('[data-seg]', app).forEach(g => (g.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const raw = b.dataset.v; o[g.dataset.seg] = raw === 'true' ? true : raw === 'false' ? false : +raw;
+      $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); save(); done && done();
+    }));
+  }
+
+  /* ================= home ================= */
+  let homeTimer = 0;
+  function home() {
+    if (net) leaveRoom();
+    G = null; clearInterval(homeTimer); closeModal();
+    const duo = theme(me.set).duo;
+    app.innerHTML = topbar(false) + `<section class="home">
+      <h1 class="logo">Passive-<i>Aggressive</i><br>Chess</h1>
+      <div class="stage">${[...'rnqkbp'].map((t, i) => `<div data-t="${t}" style="--i:${i}">${token(t, duo[i % 2])}</div>`).join('')}</div>
+      <label class="namebox">Your name <input id="nm" maxlength="16" placeholder="Player" value="${esc(me.name)}" autocomplete="off"></label>
+      <nav class="menu"><button class="btn big go" data-a="solo">Play the bot</button><button class="btn big red" data-a="host">Create a room</button>
+      <button class="btn big" data-a="join">Join with code</button><button class="btn big grn" data-a="shop">Shop</button></nav></section>`;
+    wireTop();
+    $('#nm').oninput = e => { me.name = e.target.value.trim(); save(); };
+    $('.menu').onclick = e => { const a = e.target.closest('[data-a]'); if (a) ({ solo: () => setup('solo'), host: () => setup('host'), join: () => join(), shop }[a.dataset.a])(); };
+    const speak = d => {
+      const st = $('.stage'); if (!st || !d) return;
+      $$('.bub', st).forEach(b => b.remove());
+      const i = [...st.children].filter(x => x.dataset.t).indexOf(d), x = (i + .5) / 6 * 100;
+      bubble(st, x, 0, pick([...LINES.idle[d.dataset.t], ...LINES.refuse[d.dataset.t]]));
+      $('.inner', d).animate(HOP, 420); FX.snd.talk();
+    };
+    $$('.stage > [data-t]').forEach(d => (d.onclick = () => speak(d)));
+    homeTimer = setInterval(() => { if (!$('.stage')) return clearInterval(homeTimer); if (!document.hidden && modalEl.hidden) { const s = FX.sound.on; FX.sound.on = false; speak(pick($$('.stage > [data-t]'))); FX.sound.on = s; } }, 4200);
+  }
+
+  /* ================= game options ================= */
+  function setup(kind) {
+    const o = me[kind];
+    app.innerHTML = topbar() + `<div class="mid"><section class="card panel"><h2>${kind === 'solo' ? 'Play the bot' : 'Create a room'}</h2>
+      <div class="fld">Players${seg('players', o.players, [[2, '1v1', 'Classic board'], [3, '1v1v1', 'Every army for itself'], [4, '1v1v1v1', 'Total chaos']])}</div>
+      <div class="fld">Style${seg('funny', o.funny, [[true, 'Passive-aggressive', 'Pieces have opinions'], [false, 'Normal chess', 'Pieces behave']])}</div>
+      <div class="fld" data-ch>How difficult are your pieces?${seg('chaos', o.chaos, [[1, 'Grumbly'], [2, 'Dramatic'], [3, 'Unhinged']])}</div>
+      ${kind === 'solo' ? `<div class="fld">Bot strength${seg('level', o.level, [[1, 'Chill'], [2, 'Decent'], [3, 'Ruthless']])}</div>` : ''}
+      <p class="err" role="alert"></p><div class="row" style="margin-top:8px"><button class="btn big go" data-go>${kind === 'solo' ? 'Start game' : 'Get room code'}</button></div></section></div>`;
+    wireTop();
+    const sync = () => ($('[data-ch]').hidden = !o.funny); sync(); wireSegs(o, sync);
+    $('[data-go]').onclick = async e => {
+      if (kind === 'solo') return startSolo(clone(o));
+      e.target.disabled = true;
+      try { const r = await post('create', { name: me.name }); openRoom(r.code, true, clone(o)); } catch (x) { $('.err').textContent = x.message; e.target.disabled = false; }
+    };
+  }
+  function join(code = '') {
+    app.innerHTML = topbar() + `<div class="mid"><form class="card panel"><h2>Join a room</h2><p>Type the 4 letters your friend sent you.</p>
+      <label class="fld">Room code<input class="codein" maxlength="4" value="${esc(code)}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <label class="fld">Your name<input id="nm2" maxlength="16" placeholder="Player" value="${esc(me.name)}" autocomplete="off"></label>
+      <p class="err" role="alert"></p><div class="row" style="margin-top:8px"><button class="btn big go">Join</button></div></form></div>`;
+    wireTop(); (code ? $('#nm2') : $('.codein')).focus();
+    $('form').onsubmit = async e => {
+      e.preventDefault(); me.name = $('#nm2').value.trim(); save();
+      try { const r = await post('join', { code: $('.codein').value, name: me.name }); openRoom(r.code, false); } catch (x) { $('.err').textContent = x.message; }
+    };
+  }
+
+  /* ================= network ================= */
+  // One id per tab, so two tabs can play each other.
+  let pid; try { pid = sessionStorage.pid; } catch { /* blocked */ }
+  if (!pid) { pid = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.pid = pid; } catch { /* blocked */ } }
+  let net = null, chain = Promise.resolve();
+  /* Rooms without a server: the host's browser is the room, friends connect straight to it with PeerJS.
+     post() and RoomStream answer the same way the old server did, so the rest of the game doesn't notice. */
+  const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', PRE = 'gz-pachess-', NO_NET = "Can't reach the room server. Check your internet and try again.";
+  const cidOf = p => p.slice(0, 8), myCid = cidOf(pid), cleanNm = s => String(s || '').trim().slice(0, 16) || 'Player';
+  let room = null, link = null, lost = 0, lib = null; // room: I host it. link: I joined someone else's.
+  const loadPeer = () => (lib = lib || new Promise((ok, no) => {
+    if (window.Peer) return ok();
+    const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok;
+    s.onerror = () => { lib = null; s.remove(); no(new Error(NO_NET)); }; document.head.append(s);
+  }));
+  const openPeer = id => new Promise((ok, no) => {
+    const p = id ? new Peer(id) : new Peer(); let open = false;
+    const t = setTimeout(() => { if (!open) { p.destroy(); no(new Error(NO_NET)); } }, 15000);
+    p.on('open', () => { if (open) return; open = true; clearTimeout(t); ok(p); });
+    p.on('error', e => { if (open) return; clearTimeout(t); p.destroy(); no(Object.assign(new Error(NO_NET), { type: e.type })); });
+    p.on('disconnected', () => { if (open) setTimeout(() => { try { if (!p.destroyed && p.disconnected) p.reconnect(); } catch { /* players stay connected */ } }, 2000); });
+  });
+  const put = (c, o) => { try { if (c && c.open) c.send(JSON.stringify(o)); } catch { /* gone */ } };
+  // The player list survives a reload of the host, so nobody loses their seat while they reconnect.
+  const keepList = R => { try { sessionStorage.members = JSON.stringify({ code: R.code, list: [...R.members].filter(x => !x[1].self).map(([cid, m]) => [cid, m.pid, m.name]) }); } catch { /* blocked */ } };
+  const oldList = code => { try { const o = JSON.parse(sessionStorage.members || 'null'); return o && o.code === code ? o.list.map(([cid, p, name]) => [cid, { pid: p, name, conn: null }]) : []; } catch { return []; } };
+  const roster = R => ({ type: 'roster', host: myCid, members: [...R.members].map(([cid, m]) => ({ cid, name: m.name, online: !!(m.self || m.conn) })) });
+  const relay = (R, msg, to) => { for (const [cid, m] of R.members) if (!to || to === cid) { if (m.self) { if (msg.type !== 'msg' && R.stream) R.stream.push(msg); } else put(m.conn, msg); } };
+  function welcome(R, c) {
+    let cid = null;
+    c.on('data', raw => {
+      if (room !== R || typeof raw !== 'string' || raw.length > 200000) return;
+      let d; try { d = JSON.parse(raw); } catch { return; } if (!d || typeof d !== 'object') return;
+      if (d.j !== undefined && !cid) {
+        const no = error => { put(c, { type: 'no', error }); setTimeout(() => c.close(), 800); };
+        if (!/^[0-9a-f]{32}$/.test(d.j)) return no('Something went wrong.');
+        const id = cidOf(d.j), old = R.members.get(id);
+        if (old && old.pid !== d.j) return no('Something went wrong.');
+        if (!old && R.members.size >= 12) return no('That room is full.');
+        const before = old && old.conn; cid = id;
+        R.members.set(id, { pid: d.j, name: cleanNm(d.name), conn: c }); if (before && before !== c) before.close(); keepList(R);
+        put(c, { type: 'hello', cid: id, code: R.code }); relay(R, roster(R));
+      } else if (cid && d.l) { R.members.delete(cid); cid = null; keepList(R); relay(R, roster(R)); }
+      else if (cid && 'm' in d && R.stream) R.stream.push({ type: 'msg', from: cid, data: d.m });
+    });
+    const gone = () => { const m = cid && R.members.get(cid); if (room === R && m && m.conn === c) { m.conn = null; relay(R, roster(R)); } };
+    c.on('close', gone); c.on('error', gone);
+  }
+  function unlink(L) { if (link === L) link = null; setTimeout(() => L.peer.destroy(), 500); }
+  async function joinHost(code, name) {
+    if (link) unlink(link);
+    const peer = await openPeer();
+    return new Promise((ok, no) => {
+      const conn = peer.connect(PRE + code, { reliable: true }), L = { code, peer, conn, stream: null, buf: [], last: null, dead: false }; let inside = false;
+      const fail = m => { clearTimeout(t); peer.destroy(); no(new Error(m)); };
+      const t = setTimeout(() => { if (!inside) fail(NO_NET); }, 15000);
+      peer.on('error', e => { if (!inside) fail(e.type !== 'peer-unavailable' || (lost && Date.now() - lost < 60000) ? NO_NET : 'No room with that code. Check the letters and try again.'); });
+      conn.on('open', () => conn.send(JSON.stringify({ j: pid, name })));
+      conn.on('data', raw => {
+        let m; try { m = JSON.parse(raw); } catch { return; } if (!m) return;
+        if (!inside) { if (m.type === 'no') return fail(m.error); if (m.type !== 'hello') return; inside = true; clearTimeout(t); lost = 0; link = L; ok({ code }); }
+        if (m.type === 'roster') L.last = m;
+        if (L.stream) L.stream.push(m); else L.buf.push(m);
+      });
+      conn.on('close', () => {
+        if (!inside) return fail(NO_NET);
+        L.dead = true; const s = L.stream; if (s) s.fail(L);
+      });
+    });
+  }
+  // Same shape as the EventSource it replaces.
+  class RoomStream {
+    constructor(code) {
+      this.readyState = 1;
+      if (room && room.code === code) { const R = room; R.stream = this; setTimeout(() => { this.push({ type: 'hello', cid: myCid, code }); this.push(roster(R)); }); }
+      else if (link && link.code === code) { const L = link; L.stream = this; setTimeout(() => { for (const m of L.buf.splice(0)) this.push(m); if (L.dead) this.fail(L); }); }
+      else setTimeout(() => this.fail());
+    }
+    push(m) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(m) }); }
+    fail(L) {
+      if (this.readyState !== 1) return;
+      if (L && L.last) this.push({ ...L.last, members: L.last.members.map(m => (m.cid === L.last.host ? { ...m, online: false } : m)) });
+      lost = lost || Date.now(); if (L) unlink(L);
+      this.readyState = 2; if (this.onerror) this.onerror();
+    }
+    close() { this.readyState = 2; }
+  }
+  async function post(path, body) {
+    const code = String(body.code || '').toUpperCase().trim();
+    if (path === 'create') {
+      await loadPeer();
+      for (let i = 0; ; i++) {
+        const c = code || Array.from(crypto.getRandomValues(new Uint32Array(4)), n => LETTERS[n % LETTERS.length]).join('');
+        try {
+          const peer = await openPeer(PRE + c), R = (room = { code: c, peer, stream: null, members: new Map([[myCid, { pid, name: cleanNm(body.name), self: true }], ...(code ? oldList(c) : [])]) });
+          peer.on('connection', k => welcome(R, k)); return { code: c };
+        } catch (x) { if (x.type !== 'unavailable-id' || i > 8) throw x; if (code) await new Promise(r => setTimeout(r, 1500)); } // after a reload the old room name needs a moment to free up
+      }
+    }
+    if (path === 'join') { if (!/^[A-Z]{4}$/.test(code)) throw new Error('No room with that code. Check the letters and try again.'); if (room && room.code === code) return { code }; await loadPeer(); return joinHost(code, cleanNm(body.name)); }
+    if (path === 'send') { if (room && room.code === code) relay(room, { type: 'msg', from: myCid, data: body.data }, body.to); else if (link && link.code === code) put(link.conn, { m: body.data }); }
+    if (path === 'leave') {
+      lost = 0;
+      if (room && room.code === code) { const R = room; relay(R, { type: 'closed' }); room = null; setTimeout(() => R.peer.destroy(), 500); }
+      else if (link && link.code === code) { put(link.conn, { l: 1 }); unlink(link); }
+    }
+    return { ok: true };
+  }
+  addEventListener('pagehide', () => { if (room) room.peer.destroy(); if (link) link.peer.destroy(); });
+  const send = (data, to) => { const code = net && net.code; if (code) chain = chain.then(() => post('send', { code, data, to })).catch(() => {}); };
+
+  function openRoom(code, host, opts, saved) {
+    if (net) net.es.close();
+    net = { code, host, cid: null, roster: null, lobby: saved ? saved.lobby : { opts, seats: Array(opts ? opts.players : 0).fill(null), playing: false }, gone: {} };
+    try { sessionStorage.room = JSON.stringify({ code, host }); } catch { /* blocked */ }
+    history.replaceState(null, '', '#' + code);
+    const N = net;
+    const connect = () => {
+    const es = (N.es = new RoomStream(code));
+    es.onmessage = e => {
+      if (net !== N) return;
+      const m = JSON.parse(e.data);
+      if (m.type === 'hello') { N.cid = m.cid; if (!N.host) send({ t: 'hi' }); if (saved && saved.match) { const s = saved; saved = null; startHost(new Match({ saved: s.match })); } }
+      else if (m.type === 'roster') { N.roster = m; onRoster(); }
+      else if (m.type === 'closed') { if (!N.host) { dropRoom(); home(); modal('<h2>Room closed</h2><p style="margin:10px 0 18px">The host left, so the game is over.</p><button class="btn go" onclick="document.getElementById(\'modal\').click()">OK</button>'); } }
+      else if (m.type === 'msg') (N.host ? hostMsg : guestMsg)(m.data, m.from);
+    };
+    // A closed stream may just be a reload or a hiccup: only leave once the server says the room is gone.
+    es.onerror = () => {
+      if (net !== N || es.readyState !== 2) return;
+      setTimeout(async () => {
+        if (net !== N) return;
+        try { await post('join', { code, name: me.name }); if (net === N) connect(); }
+        catch (x) { if (net !== N) return; if (/server/.test(x.message)) return es.onerror(); dropRoom(); home(); toast('That room is gone.'); }
+      }, 1500);
+    };
+    };
+    connect();
+    lobbyView();
+  }
+  function dropRoom() { if (net) net.es.close(); net = null; try { sessionStorage.removeItem('room'); sessionStorage.removeItem('hostgame'); } catch { /* blocked */ } history.replaceState(null, '', location.pathname); }
+  function leaveRoom() { const c = net.code; dropRoom(); post('leave', { code: c }).catch(() => {}); }
+  const member = cid => net.roster && net.roster.members.find(m => m.cid === cid);
+  function keepHost() { if (net && net.host) try { sessionStorage.hostgame = JSON.stringify({ lobby: net.lobby, match: G && G.match ? { ...G.match, ev: [] } : null }); } catch { /* full */ } }
+
+  function onRoster() {
+    const N = net;
+    if (!N.host) { const h = N.roster.members.find(m => m.cid === N.roster.host); if (G) status(h && !h.online ? 'The host lost connection. Waiting for them to come back.' : ''); return; }
+    const L = N.lobby;
+    if (!L.playing) {
+      L.seats = L.seats.map(s => (s && s.cid && !member(s.cid) ? null : s));
+      for (const m of N.roster.members) if (m.online && !L.seats.some(s => s && s.cid === m.cid)) { const i = L.seats.indexOf(null); if (i >= 0) { L.seats[i] = { cid: m.cid, name: m.name }; if (m.cid !== N.cid) FX.snd.dodge(); } }
+      L.seats.forEach(s => { if (s && s.cid) s.name = member(s.cid).name; });
+      shareLobby();
+    }
+    // Someone who stays away for a minute forfeits.
+    L.seats.forEach((s, i) => {
+      if (!s || !s.cid || s.cid === N.cid) return;
+      const m = member(s.cid), on = m && m.online;
+      if (on) { clearTimeout(N.gone[s.cid]); delete N.gone[s.cid]; }
+      else if (!N.gone[s.cid]) N.gone[s.cid] = setTimeout(() => {
+        delete N.gone[s.cid]; if (net !== N) return;
+        if (L.playing && G) { if (G.match.resign(i, 'left the game')) push(); }
+        else { L.seats[i] = null; shareLobby(); }
+      }, m ? (L.playing ? 60000 : 12000) : 0);
+    });
+  }
+  function shareLobby() { send({ t: 'lobby', lobby: net.lobby }); keepHost(); if (!net.lobby.playing) lobbyView(); }
+  function hostMsg(d, from) {
+    const seat = net.lobby.seats.findIndex(s => s && s.cid === from);
+    if (!d || from === net.cid) return;
+    // Anyone who (re)connects asks for the current state.
+    if (d.t === 'hi') return send(net.lobby.playing && G ? { t: 'start', seats: net.lobby.seats, opts: net.lobby.opts, snap: clone(G.match.snap()) } : { t: 'lobby', lobby: net.lobby }, from);
+    if (seat < 0) return;
+    if (d.t === 'act' && G && G.match) hostAct(seat, d.type, d.data || {});
+    if (d.t === 'emo') { send({ t: 'emo', seat, e: d.e }); }
+  }
+  function guestMsg(d) {
+    if (!d) return;
+    if (d.t === 'lobby') { net.lobby = d.lobby; if (!d.lobby.playing) { G = null; lobbyView(); } }
+    if (d.t === 'start') { net.lobby = { opts: d.opts, seats: d.seats, playing: true }; closeModal(); if (d.snap) enter({ kind: 'guest', seats: d.seats, opts: d.opts, you: d.seats.findIndex(s => s && s.cid === net.cid) }, d.snap); }
+    if (d.t === 'up' && G) { G.wait = false; queue.push(d); pump(); }
+    if (d.t === 'emo') emote(d.seat, d.e);
+  }
+
+  function lobbyView() {
+    if (!net) return;
+    const L = net.lobby, N = L.seats.length, full = N && L.seats.every(Boolean), cols = armyColors(N || 2);
+    app.innerHTML = topbar() + `<div class="mid"><section class="card panel"><h2>Room code</h2><button class="code" title="Copy code">${net.code}</button>
+      <p>Friends open this game in Game Zone, press Join with code and type these letters. Tap the code to copy it.</p>
+      <ol class="seats">${L.seats.map((s, i) => `<li class="${s ? '' : 'open'}"><span class="blob" style="--c1:${cols[i]}"></span><b>${s ? esc(s.name) + (s.cid === net.cid ? ' (you)' : '') : 'Waiting for a player'}</b>${net.host && !s ? `<button class="btn small" data-bot="${i}">Add bot</button>` : ''}${net.host && s && s.bot ? `<button class="btn small" data-kick="${i}">Remove</button>` : ''}</li>`).join('')}</ol>
+      <p style="margin-top:16px">${L.opts ? `${['', '', '1v1', '1v1v1', '1v1v1v1'][L.opts.players]}, ${L.opts.funny ? 'passive-aggressive pieces (' + ['', 'grumbly', 'dramatic', 'unhinged'][L.opts.chaos] + ')' : 'normal chess'}` : 'Connecting to the room'}</p>
+      <div class="row">${net.host ? `<button class="btn big go" data-start ${full ? '' : 'disabled'}>${full ? 'Start game' : 'Waiting for players'}</button>` : '<p>The host will start the game.</p>'}</div></section></div>`;
+    wireTop();
+    $('.code').onclick = async () => { const u = net.code; try { await navigator.clipboard.writeText(u); toast('Room code copied'); } catch { toast(u); } };
+    $$('[data-bot]').forEach(b => (b.onclick = () => { const used = L.seats.map(s => s && s.name); L.seats[b.dataset.bot] = { bot: 3, name: BOTS.find(n => !used.includes(n)) }; shareLobby(); }));
+    $$('[data-kick]').forEach(b => (b.onclick = () => { L.seats[b.dataset.kick] = null; onRoster(); }));
+    const st = $('[data-start]'); if (st) st.onclick = () => { L.playing = true; send({ t: 'lobby', lobby: L }); startHost(new Match(L.opts)); };
+  }
+  function startHost(match) {
+    const L = net.lobby;
+    const snap = clone(match.snap());
+    send({ t: 'start', seats: L.seats, opts: L.opts, snap });
+    enter({ kind: 'host', match, seats: L.seats, opts: L.opts, you: L.seats.findIndex(s => s && s.cid === net.cid) }, snap);
+    keepHost();
+  }
+
+  /* ================= solo ================= */
+  const BOTS = ['Botrick', 'Checkbert', 'Rookie Monster', 'Pawnzilla'];
+  let flip = false;
+  function startSolo(o) {
+    const you = o.players === 2 && flip ? 1 : 0; flip = !flip;
+    const names = BOTS.slice().sort(() => Math.random() - .5);
+    const seats = Array.from({ length: o.players }, (_, i) => (i === you ? { name: me.name || 'Player' } : { bot: o.level, name: names[i] }));
+    const match = new Match(o);
+    enter({ kind: 'solo', match, seats, opts: o, you }, clone(match.snap()));
+  }
+
+  /* ================= the game itself ================= */
+  let G = null, els = new Map(), queue = [], pumping = false, sel = -1, cursor = -1, shyTurn = -1;
+  const idleHooks = [];
+  const HOP = [{ transform: 'none' }, { transform: 'translateY(-18%) scale(.95,1.1)', offset: .4 }, { transform: 'scale(1.12,.9)', offset: .78 }, { transform: 'none' }];
+  const armyColors = n => (n === 2 ? theme(me.set).duo : QUAD);
+  const armyName = c => (G.seats.length === 2 ? (c ? 'Dark' : 'Light') : QUAD_NAMES[c]);
+
+  function enter(g, snap) {
+    clearInterval(homeTimer); closeModal();
+    G = g; G.snap = snap; G.n = snap.s.n; G.log = 0; G.side = g.you >= 0 ? snap.s.pl[g.you].side : 0; G.color = armyColors(g.seats.length); G.token = {};
+    els = new Map(); queue = []; pumping = false; sel = -1; cursor = -1;
+    app.innerHTML = topbar() + `<div class="game"><div class="arena"><div class="board ${snap.funny ? '' : 'normal'}" tabindex="0" aria-label="Chess board. Use arrow keys and Enter." style="--n:${G.n}"></div>
+      <div class="bar" data-bar></div></div><aside class="side"><div class="pls"></div>
+      <section class="card chat"><h3>${snap.funny ? 'Group chat' : 'Moves'}</h3><div class="log ${snap.funny ? '' : 'moves'}"></div></section>
+      ${g.kind !== 'solo' && g.you >= 0 ? `<div class="card emos">${['😂', '😎', '😡', '😭', '👏', '🐌'].map(e => `<button aria-label="React ${e}">${e}</button>`).join('')}</div>` : ''}
+      <div class="acts">${g.you >= 0 ? '<button class="btn small" data-res>Resign</button>' : ''}</div></aside></div>`;
+    wireTop(() => (G && !G.snap.s.over && G.you >= 0 ? ask('Leave this game?', G.kind === 'host' ? 'You are the host, so the room closes for everyone.' : 'You will forfeit it.', 'Leave', home) : home()));
+    const B = $('.board'), t = Engine.tables(G.n);
+    let html = '';
+    for (const c of ['rim', 'rim r2']) for (let i = 0; i < G.n * G.n; i++) if (t.ok[i]) html += `<i class="${c}" style="${at(i)}"></i>`;
+    for (let i = 0; i < G.n * G.n; i++) if (t.ok[i]) {
+      const r = (i / G.n) | 0, c = i % G.n, [vr, vc] = view(i);
+      html += `<div class="sq ${(r + c) % 2 ? 'da' : 'li'}" data-s="${i}" style="${at(i)}">${G.n === 8 && vr === 7 ? `<em>${'abcdefgh'[c]}</em>` : ''}${G.n === 8 && vc === 0 ? `<em style="top:4px;bottom:auto">${8 - r}</em>` : ''}</div>`;
+    }
+    B.innerHTML = html;
+    wireBoard(B);
+    const r = $('[data-res]'); if (r) r.onclick = () => ask('Resign?', 'Your pieces will never let you forget it.', 'Resign', () => { closeModal(); act('resign', {}); });
+    $$('.emos button').forEach(b => (b.onclick = () => { if (Date.now() - (G.emoAt || 0) < 700) return; G.emoAt = Date.now(); if (G.kind === 'host') send({ t: 'emo', seat: G.you, e: b.textContent }); else send({ t: 'emo', e: b.textContent }); if (G.kind === 'host') emote(G.you, b.textContent); }));
+    apply(snap); let i = 0;
+    for (const el of els.values()) el.firstChild.animate([{ transform: 'translateY(-160%) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: (i++ % 16) * 28, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'backwards' });
+    sys(snap.funny ? 'Your pieces have joined the chat.' : '');
+    const T = G; setTimeout(() => { if (G === T) idle(); }, 900);
+  }
+  function ask(title, text, yes, fn) { const m = modal(`<h2>${title}</h2><p style="margin-top:8px">${text}</p><div class="row"><button class="btn" data-no>Keep playing</button><button class="btn red" data-yes>${yes}</button></div>`); $('[data-no]', m).onclick = closeModal; $('[data-yes]', m).onclick = fn; }
+
+  // Turn the board so your army is always at the bottom.
+  function view(i) { const n = G.n, r = (i / n) | 0, c = i % n; return [[r, c], [n - 1 - c, r], [n - 1 - r, n - 1 - c], [c, n - 1 - r]][G.side]; }
+  const at = i => { const [r, c] = view(i); return `left:${(c * 100) / G.n}%;top:${(r * 100) / G.n}%`; };
+  const tf = i => { const [r, c] = view(i); return `translate(${c * 100}%, ${r * 100}%)`; };
+  const mid = i => { const b = $('.board').getBoundingClientRect(), [r, c] = view(i), u = b.width / G.n; return [b.left + (c + .5) * u, b.top + (r + .5) * u]; };
+
+  /* ---- draw a snapshot ---- */
+  function apply(snap) {
+    G.snap = snap;
+    const s = snap.s, B = $('.board'), seen = new Set();
+    s.b.forEach((p, i) => {
+      if (!p) return; seen.add(p.id);
+      let el = els.get(p.id);
+      if (!el) { el = document.createElement('div'); el.innerHTML = '<div class="inner"></div>'; els.set(p.id, el); el.style.setProperty('--i', p.id % 9); B.append(el); }
+      if (el.t !== p.t) { el.t = p.t; el.firstChild.innerHTML = Pieces.art(me.set, p.t); }
+      el.sq = i; el.c = p.c; el.style.transform = tf(i); el.style.setProperty('--c1', G.color[p.c]);
+      const nap = snap.nap[p.id], mood = !snap.funny || p.m >= 60 ? 'hap' : p.m >= 33 ? 'meh' : 'sad';
+      el.className = `pc ${mood}${setCls(me.set)}${p.c === G.you ? ' mine' : ''}${nap ? ' nap' : ''}${snap.strike === p.c && p.t === 'p' ? ' strike' : ''}${snap.sulk.includes(p.id) ? ' sulk' : ''}${s.pl[p.c].alive ? '' : ' dead'}`;
+    });
+    for (const [id, el] of els) if (!seen.has(id)) { el.remove(); els.delete(id); }
+    marks(); players(); bar();
+  }
+  function marks() {
+    const s = G.snap.s, can = sel >= 0 ? G.snap.moves.filter(m => m.f === sel) : [];
+    const chk = !s.over && Engine.inCheck(s, s.turn) ? s.k[s.turn] : -1;
+    $$('.sq').forEach(q => {
+      const i = +q.dataset.s, m = can.find(x => x.t === i);
+      q.classList.toggle('last', !!G.last && G.last.includes(i)); q.classList.toggle('sel', i === sel); q.classList.toggle('chk', i === chk);
+      q.classList.toggle('can', !!m); q.classList.toggle('hit', !!m && (!!s.b[i] || m.ep != null)); q.classList.toggle('cur', i === cursor);
+    });
+    for (const el of els.values()) el.classList.toggle('picked', el.sq === sel);
+  }
+  const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  function players() {
+    const s = G.snap.s, sum = G.seats.map(() => 0);
+    s.b.forEach(p => { if (p) sum[p.c] += WORTH[p.t]; });
+    const old = $$('.pl .emo').map(e => [e.closest('.pl').dataset.p, e]);
+    $('.pls').innerHTML = G.seats.map((x, c) => `<div class="card pl ${!s.over && s.turn === c ? 'turn' : ''} ${s.pl[c].alive ? '' : 'out'}" data-p="${c}"><span class="blob" style="--c1:${G.color[c]}"></span><b>${esc(x.name)}${c === G.you ? ' (you)' : ''}</b><small title="Army strength">${sum[c]}</small></div>`).join('');
+    old.forEach(([c, e]) => $(`.pl[data-p="${c}"]`).append(e));
+  }
+  function emote(seat, e) { const p = $(`.pl[data-p="${seat}"]`); if (!p) return; const d = document.createElement('span'); d.className = 'emo'; d.textContent = e; p.append(d); setTimeout(() => d.remove(), 2200); FX.snd.dodge(); }
+  function status(t) { if (G) { G.note = t; bar(); } }
+  function bar() {
+    const b = $('[data-bar]'); if (!b || !G) return;
+    const s = G.snap.s, pd = G.snap.pending; let h = '';
+    if (G.note) h = `<span>${esc(G.note)}</span>`;
+    else if (s.over) h = '<span>Game over.</span><button class="btn small go" data-again>See results</button>';
+    else if (pd && pd.seat === G.you && s.turn === G.you) h = `<b>Your ${NAMES[s.b[pd.m.f].t]} refuses.</b><button class="btn small" data-how="please">Say please</button><button class="btn small go" data-how="bribe" ${me.coins < 10 ? 'disabled' : ''}>Bribe&nbsp; <span class="cost">10</span></button><button class="btn small red" data-how="yell">Yell</button><span>or move another piece</span>`;
+    else if (G.you >= 0 && !s.pl[G.you].alive) h = '<span>You are out. Enjoy the show.</span>';
+    else if (s.turn === G.you) { const p = sel >= 0 && s.b[sel]; h = p && G.snap.funny ? `<b>Your ${NAMES[p.t]}</b><span class="moodtag">Mood: ${p.m >= 80 ? 'suspiciously good' : p.m >= 60 ? 'content' : p.m >= 45 ? '"fine"' : p.m >= 33 ? 'irritated' : p.m >= 15 ? 'seething' : 'writing a resignation letter'}</span>` : `<b>Your turn</b>${Engine.inCheck(s, G.you) ? '<span>You are in check!</span>' : ''}`; }
+    else h = `<span>${esc(G.seats[s.turn].name)} is thinking</span>`;
+    b.innerHTML = h; b.classList.add('card');
+    $$('[data-how]', b).forEach(x => (x.onclick = () => { if (!ready()) return; if (x.dataset.how === 'bribe') coins(-10); act('persuade', { how: x.dataset.how }); }));
+    const a = $('[data-again]', b); if (a) a.onclick = () => results();
+  }
+
+  /* ---- chat and bubbles ---- */
+  function row(html, cls = 'msg') { const l = $('.log'); if (!l) return; const d = document.createElement('div'); d.className = cls; d.innerHTML = html; l.append(d); while (l.children.length > 160) l.firstChild.remove(); l.scrollTop = 1e6; }
+  function sys(t) { if (t && G.snap.funny) row(esc(t), 'sys'); }
+  function bubble(host, x, y, text) {
+    const d = document.createElement('div'); d.className = 'bub'; d.textContent = text; host.append(d);
+    const W = host.clientWidth, w = d.offsetWidth, h = d.offsetHeight, px = (x / 100) * W, py = (y / 100) * host.clientHeight;
+    const l = Math.max(-8, Math.min(W - w + 8, px - w / 2)); d.style.left = l + 'px'; d.style.setProperty('--tx', Math.max(16, Math.min(w - 20, px - l)) + 'px');
+    if (host.classList.contains('board') && py - h < -30) { d.classList.add('below'); d.style.top = py + W / G.n + 6 + 'px'; } else d.style.top = py - h - 9 + 'px';
+    setTimeout(() => d.remove(), 2950);
+  }
+  function say(id, text) {
+    const el = els.get(id); if (!el) return;
+    const [r, c] = view(el.sq);
+    $$('.board > .bub').forEach(b => { if (b.pid === id) b.remove(); });
+    bubble($('.board'), ((c + .5) / G.n) * 100, (r / G.n) * 100, text);
+    $('.board').lastChild.pid = id;
+    row(`<div class="pc hap${setCls(me.set)}" style="--c1:${G.color[el.c]}"><div class="inner">${Pieces.art(me.set, el.t)}</div></div><span>${esc(text)}</span>`);
+    FX.snd.talk();
+  }
+
+  /* ---- animations ---- */
+  const wob = [0, -9, 9, -9, 7, 0].map(x => ({ transform: `translateX(${x}%) rotate(${x}deg)` }));
+  function travel(el, to, o = {}) {
+    const from = el.sq, [r0, c0] = view(from), [r1, c1] = view(to), dist = Math.hypot(r1 - r0, c1 - c0);
+    const ms = o.ms || Math.min(620, 250 + dist * 45), high = o.high || (el.t === 'n' ? 75 : 26);
+    const start = o.start || tf(from);
+    el.classList.add('up'); el.sq = to; el.style.transform = tf(to);
+    el.animate([{ transform: start }, { transform: tf(to) }], { duration: ms, easing: o.run ? 'linear' : 'cubic-bezier(.45,.05,.4,1)' });
+    if (o.run) {
+      const hops = Math.max(2, Math.round(dist * 1.6)), k = [];
+      for (let i = 0; i <= hops * 2; i++) k.push({ transform: i % 2 ? `translateY(-26%) rotate(${i % 4 === 1 ? 13 : -13}deg)` : 'scale(1.1,.88)' });
+      el.firstChild.animate(k, { duration: ms });
+      for (let i = 0; i < 5; i++) setTimeout(() => { if (G) { const b = el.getBoundingClientRect(); FX.burst(b.left + b.width / 2, b.bottom - 6, { n: 4, c: ['#fff8', '#ddc9a088'], v: 60, g: -40, s: [3, 8], l: .5 }); } }, (i * ms) / 5);
+    } else el.firstChild.animate([{ transform: 'scale(1.08,.9)' }, { transform: `translateY(-${high}%) scale(1.12)`, offset: .5 }, { transform: 'none', offset: .86 }, { transform: 'scale(1.14,.84)', offset: .93 }, { transform: 'none' }], { duration: ms + 90 });
+    setTimeout(() => el.classList.remove('up'), ms + 100);
+    return ms;
+  }
+  function kill(id, dir) {
+    const el = els.get(id); if (!el) return;
+    els.delete(id); el.classList.add('up');
+    const [x, y] = mid(el.sq); FX.burst(x, y, { n: 26, c: [G.color[el.c], '#fff', '#ffd257'], shape: 'spark', s: [5, 13], v: 330 }); FX.burst(x, y, { n: 10, c: ['#fff9'], v: 120, g: -60, s: [6, 15], l: .55 });
+    el.firstChild.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dir * 170}%, -190%) rotate(${dir * 300}deg) scale(.9)`, opacity: 1, offset: .6 }, { transform: `translate(${dir * 270}%, 60%) rotate(${dir * 560}deg) scale(.5)`, opacity: 0 }], { duration: 760, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => el.remove(), 780);
+    if (!FX.calm) $('.board').animate([0, 5, -5, 3, 0].map(v => ({ transform: `translate(${v}px, ${-v}px)` })), 200);
+  }
+  const sqName = i => (G.n === 8 ? 'abcdefgh'[i % 8] + (8 - ((i / 8) | 0)) : 'abcdefghijklmn'[i % 14] + (14 - ((i / 14) | 0)));
+
+  async function play(e) {
+    const el = els.get(e.id);
+    switch (e.k) {
+      case 'say': say(e.id, e.text); return sleep(['refuse', 'run', 'solo', 'butin', 'defect'].includes(e.key) ? 620 : 220);
+      case 'shake': if (el) el.firstChild.animate(wob, 430); FX.snd.no(); return sleep(260);
+      case 'yell': FX.snd.cap(); $('.board').animate([0, 9, -9, 7, -7, 0].map(v => ({ transform: `translate(${v}px)` })), 330); return sleep(330);
+      case 'move': {
+        if (!el) return;
+        G.last = [e.f, e.t];
+        if (!G.snap.funny) { const n = ++G.log; row(`${n}.`, ''); row(`${armyName(e.seat)} ${NAMES[el.t]} ${sqName(e.f)} to ${sqName(e.t)}${e.cap ? ', takes ' + NAMES[e.capT] : ''}`, ''); }
+        const run = e.style === 'run' || e.style === 'solo', ms = travel(el, e.t, { run, start: G.dropAt && G.dropAt.id === e.id ? G.dropAt.t : null, ms: G.dropAt && G.dropAt.id === e.id && !run ? 110 : 0 });
+        G.dropAt = null; if (run) FX.snd.run();
+        if (e.cs) { const rk = [...els.values()].find(x => x.sq === e.cs[0] && x !== el); if (rk) setTimeout(() => travel(rk, e.cs[1], { high: 90 }), 120); }
+        await sleep(ms * .86);
+        if (e.cap) { const [, c0] = view(e.f), [, c1] = view(e.t); FX.snd.cap(); kill(e.cap, c1 >= c0 ? 1 : -1); } else FX.snd.move();
+        if (e.p) { el.t = e.p; el.firstChild.innerHTML = Pieces.art(me.set, e.p); const [x, y] = mid(e.t); FX.burst(x, y, { n: 40, c: ['#ffd257', '#fff'], shape: 'spark', s: [5, 14], v: 380, g: 100, l: 1 }); FX.snd.coin(); }
+        return sleep(e.cap ? 380 : 160);
+      }
+      case 'dodge': if (el) { FX.snd.dodge(); travel(el, e.t, { ms: 330, high: 120 }); } return sleep(180);
+      case 'swap': { const a = els.get(e.a), b = els.get(e.b); if (a && b) { FX.snd.run(); travel(a, e.bf, { ms: 620, high: 130 }); travel(b, e.af, { ms: 620, run: true }); } return sleep(700); }
+      case 'nap': if (el) el.classList.add('nap'); FX.snd.zz(); return sleep(300);
+      case 'wake': if (el) { el.classList.remove('nap'); el.firstChild.animate(HOP, 400); } return;
+      case 'strike': sys(`${G.seats[e.seat].name}'s pawns are on strike this turn.`); for (const x of els.values()) if (x.c === e.seat && x.t === 'p') { x.classList.add('strike'); x.firstChild.animate(HOP, { duration: 420, iterations: 2 }); } FX.snd.no(); return sleep(420);
+      case 'defect': if (el) { sys(`A pawn has left ${G.seats[e.seat].name} for ${G.seats[e.to].name}.`); el.c = e.to; el.style.setProperty('--c1', G.color[e.to]); el.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-60%) rotate(360deg) scale(1.3)' }, { transform: 'rotate(720deg)' }], 800); const [x, y] = mid(el.sq); FX.burst(x, y, { c: [G.color[e.to], '#fff'], shape: 'heart', s: [6, 12], n: 20 }); FX.snd.dodge(); } return sleep(850);
+      case 'dance': $('.board').classList.add('disco'); for (const x of els.values()) x.classList.add('dancing'); FX.snd.dance(); return sleep(2300).then(() => { const b = $('.board'); if (b) b.classList.remove('disco'); for (const x of els.values()) x.classList.remove('dancing'); });
+      case 'check': FX.snd.check(); if (el) el.firstChild.animate(wob, 400); return sleep(150);
+      case 'out': {
+        const n = G.seats[e.seat].name; toast(`${n}: ${e.reason}`); sys(`${n} is out (${e.reason}).`);
+        for (const x of els.values()) if (x.c === e.seat && x.t === 'k') { x.firstChild.animate([{ transform: 'none' }, { transform: 'rotate(-20deg)', offset: .3 }, { transform: 'rotate(88deg) translateX(18%)' }], { duration: 800, easing: 'cubic-bezier(.5,0,.8,1)', fill: 'forwards' }); }
+        return sleep(700);
+      }
+    }
+  }
+  async function pump() {
+    if (pumping) return; pumping = true;
+    const T = G;
+    while (queue.length && G === T) {
+      const u = queue.shift(); sel = -1; marks();
+      if (!document.hidden && queue.length < 4) for (const e of u.ev) { if (G !== T) return; await play(e); }
+      else { const m = u.ev.filter(e => e.k === 'move').pop(); if (m) G.last = [m.f, m.t]; }
+      if (G !== T) return;
+      G.dropAt = null; apply(u.snap);
+    }
+    if (G !== T) return;
+    pumping = false; idle();
+  }
+  const ready = () => G && !pumping && !queue.length && !G.wait;
+  const myTurn = () => !!(ready() && G.you >= 0 && !G.snap.s.over && G.snap.s.turn === G.you);
+
+  /* ---- actions ---- */
+  function act(type, data) {
+    if (!G) return;
+    if (G.kind === 'guest') {
+      if (type !== 'resign') { G.wait = true; const T = G; setTimeout(() => { if (G === T && G.wait) { G.wait = false; apply(G.snap); } }, 5000); }
+      return send({ t: 'act', type, data });
+    }
+    hostAct(G.you, type, data);
+  }
+  function hostAct(seat, type, d) {
+    const m = G.match;
+    const ok = type === 'move' ? m.move(seat, d) : type === 'persuade' ? m.persuade(seat, d.how) : type === 'resign' ? m.resign(seat) : false;
+    if (ok) push();
+  }
+  function push() {
+    const u = { t: 'up', ev: G.match.flush(), snap: clone(G.match.snap()) };
+    if (G.kind === 'host') { send(u); keepHost(); }
+    queue.push(u); pump();
+  }
+  // Called whenever the board has settled and is waiting for someone.
+  function idle() {
+    if (!G) return;
+    if (G.snap.s.over) { if (!G.done) { G.done = true; reward(); setTimeout(results, 500); } return; }
+    bar();
+    if (G.match) {
+      const s = G.snap.s, seat = G.seats[s.turn];
+      if (seat && seat.bot) botTurn(s.turn, seat.bot);
+    }
+    idleHooks.forEach(f => f());
+  }
+
+  /* ---- bots ---- */
+  let worker = null, jobs = 0; const waiting = new Map();
+  function think(o) {
+    if (!worker) { worker = new Worker(window.BOT_URL || 'js/bot.js'); worker.onmessage = e => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); f && f(e.data); }; }
+    return new Promise(r => { const id = ++jobs; waiting.set(id, r); worker.postMessage({ id, state: G.snap.s, moves: G.snap.moves, ...o }); });
+  }
+  const LEVELS = { 1: { depth: 1, noise: 130, ms: 250 }, 2: { depth: 3, noise: 28, ms: 700 }, 3: { depth: 20, noise: 0, ms: 1300 } };
+  async function botTurn(seat, level) {
+    const T = G, snap = G.snap, t0 = performance.now();
+    const stale = () => G !== T || G.snap !== snap || !ready();
+    if (snap.pending) { await sleep(700); if (!stale()) hostAct(seat, 'persuade', { how: pick(['please', 'yell']) }); return; }
+    const r = await think(LEVELS[level]);
+    await sleep(Math.max(0, 650 + Math.random() * 500 - (performance.now() - t0)));
+    if (!stale()) hostAct(seat, 'move', r.m);
+  }
+
+  /* ---- input ---- */
+  function choose(i) {
+    if (!myTurn()) return;
+    const s = G.snap.s, ms = sel >= 0 ? G.snap.moves.filter(m => m.f === sel && m.t === i) : [];
+    if (ms.length) return commit(ms);
+    const p = s.b[i];
+    if (p && p.c === G.you && i !== sel) { sel = i; if (!G.snap.moves.some(m => m.f === i)) { const el = els.get(p.id); el.firstChild.animate(wob, 350); } } else sel = -1;
+    marks(); bar();
+  }
+  function commit(ms) {
+    if (ms.length === 1) { const m = ms[0]; sel = -1; marks(); return act('move', { f: m.f, t: m.t, p: m.p }); }
+    const m = modal(`<h2>Promotion!</h2><p style="margin-top:6px">What should this pawn become?</p><div class="promo">${ms.map((x, i) => `<button class="btn" data-i="${i}" aria-label="${NAMES[x.p]}">${token(x.p, G.color[G.you])}</button>`).join('')}</div>`);
+    $$('.promo .pc', m).forEach(p => (p.style.cssText += ';position:absolute;inset:8px'));
+    $$('[data-i]', m).forEach(b => (b.onclick = () => { closeModal(); if (myTurn()) commit([ms[b.dataset.i]]); }));
+  }
+  function wireBoard(B) {
+    let drag = null;
+    const sqAt = (x, y) => { const b = B.getBoundingClientRect(), u = b.width / G.n, vc = Math.floor((x - b.left) / u), vr = Math.floor((y - b.top) / u); if (vc < 0 || vr < 0 || vc >= G.n || vr >= G.n) return -1; for (let i = 0; i < G.n * G.n; i++) { const [r, c] = view(i); if (r === vr && c === vc) return i; } return -1; };
+    B.onpointerdown = e => {
+      if (e.button || !G) return;
+      const i = sqAt(e.clientX, e.clientY); if (i < 0) return;
+      cursor = -1;
+      const p = G.snap.s.b[i];
+      if (!myTurn() || !p || p.c !== G.you || (sel >= 0 && G.snap.moves.some(m => m.f === sel && m.t === i))) { e.preventDefault(); return choose(i); }
+      e.preventDefault();
+      const el = els.get(p.id);
+      // Now and then a piece simply does not want to be touched. Costs nothing, just try again.
+      if (G.snap.funny && shyTurn !== G.snap.s.ply && Math.random() < .05 * G.snap.chaos) {
+        shyTurn = G.snap.s.ply; const [r, c] = view(i), b = B.getBoundingClientRect(), u = b.width / G.n, dx = e.clientX - b.left > (c + .5) * u ? -1 : 1;
+        el.classList.add('up'); el.firstChild.animate([{ transform: 'none' }, { transform: `translate(${dx * 75}%, -30%) rotate(${dx * 18}deg)`, offset: .2 }, { transform: `translate(${dx * 70}%, 0) rotate(${dx * -7}deg)`, offset: .75 }, { transform: 'none' }], 900);
+        setTimeout(() => el.classList.remove('up'), 900); say(p.id, pick(['Hands off!', 'Did you wash those?', 'Ask first.', 'Personal space, please.', 'Too slow!'])); FX.snd.dodge(); return;
+      }
+      const was = sel === i; if (!was) { choose(i); FX.snd.click(); }
+      drag = { el, i, x: e.clientX, y: e.clientY, was, on: false }; try { B.setPointerCapture(e.pointerId); } catch { /* fine */ }
+    };
+    B.onpointermove = e => {
+      if (!drag) return;
+      if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) { drag.on = true; drag.el.classList.add('held'); }
+      if (drag.on) { const b = B.getBoundingClientRect(), u = b.width / G.n; drag.el.style.transform = `translate(${e.clientX - b.left - u / 2}px, ${e.clientY - b.top - u / 2}px)`; }
+    };
+    const end = e => {
+      if (!drag) return; const d = drag; drag = null; d.el.classList.remove('held');
+      if (!d.on) { if (d.was) { sel = -1; marks(); bar(); } return; }
+      const i = e.type === 'pointerup' ? sqAt(e.clientX, e.clientY) : -1, ms = myTurn() ? G.snap.moves.filter(m => m.f === d.i && m.t === i) : [];
+      const from = d.el.style.transform; d.el.style.transform = tf(d.el.sq);
+      if (ms.length) { G.dropAt = { id: +[...els].find(x => x[1] === d.el)[0], t: from }; if (ms.length > 1 || G.kind === 'guest') G.dropAt = null; commit(ms); }
+      if (!G.dropAt && !ms.length) d.el.animate([{ transform: from }, { transform: tf(d.el.sq) }], { duration: 230, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    };
+    B.onpointerup = end; B.onpointercancel = end;
+    B.onkeydown = e => {
+      const k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (k) { e.preventDefault(); const [r, c] = cursor < 0 ? [G.n - 1, (G.n / 2) | 0] : view(cursor); let nr = r + (cursor < 0 ? 0 : k[0]), nc = c + (cursor < 0 ? 0 : k[1]); for (let i = 0; i < G.n * G.n; i++) { const [a, b] = view(i); if (a === nr && b === nc && Engine.tables(G.n).ok[i]) cursor = i; } marks(); }
+      else if ((e.key === 'Enter' || e.key === ' ') && cursor >= 0) { e.preventDefault(); choose(cursor); }
+    };
+  }
+  // Eyes follow the pointer.
+  let gaze = null;
+  addEventListener('pointermove', e => {
+    if (gaze) { gaze = e; return; } gaze = e;
+    requestAnimationFrame(() => {
+      const g = gaze; gaze = null;
+      if (G && !G.snap.funny) return;
+      const look = (el, x, y) => { const dx = g.clientX - x, dy = g.clientY - y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 60) * 2.6; el.style.setProperty('--ex', (dx / d * k).toFixed(1) + 'px'); el.style.setProperty('--ey', (dy / d * k).toFixed(1) + 'px'); };
+      const B = $('.board');
+      if (B && G) { const b = B.getBoundingClientRect(), u = b.width / G.n; for (const el of els.values()) { const [r, c] = view(el.sq); look(el, b.left + (c + .5) * u, b.top + (r + .4) * u); } }
+      else $$('.stage .pc').forEach(el => { const b = el.getBoundingClientRect(); look(el, b.left + b.width / 2, b.top + b.height / 2); });
+    });
+  });
+  setInterval(() => { if (document.hidden || FX.calm) return; const all = $$('.stage .pc, .board .pc:not(.nap)'); for (let i = 0; i < 3 && all.length; i++) { const p = pick(all); p.classList.add('blink'); setTimeout(() => p.classList.remove('blink'), 130); } }, 650);
+
+  /* ================= the end ================= */
+  function reward() {
+    const s = G.snap.s, w = s.over.winner, n = G.seats.length;
+    G.earned = G.you < 0 ? 0 : w === G.you ? 60 * (n - 1) : s.ply < 10 ? 0 : w < 0 ? 30 : 15;
+    if (G.earned && G.kind !== 'solo') G.earned = Math.round(G.earned * 1.5);
+    if (G.earned) coins(G.earned);
+    if (w === G.you) { FX.confetti(); FX.snd.win(); for (const el of els.values()) if (el.c === w) el.classList.add('dancing'); } else FX.snd.lose();
+  }
+  function results() {
+    if (!G || !G.snap.s.over) return;
+    const s = G.snap.s, { winner: w, reason } = s.over, won = w === G.you;
+    let revs = '';
+    if (G.snap.funny && G.you >= 0) {
+      const mine = s.b.filter(p => p && p.c === G.you).sort((a, b) => b.m - a.m), three = [...new Set([mine[0], mine[mine.length >> 1], mine[mine.length - 1]])].filter(Boolean);
+      G.revs = G.revs || three.map(p => { const st = Math.max(1, Math.min(5, Math.round(p.m / 20))); return { t: p.t, st, text: pick(LINES.review[st > 3 ? 'good' : st > 2 ? 'mid' : 'bad']) }; });
+      revs = `<h3 style="margin-top:18px">Your performance review</h3><div class="revs">${G.revs.map(r => `<div class="rev">${token(r.t, G.color[G.you], me.set, r.st > 3 ? 'hap' : r.st > 2 ? 'meh' : 'sad')}<div><span class="stars" aria-label="${r.st} out of 5">${'★'.repeat(r.st)}${'☆'.repeat(5 - r.st)}</span><br>${esc(r.text)}</div></div>`).join('')}</div>`;
+    }
+    const m = modal(`<div class="over"><h2>${w < 0 ? "It's a draw" : won ? 'You won!' : esc(G.seats[w].name) + ' wins'}</h2><p style="margin-top:6px">${w < 0 ? 'Reason: ' : 'By '}${esc({ resigned: 'resignation', 'left the game': 'forfeit', 'king captured': 'capturing the king' }[reason] || reason)}.</p>
+      ${G.earned ? `<p style="margin-top:12px" class="coins">+${G.earned} coins</p>` : ''}${revs}
+      <div class="row">${G.kind === 'guest' ? '<p>The host can start a rematch.</p>' : '<button class="btn go" data-re>Rematch</button>'}<button class="btn" data-h>Main menu</button></div></div>`);
+    $('[data-h]', m).onclick = home;
+    const r = $('[data-re]', m); if (r) r.onclick = () => {
+      if (G.kind === 'solo') return startSolo(G.opts);
+      const L = net.lobby; closeModal(); L.seats.push(L.seats.shift()); // everyone moves round one seat
+      if (L.seats.every(x => x.bot || (member(x.cid) && member(x.cid).online))) startHost(new Match(L.opts));
+      else { L.playing = false; G = null; onRoster(); }
+    };
+  }
+
+  /* ================= shop ================= */
+  function shop() {
+    clearInterval(homeTimer);
+    const y = scrollY;
+    app.innerHTML = topbar() + `<section class="shop"><h2>The Shop</h2><div class="grid">${THEMES.map(t => {
+      const b = (kind, owned, on, price) => `<div>${kind === 'sets' ? 'Pieces' : 'Board'}<button class="btn small ${on ? 'grn' : owned ? '' : 'go'}" data-k="${kind}" data-id="${t.id}" ${on ? 'disabled style="opacity:1"' : ''}>${on ? 'In use' : owned ? 'Use' : `<span class="cost">${price}</span>`}</button></div>`;
+      return `<article class="card item ${me.set === t.id || me.board === t.id ? 'on' : ''}"><div class="prev" style="--b1:${t.bg[0]};--b2:${t.bg[1]}">${[...'kqbnrp'].map((p, i) => `<div style="--i:${i};background:${t.sq[i % 2]}">${token(p, t.duo[i % 2], t.id)}</div>`).join('')}</div>
+        <div class="txt"><h3>${t.name}</h3><p>${t.tag}</p></div><div class="buy">${b('sets', me.sets.includes(t.id), me.set === t.id, t.price)}${b('boards', me.boards.includes(t.id), me.board === t.id, boardPrice(t))}</div></article>`;
+    }).join('')}</div></section>`;
+    wireTop(home); scrollTo(0, y);
+    $('.grid').onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      const k = b.dataset.k, t = theme(b.dataset.id), price = k === 'sets' ? t.price : boardPrice(t);
+      if (!me[k].includes(t.id)) {
+        if (me.coins < price) { FX.snd.no(); b.animate(wob, 350); return toast(`You need ${price - me.coins} more coins. Win some games!`); }
+        me[k].push(t.id); coins(-price); FX.snd.coin(); FX.burst(e.clientX, e.clientY, { n: 34, c: ['#ffd257', '#fff', t.duo[1]], shape: 'spark', s: [5, 13], v: 360 });
+      }
+      me[k === 'sets' ? 'set' : 'board'] = t.id; save(); paintTheme(); shop();
+    };
+  }
+
+  /* ================= extras ================= */
+  let ext = null;
+  $('#dot').onclick = () => {
+    if (ext) return ext.show();
+    const m = modal('<form><input type="password" autocomplete="off" aria-label="Password" placeholder="Password"></form>');
+    $('form', m).onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const v = $('input', m).value; let src;
+        if (window.XP) src = await window.XP(v);
+        else { const r = await fetch('/api/x', { method: 'POST', body: JSON.stringify({ v }) }); if (!r.ok) throw 0; src = await r.text(); }
+        ext = new Function(src)()({ myTurn, snap: () => G && G.snap, act, think, onIdle: f => idleHooks.push(f) }); closeModal();
+      } catch { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); $('input', m).value = ''; }
+    };
+  };
+
+  /* ================= start ================= */
+  paintTheme(); home();
+  (async () => {
+    let r, saved; try { r = JSON.parse(sessionStorage.room || 'null'); saved = JSON.parse(sessionStorage.hostgame || 'null'); } catch { /* none */ }
+    const link = (location.hash.match(/^#([A-Za-z]{4})$/) || [])[1];
+    if (r && (!link || link.toUpperCase() === r.code)) {
+      try { await post(r.host ? 'create' : 'join', { code: r.code, name: me.name }); return openRoom(r.code, r.host, r.host && saved ? saved.lobby.opts : undefined, r.host ? saved : undefined); } catch { try { sessionStorage.removeItem('room'); } catch { /* blocked */ } }
+    }
+    if (link) join(link.toUpperCase());
+  })();
+  addEventListener('hashchange', () => { const l = location.hash.slice(1); if (/^[A-Za-z]{4}$/.test(l) && !net) join(l.toUpperCase()); });
+})();
+</script>
+</body>
+</html>

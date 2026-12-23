@@ -16,7 +16,7 @@
 <script src="gz-app.js"></script>
 <script src="news.js"></script>
 <!-- Each card uses its game's own fonts. Without internet they fall back to normal fonts. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Semi+Condensed:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&family=Grenze+Gotisch:wght@800&family=Figtree:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Semi+Condensed:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&family=Grenze+Gotisch:wght@800&family=Figtree:wght@600;700&family=Londrina+Solid:wght@400;900&family=Patrick+Hand&family=Six+Caps&family=B612+Mono:wght@400;700&family=B612:wght@400;700&family=Lilita+One&display=swap">
 <style>
   :root {
     --bg: #07040f;
@@ -808,6 +808,57 @@
     color: #fff; font: 700 20px "Fredoka", sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.4); opacity: 0; white-space: nowrap; }
   .ls-pop.go { animation: ff-big 1.8s ease-out forwards; }
 
+  /* ================= LEMONADE EMPIRE: an inked storybook street and a stand that keeps growing ================= */
+  .t-lemon {
+    --c: #ffd62e; --card-bg: linear-gradient(180deg, #fffdf5, #fff3c9); --card-fg: #2b2145; --card-muted: #5d5279;
+    --font-title: "Londrina Solid", Impact, sans-serif; --font-body: "Patrick Hand", "Comic Sans MS", cursive;
+    --btn-bg: #ffd62e; --btn-fg: #2b2145; --btn-r: 22px 9px 20px 11px / 11px 20px 9px 22px; --btn-shadow: 0 0 0 3px #2b2145, 3px 6px 0 2px #2b2145;
+  }
+  .t-lemon h2 { font-size: 2.5rem; font-weight: 900; line-height: .95; color: #ffd62e; -webkit-text-stroke: 7px #2b2145; paint-order: stroke fill; transform: rotate(-1.5deg); transform-origin: left; }
+  .t-lemon h2 b { color: #ff6f91; font-weight: 900; }
+  .t-lemon p { font-size: 1.06rem; line-height: 1.35; }
+  .t-lemon .tag { color: #b8325a; }
+  .t-lemon .play { font-family: "Londrina Solid", Impact, sans-serif; font-weight: 400; font-size: 1.2rem; }
+  .art-lemon { background: #7cc9ee; }
+  .art-lemon canvas, .art-shift canvas, .art-pac canvas { width: 100%; height: 100%; display: block; }
+  .lm-cash, .lm-day { position: absolute; top: 9px; padding: 1px 12px 2px; background: #fffdf5; color: #2b2145; border: 2.5px solid #2b2145; border-radius: 16px 7px 15px 8px / 8px 15px 7px 16px; box-shadow: 2px 3px 0 #2b2145; pointer-events: none; white-space: nowrap; }
+  .lm-cash { left: 9px; font: 900 19px/1.25 "Londrina Solid", Impact, sans-serif; transform: rotate(-2deg); font-variant-numeric: tabular-nums; }
+  .lm-day { right: 9px; font: 400 15px/1.4 "Londrina Solid", Impact, sans-serif; transform: rotate(1.5deg); }
+  .lm-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; white-space: nowrap; font: 900 30px "Londrina Solid", Impact, sans-serif;
+    color: #ffd62e; -webkit-text-stroke: 7px #2b2145; paint-order: stroke fill; }
+  .lm-pop.go { animation: ff-big 1.9s ease-out forwards; }
+
+  /* ================= NIGHT SHIFT: nine security cameras, and one thing that wasn't there before ================= */
+  .t-shift {
+    --c: #e0321f; --card-bg: linear-gradient(180deg, #0e1110, #050606); --card-fg: #e9ebe6; --card-muted: #a9ada6;
+    --font-title: "Six Caps", Impact, "Arial Narrow", sans-serif; --font-body: "B612", Verdana, sans-serif;
+    --btn-bg: #e0321f; --btn-fg: #ffffff; --btn-r: 3px; --btn-shadow: 0 0 24px -4px rgba(224,50,31,.7);
+  }
+  .t-shift h2 { font-size: 3.7rem; font-weight: 400; line-height: .86; letter-spacing: .03em; margin-bottom: 10px; }
+  .t-shift p { font-size: .88rem; }
+  .t-shift .tag { color: #ff6a56; font-family: "B612 Mono", Consolas, monospace; }
+  .t-shift .play { font-family: "B612", Verdana, sans-serif; font-weight: 700; }
+  .art-shift { background: #050606; }
+  .sf-osd { position: absolute; pointer-events: none; font: 400 12px/1.35 "B612 Mono", Consolas, monospace; color: #e9ebe6; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+  .sf-tl { left: 12px; top: 9px; } .sf-tr { right: 12px; top: 9px; text-align: right; } .sf-tr b { font-size: 16px; font-weight: 400; }
+  .sf-rec::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #e0321f; animation: blink 1.6s steps(1) infinite; }
+  .sf-msg { left: 12px; bottom: 10px; font-size: 11.5px; } .sf-msg.ok { color: #bfe3b8; } .sf-msg.bad { color: #ff8a78; }
+
+  /* ================= PASSIVE-AGGRESSIVE CHESS: the pieces have opinions ================= */
+  .t-pac {
+    --c: #ffc93c; --card-bg: radial-gradient(circle at 50% 0%, #2f6b57, #173c31 85%); --card-fg: #fff8ea; --card-muted: #cfe0d3;
+    --font-title: "Lilita One", "Arial Rounded MT Bold", sans-serif; --font-body: "Nunito", "Segoe UI", sans-serif;
+    --btn-bg: #ffc93c; --btn-fg: #2a1b2e; --btn-r: 14px; --btn-shadow: 0 0 0 3px #2a1b2e, 0 7px 0 2px #2a1b2e;
+  }
+  .t-pac h2 { font-size: 1.95rem; font-weight: 400; line-height: 1; }
+  .t-pac h2 i { font-style: normal; display: inline-block; color: #ff7a66; transform: rotate(-3deg); }
+  .t-pac .tag { color: #ffc93c; }
+  .t-pac .play { font-family: "Lilita One", sans-serif; font-weight: 400; }
+  .art-pac { background: #2f6b57; }
+  .pa-say { position: absolute; z-index: 1; max-width: 62%; padding: 5px 11px; border-radius: 13px; background: #fff8ea; border: 2.5px solid #2a1b2e; box-shadow: 0 3px 0 #2a1b2e; color: #2a1b2e;
+    font: 800 12.5px/1.2 "Nunito", sans-serif; text-align: center; pointer-events: none; transform: translate(-50%, -100%) scale(0); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.3,1.7,.5,1); width: max-content; }
+  .pa-say.on { transform: translate(-50%, -100%) scale(1); }
+  .pa-say::after { content: ""; position: absolute; left: calc(50% + var(--tip, 0px)); bottom: -8px; width: 11px; height: 11px; margin-left: -6px; background: #fff8ea; border: solid #2a1b2e; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
   /* ================= AFTER HOURS: a dark office corridor, and something in it ================= */
   .t-hours {
     --c: #ff3b2c; --card-bg: linear-gradient(180deg, #0d0c0b, #040405); --card-fg: #e6e1d3; --card-muted: #8c897d;
@@ -1479,6 +1530,12 @@ const GAMES = [
     description: "Climb from the top word to the goal by changing one letter at a time. Every step has to be a real word. Hit par, or race friends with a room code." },
   { title: "Logo Sketch", file: "logo-sketch.html", theme: "sketch", tag: "Drawing · Online",
     description: "Over 750 famous logos. Draw one from memory before the timer runs out and see how close you got. Play solo or with friends in a room, in teams if you like." },
+  { title: "Lemonade Empire", file: "lemonade-empire.html", theme: "lemon", tag: "Tycoon · 3D Storybook",
+    description: "One cardboard box, one lemon, zero supervision. Squeeze, serve, set your price for the weather, hire a cat and grow your stand into a company with its own rocket." },
+  { title: "Night Shift", file: "night-shift.html", theme: "shift", tag: "Horror · 1–4 Players",
+    description: "Nine security cameras, one empty house, midnight to six. Remember every room, report whatever changes, and don't miss too much, or she comes to you. Contains jumpscares." },
+  { title: "Passive-Aggressive Chess", file: "passive-aggressive-chess.html", theme: "pac", tag: "Chess · 1–4 Players",
+    description: "Chess, but the pieces have opinions. They refuse, run off, take naps and go on strike. Beg, bribe or yell, against the bot or up to 3 friends online. Normal chess included." },
   // Example of adding another game later:
   // { title: "My New Game", file: "my-new-game.html", emoji: "🚀", color: "#22e4ff", tag: "Action", description: "..." },
 ];
@@ -1720,6 +1777,27 @@ const THEMES = {
       <canvas width="320" height="200"></canvas>
       <div class="ls-pop"></div>
     </div>`, init: sketchCard },
+
+  lemon: { color: "#ffd62e", titleHTML: "Lemonade <b>Empire</b>", art: () => `
+    <div class="art art-lemon">
+      <canvas width="640" height="400"></canvas>
+      <div class="lm-cash">$0</div><div class="lm-day">Day 1 · Sunny</div>
+      <div class="lm-pop"></div>
+    </div>`, init: lemonCard },
+
+  shift: { color: "#e0321f", art: () => `
+    <div class="art art-shift">
+      <canvas width="640" height="400"></canvas>
+      <div class="sf-osd sf-tl"><span class="sf-cam">Cam 1</span><br><span class="sf-room">Living room</span></div>
+      <div class="sf-osd sf-tr"><b class="sf-time">12:00 AM</b><br><span class="sf-rec">Rec</span></div>
+      <div class="sf-osd sf-msg"></div>
+    </div>`, init: shiftCard },
+
+  pac: { color: "#ffc93c", titleHTML: "Passive-<i>Aggressive</i> Chess", art: () => `
+    <div class="art art-pac">
+      <canvas width="640" height="400"></canvas>
+      <div class="pa-say"></div>
+    </div>`, init: chessCard },
 };
 
 const $ = s => document.querySelector(s);
@@ -3369,6 +3447,218 @@ function sketchCard(card) {
   cardLoop(cv, () => { step(); draw(); });
 }
 
+/* sharper canvas for the newest cards: twice the pixels, still drawn on a 200-high scene. Returns the scene's width. */
+function fitSharp(cv, c) {
+  const r = cv.getBoundingClientRect(), w = r.width && r.height ? Math.max(480, Math.min(1500, Math.round(400 * r.width / r.height))) : cv.width;
+  if (cv.width !== w) cv.width = w;
+  c.setTransform(2, 0, 0, 2, 0, 0);
+  return w / 2;
+}
+
+/* ---------- Lemonade Empire: every few cups the stand grows, all the way to a rocket ---------- */
+function lemonCard(card) {
+  const art = card.querySelector(".art-lemon"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, G = 160;
+  const cashEl = art.querySelector(".lm-cash"), dayEl = art.querySelector(".lm-day"), popEl = art.querySelector(".lm-pop");
+  const INK = "#2b2145", STAGES = ["Cardboard box", "Wooden stand", "Corner shop", "Lemon tower", "Global HQ"], VAL = [1, 4, 25, 400, 9000];
+  const WX = [["Sunny", "#7cc9ee", "#d5f1fb"], ["Heatwave", "#ffb35c", "#ffe9b8"], ["Cloudy", "#9fbfd3", "#dfeaf0"], ["Sunny", "#7cc9ee", "#d5f1fb"], ["Freak snow", "#a9c4dd", "#eef5fb"]];
+  const SAYS = ["Zingy!", "So good!", "Bargain!", "Tangy!", "Ahh."];
+  const PEOPLE = [["#ff6f91", "#f3c39a", "cap"], ["#1fa39e", "#8a5a3b", "hair"], ["#7a5cc9", "#f6d3b0", "tall"], ["#f08a3c", "#c98d5f", "cap"], ["#4a8fe0", "#f3c39a", "hair"]];
+  let W = 320, f = 0, stage = 0, cups = 0, cash = 0, shown = 0, day = 1, sq = 0, cust = null, bits = [], rocket = 0, moon = 0, who = 0;
+  const pop = s => { popEl.textContent = s; popEl.className = "lm-pop"; void popEl.offsetWidth; popEl.className = "lm-pop go"; };
+  const money = n => n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? "$" + (n / 1e3).toFixed(1) + "K" : "$" + Math.floor(n).toLocaleString("en-US");
+  // everything is a filled shape with a slightly wobbling ink line, redrawn a few times a second like a flipbook
+  const boil = k => Math.sin(k * 12.9 + Math.floor(f / 9) * 4.1) * .7;
+  const shape = (pts, fill, lw = 2.4) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x + boil(i + x), y + boil(i + y)) : c.moveTo(x + boil(x), y + boil(y))); c.closePath(); c.fillStyle = fill; c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = "round"; c.stroke(); } };
+  const box = (x, y, w, h, fill, lw) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill, lw);
+  const disc = (x, y, r, fill, lw = 2.4, ry = r) => { c.beginPath(); c.ellipse(x, y, r + boil(x) * .4, ry + boil(y) * .4, 0, 0, 7); c.fillStyle = fill; c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.stroke(); } };
+  const word = (s, x, y, size, fill = INK) => { c.font = `900 ${size}px "Londrina Solid", Impact, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = fill; c.fillText(s, x, y); };
+  const lemon = (x, y, r) => { c.save(); c.translate(x, y); c.rotate(-.35); disc(0, 0, r * 1.25, "#ffd62e", 2.4, r); shape([[r * .1, -r], [r * .9, -r * 1.75], [r * .75, -r * .85]], "#63b04a", 2); c.restore(); };
+  const awning = (x, y, w, h, n) => { for (let i = 0; i < n; i++) shape([[x + w / n * i, y], [x + w / n * (i + 1), y], [x + w / n * (i + 1) + (i - n / 2 + 1) * 1.4, y + h], [x + w / n * (i + .5), y + h + 4], [x + w / n * i + (i - n / 2) * 1.4, y + h]], i % 2 ? "#fffdf5" : "#ffd62e", 2); };
+  const jug = (x, y) => { shape([[x - 8, y - 20], [x + 8, y - 20], [x + 6, y], [x - 6, y]], "#e9fafd", 2); shape([[x - 6.6, y - 13], [x + 6.6, y - 13], [x + 5, y - 1], [x - 5, y - 1]], "#ffd62e", 0); };
+  function stand(x) {
+    c.save(); c.translate(x, G); const k = Math.sin(sq * .5) * sq * .012; c.scale(1 + k, 1 - k);
+    if (stage === 0) { box(-27, -34, 54, 34, "#c99a63"); shape([[-27, -34], [-37, -42], [-9, -42], [-3, -34]], "#dbb07c", 2); word("LEMONADE", 0, -20, 11); word("25¢ish", 0, -8, 9, "#8a2f4c"); jug(14, -34); lemon(-10, -40, 5); }
+    else if (stage === 1) { box(-36, -78, 5, 78, "#a8693c", 2); box(31, -78, 5, 78, "#a8693c", 2); box(-40, -34, 80, 34, "#d08a4e"); word("LEMONADE", 0, -17, 15, "#fffdf5"); awning(-46, -92, 92, 17, 6); jug(18, -34); lemon(-18, -40, 6); lemon(-6, -39, 5); }
+    else if (stage === 2) { box(-50, -90, 100, 90, "#ff9db4"); box(-40, -52, 44, 34, "#d8f4fb", 2); box(14, -52, 24, 52, "#1fa39e", 2); disc(19, -25, 1.8, "#ffd62e", 1.2); awning(-56, -70, 112, 14, 8); box(-42, -108, 84, 20, "#fffdf5"); word("LEMON & CO", 0, -97, 15); jug(-19, -20); lemon(0, -116, 9); }
+    else {
+      const hq = stage === 4, h = hq ? 132 : 116;
+      box(-38, -h, 76, h, hq ? "#8fd8e8" : "#ffd62e"); for (let r = 0; r < (hq ? 6 : 5); r++) for (let q = 0; q < 4; q++) box(-31 + q * 16.5, -h + 11 + r * 17, 11, 10, (r * 3 + q + Math.floor(f / 50)) % 5 ? "#fffdf5" : "#ff9db4", 1.5);
+      box(-13, -23, 26, 23, "#1fa39e", 2); awning(-20, -29, 40, 8, 4);
+      if (hq) { box(-48, -h - 5, 96, 11, "#fffdf5"); word("GLOBAL HQ", 0, -h + 1, 9.5); } else lemon(0, -h - 11, 11);
+      if (hq && rocket < 1) ship(66, 0); }
+    c.restore();
+  }
+  function ship(x, y) { shape([[x - 12, y - 4], [x - 21, y + 1], [x - 12, y - 24]], "#ff6f91", 2); shape([[x + 12, y - 4], [x + 21, y + 1], [x + 12, y - 24]], "#ff6f91", 2); shape([[x - 12, y - 3], [x - 13, y - 42], [x - 7, y - 60], [x, y - 70], [x + 7, y - 60], [x + 13, y - 42], [x + 12, y - 3]], "#fffdf5"); disc(x, y - 40, 6.5, "#8fd8e8", 2); shape([[x - 9, y - 58], [x, y - 71], [x + 9, y - 58]], "#ffd62e", 2); }
+  function person(p) {   // a paper cut-out: thick white edge first, then the ink drawing
+    const [shirt, skin, look] = p.k, tall = look === "tall" ? 10 : 0; c.save(); c.translate(p.x, G + 13 + (p.st === "wait" ? 0 : -Math.abs(Math.sin(f * .16)) * 4)); c.rotate(p.st === "wait" ? 0 : Math.sin(f * .16) * .09); c.scale(p.dir, 1);
+    for (const pass of [1, 0]) { const o = pass ? "#fffdf5" : null, lw = pass ? 8 : 2.2;
+      c.strokeStyle = o || INK; c.lineWidth = lw; c.lineJoin = c.lineCap = "round"; const part = (path, fill) => { c.beginPath(); path(); c.fillStyle = o || fill; c.fill(); c.stroke(); };
+      part(() => { c.rect(-7, -10, 5, 10); c.rect(2, -10, 5, 10); }, "#4b4566"); part(() => c.roundRect(-11, -38 - tall, 22, 30 + tall, 7), shirt); part(() => c.arc(0, -48 - tall, 11, 0, 7), skin);
+      if (look === "cap") part(() => { c.arc(0, -50 - tall, 11.5, Math.PI, 0); c.lineTo(19, -49 - tall); c.closePath(); }, "#ffd62e"); else part(() => { c.arc(0, -51 - tall, 12, Math.PI * .95, Math.PI * 1.95); c.closePath(); }, look === "tall" ? "#2b2145" : "#7b3f2a");
+    }
+    c.fillStyle = INK; for (const ex of [1, 7]) { c.beginPath(); c.arc(ex, -47 - tall, 1.6, 0, 7); c.fill(); } c.lineWidth = 1.8; c.beginPath(); c.arc(4, -44 - tall, 3.4, .2, p.st === "sip" || p.happy ? 3 : 1.4); c.stroke();
+    if (p.happy || p.st === "sip") { shape([[11, -31], [19, -31], [17.5, -20], [12.5, -20]], "#ffd62e", 1.8); }
+    c.restore();
+  }
+  function step() {
+    f++; if (sq > 0) sq -= .5; shown += (cash - shown) * .12; cashEl.textContent = money(cash - shown < 1 ? cash : shown);
+    for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .16; b.l--; } bits = bits.filter(b => b.l > 0);
+    if (rocket) { rocket++; if (rocket === 95) { moon = 1; pop("The Moon is a lemon now!"); } if (rocket > 290) { stage = cups = cash = shown = rocket = moon = 0; day = 1; dayEl.textContent = "Day 1 · Sunny"; cust = null; } return; }
+    const sx = W * .42 + (stage > 1 ? 62 : 54);
+    if (!cust) cust = { k: PEOPLE[who++ % PEOPLE.length], x: W + 30, dir: -1, st: "walk", t: 0 };
+    if (cust.st === "walk") { cust.x -= 3.1; if (cust.x <= sx) { cust.st = "wait"; cust.t = 13; } }
+    else if (cust.st === "wait") { if (--cust.t <= 0) { cust.st = "sip"; cust.t = 28; sq = 9; const v = VAL[stage] * (1 + Math.random() * .5); cash += v; cups++; for (let i = 0; i < 7; i++) bits.push({ x: cust.x - 12, y: G - 40, vx: (Math.random() - .5) * 3.4, vy: -2 - Math.random() * 2.4, l: 34, c: i % 3 ? "#ffd62e" : "#ff6f91" }); cust.say = SAYS[Math.floor(Math.random() * SAYS.length)]; } }
+    else if (cust.st === "sip") { if (--cust.t <= 0) { cust.st = "go"; cust.happy = 1; cust.dir = 1; } }
+    else if ((cust.x += 4) > W + 34) { cust = null;
+      if (cups % 2 === 0) { day++; if (stage < 4) { stage++; sq = 16; pop(STAGES[stage] + "!"); for (let i = 0; i < 26; i++) bits.push({ x: W * .42 + (Math.random() - .5) * 90, y: G - 30 - Math.random() * 60, vx: (Math.random() - .5) * 5, vy: -1 - Math.random() * 3, l: 46, c: ["#ffd62e", "#ff6f91", "#1fa39e", "#fffdf5"][i % 4] }); } else { rocket = 1; pop("Lift-off!"); } dayEl.textContent = `Day ${day} · ${WX[(day - 1) % WX.length][0]}`; } }
+  }
+  function draw() {
+    W = fitSharp(cv, c); const wx = WX[(day - 1) % WX.length], X = W * .42, g = c.createLinearGradient(0, 0, 0, G); g.addColorStop(0, moon ? "#3b3168" : wx[1]); g.addColorStop(1, moon ? "#a88bd0" : wx[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const sunX = W * .64, sunY = 54;   // the sun, or the lemon moon
+    c.save(); c.translate(sunX, sunY); c.rotate(f * .006); if (!moon) for (let i = 0; i < 10; i++) { c.rotate(Math.PI / 5); shape([[-4, -24], [0, -35 - (i % 2) * 4], [4, -24]], "#fff2a8", 1.8); } c.restore();
+    if (moon) { const r = 22 + Math.min(1, (rocket - 95) / 14) * 9; lemon(sunX, sunY, r); c.fillStyle = INK; for (const d of [-7, 7]) { c.beginPath(); c.arc(sunX + d, sunY - 2, 2.2, 0, 7); c.fill(); } c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(sunX, sunY + 3, 6, .3, 2.8); c.stroke(); } else disc(sunX, sunY, 19, "#ffd62e");
+    for (let i = 0; i < 3; i++) { const x = (i * W * .42 + f * (.12 + i * .05)) % (W + 90) - 45, y = 34 + i * 17; c.fillStyle = "rgba(255,253,245,.92)"; for (const [a, b, r] of [[0, 0, 11], [13, -5, 13], [27, 0, 10]]) { c.beginPath(); c.arc(x + a, y + b, r, 0, 7); c.fill(); } }
+    shape([[-6, G], [-6, 118], [W * .2, 98], [W * .45, 120], [W * .7, 102], [W + 6, 122], [W + 6, G]], "#9fd67a");
+    for (const [hx, col, hh] of [[.1, "#ffb199", 40], [.9, "#b9a4ea", 48], [.73, "#ffe08a", 34]]) { const x = W * hx; box(x - 18, G - hh, 36, hh, col, 2); shape([[x - 23, G - hh], [x, G - hh - 19], [x + 23, G - hh]], "#e8604f", 2); box(x - 6, G - hh + 9, 12, 11, "#fffdf5", 1.6); }
+    box(-6, G, W + 12, H - G + 6, "#f0d9a6"); c.strokeStyle = "rgba(43,33,69,.22)"; c.lineWidth = 2; for (let x = 14; x < W; x += 44) { c.beginPath(); c.moveTo(x, G + 3); c.lineTo(x - 9, H); c.stroke(); }
+    stand(X);
+    if (rocket && rocket < 95) { const y = -Math.pow(Math.max(0, rocket - 20) / 26, 2.4) * 12, s = rocket < 20 ? Math.sin(rocket * 2) * 1.6 : 0; if (rocket > 8) { shape([[X + 58 + s, G + y - 2], [X + 66 + s, G + y + 18 + Math.random() * 12], [X + 74 + s, G + y - 2]], "#ff8a3c", 2); bits.push({ x: X + 66, y: G + y + 8, vx: (Math.random() - .5) * 4, vy: Math.random() * 1.4, l: 22, c: "#fffdf5" }); } ship(X + 66 + s, G + y); }
+    if (cust) { person(cust); if (cust.st === "sip" && cust.say) { c.font = '400 14px "Patrick Hand", cursive'; const w = c.measureText(cust.say).width + 16, y = G - 72; box(cust.x + 8, y - 11, w, 21, "#fffdf5", 2); c.fillStyle = INK; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(cust.say, cust.x + 16, y); } }
+    for (const b of bits) disc(b.x, b.y, 3.6, b.c, 1.6);
+    if (wx[0] === "Freak snow" && !moon) { c.fillStyle = "#fff"; for (let i = 0; i < 34; i++) { c.beginPath(); c.arc((hashy(i) * W + Math.sin(f * .02 + i) * 9 + W) % W, (hashy(i + 50) * H + f * (.5 + hashy(i + 9) * .5)) % H, 2.1, 0, 7); c.fill(); } }
+  }
+  const hashy = i => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Night Shift: flip between cameras, spot what changed, and hope it isn't her ---------- */
+function shiftCard(card) {
+  const art = card.querySelector(".art-shift"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, el = q => art.querySelector(q);
+  const camEl = el(".sf-cam"), roomEl = el(".sf-room"), timeEl = el(".sf-time"), msgEl = el(".sf-msg");
+  // grain and static are drawn once and then shifted around
+  const grain = document.createElement("canvas"); grain.width = grain.height = 160; { const g = grain.getContext("2d"), d = g.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+  const say = (s, k = "") => { msgEl.textContent = s; msgEl.className = "sf-osd sf-msg " + k; };
+  let W = 320, f = 0, shot = -1, t = 0, fuzz = 0, changed = false, near = 0;
+  const q = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
+  const r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  // an empty room seen from a high corner: back wall, side walls, floor
+  function shell(wall, floor) {
+    r(0, 0, W, H, "#0b0e0c"); q([[0, -10], [70, 34], [70, 128], [0, 200]], "#1b211d"); q([[W, -10], [W - 70, 34], [W - 70, 128], [W, 200]], "#161b18"); r(70, 34, W - 140, 94, wall);
+    q([[70, 128], [W - 70, 128], [W, 200], [0, 200]], floor); c.strokeStyle = "rgba(0,0,0,.28)"; c.lineWidth = 1; for (let i = 1; i < 9; i++) { c.beginPath(); c.moveTo(70 + (W - 140) / 9 * i, 128); c.lineTo(W / 9 * i, 200); c.stroke(); }
+    r(70, 124, W - 140, 4, "#39423b");
+  }
+  const door = (x, open) => { r(x - 2, 54, 40, 74, "#4a554c"); r(x, 57, 36, 71, "#030403"); if (open) q([[x, 57], [x - 17, 63], [x - 17, 141], [x, 128]], "#59655a"); else { r(x, 57, 36, 71, "#5d6a5f"); r(x + 5, 63, 26, 26, "#4f5b51"); r(x + 5, 95, 26, 27, "#4f5b51"); r(x + 30, 91, 3, 3, "#c4cfc1"); } };
+  const picture = (x, y, odd) => { r(x, y, 38, 28, "#8b978a"); r(x + 3, y + 3, 32, 22, "#2a312c"); if (odd) { c.fillStyle = "#c9d2c6"; c.beginPath(); c.ellipse(x + 19, y + 14, 7, 9, 0, 0, 7); c.fill(); c.fillStyle = "#050505"; c.beginPath(); c.arc(x + 16, y + 12, 2.1, 0, 7); c.arc(x + 22, y + 12, 2.1, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 19, y + 19, 2.2, 3.2, 0, 0, 7); c.fill(); } else { q([[x + 3, y + 25], [x + 13, y + 11], [x + 21, y + 18], [x + 28, y + 9], [x + 35, y + 25]], "#6d7a6e"); c.fillStyle = "#a6b1a3"; c.beginPath(); c.arc(x + 10, y + 9, 2.6, 0, 7); c.fill(); } };
+  const chair = (x, y) => { r(x, y - 40, 4, 42, "#7b887b"); r(x + 1, y - 40, 21, 20, "#66725f"); q([[x, y - 18], [x + 22, y - 18], [x + 28, y - 11], [x + 4, y - 11]], "#8b988a"); r(x + 4, y - 11, 4, 20, "#6f7b6f"); r(x + 24, y - 11, 4, 20, "#6f7b6f"); r(x + 20, y - 18, 3, 20, "#5b665b"); };
+  const lamp = (x, y, on) => { if (on) { const g = c.createRadialGradient(x, y - 56, 2, x, y - 56, 70); g.addColorStop(0, "rgba(226,240,220,.5)"); g.addColorStop(1, "rgba(226,240,220,0)"); c.fillStyle = g; c.fillRect(x - 70, y - 126, 140, 140); } r(x - 1.5, y - 50, 3, 50, "#59645a"); q([[x - 8, y - 66], [x + 8, y - 66], [x + 14, y - 48], [x - 14, y - 48]], on ? "#eef5ea" : "#3b443d"); r(x - 9, y - 2, 18, 4, "#59645a"); };
+  function her(x, y, s) {   // tall, still, too long in the arms
+    c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = "round";
+    const sway = Math.sin(f * .05) * .5, part = d => { c.beginPath(); d(); c.closePath(); c.strokeStyle = "rgba(170,195,176,.13)"; c.lineWidth = 1.5; c.stroke(); c.fillStyle = "#020302"; c.fill(); };
+    for (const d of [-1, 1]) part(() => { c.moveTo(d * 6, -57); c.lineTo(d * 11, -54); c.lineTo(d * 13.5, -24); c.lineTo(d * 13, -9); c.lineTo(d * 11.4, -14); c.lineTo(d * 10.2, -8); c.lineTo(d * 10.4, -24); c.lineTo(d * 7, -44); });
+    part(() => { c.moveTo(-6, -58); c.lineTo(6, -58); c.lineTo(6.5, -40); c.lineTo(11, -4); c.lineTo(7, 0); c.lineTo(4, -5); c.lineTo(0, 1); c.lineTo(-4, -4); c.lineTo(-8, 0); c.lineTo(-11, -5); c.lineTo(-6.5, -40); });
+    c.translate(sway, -66); c.rotate(.2); part(() => { c.moveTo(0, -11); c.bezierCurveTo(10, -11, 8, 2, 10, 20); c.lineTo(6, 12); c.lineTo(3, 17); c.lineTo(-1, 10); c.lineTo(-5, 18); c.lineTo(-9, 11); c.bezierCurveTo(-7, 0, -10, -11, 0, -11); });
+    c.fillStyle = `rgba(236,246,232,${.75 + Math.sin(f * .3) * .2})`; for (const ex of [-2.9, 2.9]) { c.beginPath(); c.ellipse(ex, -1, 1.15, .85, 0, 0, 7); c.fill(); }
+    c.restore();
+  }
+  // [camera, room, what it draws, where the change is, the report]
+  const SHOTS = [
+    [1, "Living room", o => { shell("#2c352f", "#232a25"); r(W * .5 - 24, 48, 48, 34, "#10151a"); r(W * .5 - 21, 51, 42, 26, "#8fa39a"); c.fillStyle = "rgba(200,220,205,.16)"; c.fillRect(W * .5 - 21, 51 + f % 26, 42, 2); lamp(W * .5 + 62, 132, true); r(W * .3 - 40, 126, 84, 24, "#56625a"); r(W * .3 - 46, 112, 96, 20, "#657267"); r(W * .3 - 50, 118, 12, 36, "#6d7a6f"); r(W * .3 + 42, 118, 12, 36, "#6d7a6f"); if (!o) chair(W * .72, 160); }, () => [W * .72 - 9, 112, 46, 64], "Object missing"],
+    [3, "Hall", o => { shell("#29312c", "#1e2520"); picture(W * .3, 54); picture(W * .3 + 48, 58); door(W * .62, o); q([[W * .32, 128], [W * .5, 128], [W * .56, 200], [W * .22, 200]], "#37413a"); }, () => [W * .62 - 23, 50, 66, 94], "Door open"],
+    [2, "Kitchen", o => { shell("#2e3730", "#252c27"); picture(W * .5 - 19, 50, o); lamp(W * .24, 134, true); q([[W * .36, 134], [W * .66, 134], [W * .74, 158], [W * .28, 158]], "#7a877a"); r(W * .3, 158, 5, 26, "#56615a"); r(W * .71, 158, 5, 26, "#56615a"); chair(W * .8, 164); }, () => [W * .5 - 26, 43, 52, 42], "Picture changed"],
+    [5, "Basement", o => { shell("#1f2622", "#181d1a"); door(W * .5 - 18, true); if (o && near < 1) her(W * .5, 127, .84); r(W * .2, 96, 34, 32, "#4b564d"); r(W * .2 + 5, 78, 25, 18, "#56625a"); if (near) her(W * .5 + (near - 1) * 4, 150 + near * 24, .95 + near * .62); }, () => [W * .5 - 24, 48, 48, 88], "Intruder"],
+  ];
+  function next() { shot = (shot + 1) % SHOTS.length; t = 0; fuzz = 9; changed = false; near = 0; const s = SHOTS[shot]; camEl.textContent = "Cam " + s[0]; roomEl.textContent = s[1]; timeEl.textContent = ["1:12 AM", "2:40 AM", "3:33 AM", "4:58 AM"][shot]; say(""); }
+  function step() {
+    f++; t++; if (fuzz > 0) fuzz--; const her = shot === 3;
+    if (t === 85) { fuzz = 7; changed = true; }
+    if (t === 135) say("Report: " + SHOTS[shot][4].toLowerCase() + "…");
+    if (!her) { if (t === 195) { fuzz = 7; changed = false; say("Fixed. Keep watching.", "ok"); } if (t === 265) next(); }
+    else { if (t === 190) { fuzz = 9; near = 1; say("She's not in the doorway anymore.", "bad"); } if (t === 238) { fuzz = 9; near = 2; } if (t === 272) { near = 3; say("Signal lost", "bad"); } if (t === 330) next(); }
+  }
+  function draw() {
+    W = fitSharp(cv, c); const s = SHOTS[shot];
+    if (near < 3) { c.save(); c.translate(Math.sin(f * .011) * 3, Math.cos(f * .009) * 1.5); s[2](changed); c.restore(); } else r(0, 0, W, H, "#060807");
+    if (changed && t > 112 && t < 195 && near < 1) { const [x, y, w, h] = s[3](), k = Math.max(0, 1 - (t - 112) / 14) * 26, L = 11; c.strokeStyle = "#e0321f"; c.lineWidth = 2; for (const [a, b, dx, dy] of [[x - k, y - k, 1, 1], [x + w + k, y - k, -1, 1], [x - k, y + h + k, 1, -1], [x + w + k, y + h + k, -1, -1]]) { c.beginPath(); c.moveTo(a + L * dx, b); c.lineTo(a, b); c.lineTo(a, b + L * dy); c.stroke(); } }
+    c.fillStyle = "rgba(140,185,148,.17)"; c.fillRect(0, 0, W, H);
+    const v = c.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, W * .62); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.72)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    const ox = f * 53 % 160, oy = f * 37 % 160; c.globalAlpha = near === 3 ? .2 : fuzz ? .3 : .075; for (let x = -ox; x < W; x += 160) for (let y = -oy; y < H; y += 160) c.drawImage(grain, x, y); c.globalAlpha = 1;
+    if (fuzz) { c.fillStyle = "rgba(210,225,212,.16)"; for (let i = 0; i < 4; i++) c.fillRect(0, (f * 41 + i * 57) % H, W, 5 + i * 3); }
+    c.fillStyle = "rgba(0,0,0,.17)"; for (let y = 0; y < H; y += 3) c.fillRect(0, y, W, 1);
+  }
+  next(); fuzz = 0;
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Passive-Aggressive Chess: you try to pick up a piece, it has other plans ---------- */
+function chessCard(card) {
+  const art = card.querySelector(".art-pac"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, sayEl = art.querySelector(".pa-say");
+  const INK = "#2a1b2e", CREAM = ["#fff3d6", "#e6cf9f"], PLUM = ["#7d5a86", "#5d3f66"], SLOTS = 7, BASE = 172;
+  const LINES = {
+    refuse: { p: "Per my contract, I only move on Tuesdays.", n: "Neigh means neigh.", b: "I'll pray on it. The answer is no.", r: "I'm load-bearing. Can't move.", q: "It's fine. I'm fine. Not moving, though." },
+    run: { p: "NOPE nope nope nope!", n: "Giddy-up, but the other way!", b: "I sensed bad energy over there.", r: "That square had a draft.", q: "I don't take directions, I take squares." },
+    nap: { p: "Zzz... five more turns...", n: "Zzz... five more turns...", b: "I'm resting my eyes.", r: "Wake me up when it is endgame.", q: "Wake me up when it is endgame." },
+    solo: { p: "Fine, I'll do it myself.", n: "YEEHAW!", b: "Divine intervention!", r: "Beep beep, coming through!", q: "I run this board. Always have." } };
+  const men = [["p", 0], ["n", 1], ["q", 2], ["r", 4], ["b", 5]].map(([t, s], i) => ({ t, s, x: s, y: 0, col: i % 2 ? PLUM : CREAM, mood: "meh", shake: 0, nap: 0, blink: 60 + i * 47 }));
+  const PLAN = [["refuse", "q"], ["run", "p"], ["nap", "r"], ["solo", "n"], ["refuse", "b"], ["run", "q"], ["refuse", "p"], ["nap", "b"], ["run", "n"], ["refuse", "r"]];
+  let W = 320, f = 0, k = -1, t = 0, act, man, hand = { x: 3, y: 1.6 }, grip = false;
+  const slotX = s => W * (.1 + .8 * s / (SLOTS - 1));
+  const hush = () => { sayEl.className = "pa-say"; };
+  // the bubble floats above the tallest head it would cover, and its tail follows whoever is talking
+  const TOP = { p: 98, n: 80, b: 71, r: 90, q: 65 };
+  function place(m) {
+    const w = art.clientWidth || 465, half = sayEl.offsetWidth / 2 + 8, px = slotX(m.x) / W * w, at = Math.max(half, Math.min(w - half, px)), wide = half / w * W;
+    let top = TOP[m.t] - m.y; for (const o of men) if (Math.abs(slotX(o.x) - at / w * W) < wide + 12) top = Math.min(top, TOP[o.t]);
+    sayEl.style.left = at + "px"; sayEl.style.top = Math.max(46, top - 9) / 2 + "%"; sayEl.style.setProperty("--tip", Math.max(16 - half, Math.min(half - 16, px - at)) + "px");
+  }
+  function say(m, text) { sayEl.textContent = text; sayEl.className = "pa-say on"; place(m); }
+  function next() { k = (k + 1) % PLAN.length; act = PLAN[k][0]; man = men.find(m => m.t === PLAN[k][1]); t = 0; grip = false; for (const m of men) { m.nap = 0; m.mood = "meh"; } }
+  const free = m => { const used = men.map(q => q.s), open = [...Array(SLOTS).keys()].filter(s => !used.includes(s)); return open.sort((a, b) => Math.abs(b - m.s) - Math.abs(a - m.s))[0]; };
+  function step() {
+    f++; t++;
+    const solo = act === "solo", tx = solo ? 3 + Math.sin(f * .03) * 1.4 : man.s, ty = solo ? 1.25 : t < 58 ? .34 : 1.5;   // the player's hand
+    if (!(act === "run" && t >= 58 && t < 90)) { hand.x += (tx - hand.x) * .09; hand.y += (ty - hand.y) * .09; }
+    if (t === 44 && !solo) { grip = true; man.mood = "shock"; }
+    if (t === 58) { grip = false; say(man, LINES[act][man.t]);
+      if (act === "refuse") { man.shake = 34; man.mood = "mad"; } else if (act === "nap") { man.nap = 1; } else { man.from = man.s; man.s = free(man); man.go = 1; man.mood = act === "run" ? "shock" : "smug"; } }
+    if (man.go) { man.go++; const u = Math.min(1, (man.go - 1) / 34), e = u * u * (3 - 2 * u); man.x = man.from + (man.s - man.from) * e; man.y = Math.abs(Math.sin(u * Math.PI * (act === "run" ? 4 : 1))) * (act === "run" ? 9 : 34); place(man); if (u >= 1) { man.go = 0; man.y = 0; man.mood = "smug"; } }
+    if (man.shake > 0) man.shake--;
+    if (t === 175) hush(); if (t > 200) next();
+    for (const m of men) if (--m.blink < -5) m.blink = 90 + Math.random() * 160;
+  }
+  function piece(m) {
+    const lit = m.col[0], dim = m.col[1], x = slotX(m.x) + (m.shake ? Math.sin(m.shake * 1.7) * 4 : 0); c.save();
+    c.fillStyle = "rgba(20,12,24,.3)"; c.beginPath(); c.ellipse(x, BASE + 3, 25 - m.y * .2, 6, 0, 0, 7); c.fill();
+    c.translate(x, BASE - m.y); if (m.go) c.rotate((m.s - m.from > 0 ? 1 : -1) * (act === "run" ? .16 : .1)); if (m.nap) { c.rotate(-.12); c.scale(1.03, .95 + Math.sin(f * .06) * .02); } else if (!m.go) c.scale(1, 1 + Math.sin(f * .05 + m.s) * .012);
+    c.strokeStyle = INK; c.lineWidth = 3.2; c.lineJoin = c.lineCap = "round";
+    const fill = (path, col) => { c.beginPath(); path(); c.fillStyle = col; c.fill(); c.stroke(); };
+    const tall = { p: 0, n: 4, b: 9, r: 4, q: 15 }[m.t], hy = -52 - tall;
+    fill(() => c.roundRect(-23, -9, 46, 12, 5), dim); fill(() => { c.moveTo(-17, -9); c.quadraticCurveTo(-9, -24, -10, hy + 13); c.lineTo(10, hy + 13); c.quadraticCurveTo(9, -24, 17, -9); c.closePath(); }, lit); fill(() => c.roundRect(-14, hy + 11, 28, 7, 3.5), dim);
+    if (m.t === "p") fill(() => c.arc(0, hy, 17, 0, 7), lit);
+    if (m.t === "q") { fill(() => { c.moveTo(-15, hy - 12); c.lineTo(-20, hy - 31); c.lineTo(-9, hy - 21); c.lineTo(0, hy - 35); c.lineTo(9, hy - 21); c.lineTo(20, hy - 31); c.lineTo(15, hy - 12); c.closePath(); }, "#ffc93c"); fill(() => c.arc(0, hy, 17, 0, 7), lit); }
+    if (m.t === "b") { fill(() => { c.moveTo(0, hy - 29); c.bezierCurveTo(23, hy - 8, 19, hy + 13, 0, hy + 13); c.bezierCurveTo(-19, hy + 13, -23, hy - 8, 0, hy - 29); }, lit); fill(() => c.arc(0, hy - 31, 4, 0, 7), "#ffc93c"); c.beginPath(); c.moveTo(6, hy - 20); c.lineTo(1, hy - 12); c.stroke(); }
+    if (m.t === "r") fill(() => { c.moveTo(-18, hy + 13); c.lineTo(-19, hy - 21); c.lineTo(-10, hy - 21); c.lineTo(-10, hy - 15); c.lineTo(-4.5, hy - 15); c.lineTo(-4.5, hy - 21); c.lineTo(4.5, hy - 21); c.lineTo(4.5, hy - 15); c.lineTo(10, hy - 15); c.lineTo(10, hy - 21); c.lineTo(19, hy - 21); c.lineTo(18, hy + 13); c.closePath(); }, lit);
+    if (m.t === "n") { fill(() => { c.moveTo(-15, hy + 13); c.quadraticCurveTo(-23, hy - 12, -7, hy - 21); c.lineTo(-5, hy - 31); c.lineTo(3, hy - 22); c.quadraticCurveTo(16, hy - 18, 25, hy + 3); c.quadraticCurveTo(25, hy + 12, 15, hy + 11); c.lineTo(8, hy + 13); c.closePath(); }, lit); c.beginPath(); c.moveTo(-16, hy - 3); c.lineTo(-9, hy - 5); c.moveTo(-14, hy - 13); c.lineTo(-7, hy - 12); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(20, hy + 2, 1.5, 0, 7); c.fill(); }
+    // the face
+    const ex = m.t === "n" ? 2 : 0, look = Math.max(-2, Math.min(2, (hand.x - m.x) * 1.1)), shut = m.nap || m.blink < 0; c.lineWidth = 2.4;
+    for (const s of [-1, 1]) { const X = ex + s * 6.5; if (shut) { c.beginPath(); c.arc(X, hy - 3, 3.4, .2, 2.9); c.stroke(); } else { c.fillStyle = "#fff"; c.beginPath(); c.ellipse(X, hy - 2, 4.7, m.mood === "shock" ? 6 : 4.9, 0, 0, 7); c.fill(); c.lineWidth = 1.8; c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(X + look, hy - 1.4, 2.2, 0, 7); c.fill(); }
+      c.lineWidth = 2.8; const mad = m.mood === "mad" ? 3.6 : m.mood === "meh" ? 1.4 : m.mood === "smug" ? (s > 0 ? -3 : 1.6) : -2, up = m.mood === "shock" ? 3 : 0; c.beginPath(); c.moveTo(X - 4.6, hy - 9 - up + (s > 0 ? mad / 2 : -mad / 2)); c.lineTo(X + 4.6, hy - 9 - up + (s > 0 ? -mad / 2 : mad / 2)); c.stroke(); }
+    c.lineWidth = 2.4; c.beginPath(); if (m.nap) c.arc(ex, hy + 7, 2, 0, 7); else if (m.mood === "shock") c.ellipse(ex, hy + 7, 2.8, 3.6, 0, 0, 7); else if (m.mood === "smug") c.arc(ex + 1, hy + 4, 4.4, .3, 2.2); else if (m.mood === "mad") c.arc(ex, hy + 10.5, 4.6, 3.6, 5.8); else { c.moveTo(ex - 4, hy + 7); c.lineTo(ex + 4, hy + 6); } c.stroke();
+    if (m.nap) { c.fillStyle = "#fff8ea"; c.textAlign = "center"; for (let i = 0; i < 3; i++) { const u = (f / 90 + i / 3) % 1; c.globalAlpha = Math.sin(u * Math.PI); c.font = `400 ${9 + u * 9}px "Lilita One", sans-serif`; c.fillText("z", 22 + u * 12, hy - 8 - u * 26); } c.globalAlpha = 1; }
+    c.restore();
+  }
+  function fingers() {   // a cartoon glove
+    const x = slotX(hand.x) + 4, y = BASE - 34 + hand.y * 52; if (y > H + 30) return; c.save(); c.translate(x, y); c.rotate(-.22); c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = "round"; c.fillStyle = "#fff";
+    const p = d => { c.beginPath(); d(); c.fill(); c.stroke(); }; p(() => c.roundRect(-3, 12, 30, 27, 9)); if (grip) { for (let i = 0; i < 3; i++) p(() => c.roundRect(-3 + i * 10, 5, 10, 15, 5)); } else { p(() => c.roundRect(-3, -12, 10, 31, 5)); for (let i = 1; i < 3; i++) p(() => c.roundRect(-3 + i * 10, 7, 10, 15, 5)); } p(() => c.roundRect(-11, 16, 11, 17, 5.5)); c.fillStyle = "#e8503f"; p(() => c.roundRect(-5, 36, 34, 60, 4)); c.restore();
+  }
+  function draw() {
+    W = fitSharp(cv, c); const g = c.createRadialGradient(W / 2, 60, 10, W / 2, 80, W * .6); g.addColorStop(0, "#47907a"); g.addColorStop(1, "#1d4a3d"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // the board, tilted away from you
+    const rows = [138, 152, 171, 200], wide = y => (y - 40) / 128, n = 10; for (let r = 0; r < 3; r++) for (let i = -2; i < n + 2; i++) { const u = v => W / 2 + (v - n / 2) * W / (n - 3) * .86; const px = (v, y) => W / 2 + (u(v) - W / 2) * wide(y); c.fillStyle = (i + r) % 2 ? "#6f9a6a" : "#f3e3c3"; c.beginPath(); c.moveTo(px(i, rows[r]), rows[r]); c.lineTo(px(i + 1, rows[r]), rows[r]); c.lineTo(px(i + 1, rows[r + 1]), rows[r + 1]); c.lineTo(px(i, rows[r + 1]), rows[r + 1]); c.fill(); }
+    c.fillStyle = "#7a4d2b"; c.fillRect(0, 132, W, 6); c.fillStyle = INK; c.fillRect(0, 130, W, 2.5); c.fillRect(0, 137, W, 2);
+    for (const m of [...men].sort((a, b) => (a === man) - (b === man))) piece(m); fingers();
+  }
+  next(); cardLoop(cv, () => { step(); draw(); });
+}
 /* ---------- Don't Touch the Button: the button dodges a cursor, until it doesn't ---------- */
 function buttonChase(card) {
   const art = card.querySelector(".art-button"), btn = art.querySelector(".bt-btn"), cur = art.querySelector(".bt-cur"), say = art.querySelector(".bt-say");
@@ -5223,6 +5513,21 @@ const GAME_INFO = {
       "Use the brush, line, rectangle, circle and fill bucket tools. Colors count too!", "When time runs out you see how close your drawing is to the real logo.",
       "Multiplayer: Create a room and share the code. Everyone draws the same logo, and you can play Red vs Blue in teams."],
     history: [["2026-12-14", "Logo Sketch is out", "Draw over 750 famous logos from memory against the clock, solo or with friends."]] },
+  "lemonade-empire.html": {
+    how: ["Tap the big lemon (or press Space) to squeeze. Tap a customer or the pitcher (or press Enter) to serve.", "Serve quickly to build a streak: every cup in a row is worth more.",
+      "Watch the weather. On a heatwave people pay almost anything, in the rain only a bargain works.", "Spend your money in the Shop: a lemon press, a better recipe, signs, a cat that serves for you, and side hustles like lemon trees and a blimp.",
+      "Grow from a cardboard box to a Global HQ, then launch the rocket. Drag to look around the town, scroll to zoom. Your stand saves by itself."],
+    history: [["2026-12-23", "Lemonade Empire is out", "A hand-drawn tycoon in a tiny 3D town: weather, prices, recipes, a cat with a job and a rocket at the end."]] },
+  "night-shift.html": {
+    how: ["You watch nine cameras from midnight to 6 AM. First look at every room and remember it.", "Switch cameras with 1 to 9 or the arrow keys.",
+      "Something changed? Open that camera, press R and pick what kind of change it is.", "Miss too much, or stare at her for too long, and she comes to you. False reports hurt too.",
+      "Three nights on five difficulties, from Easy to Nightmare. Play with up to 3 friends: Create a room, share the code and split the cameras. You can turn down flashing in the menu."],
+    history: [["2026-12-23", "Night Shift is out", "Nine cameras, three nights and five difficulties of spotting what changed. Alone or with up to 3 friends. Contains jumpscares."]] },
+  "passive-aggressive-chess.html": {
+    how: ["Move like in normal chess. The difference: your pieces have feelings about it.", "When a piece refuses, say please, bribe it with coins or yell. Yelling works, but they remember.",
+      "Pieces can also run off, nap, swap seats, go on strike or move by themselves. Pick how bad it gets: Grumbly, Dramatic or Unhinged.", "Play 1v1, 1v1v1 or 1v1v1v1 against the bot, or press Create a room and send friends the 4-letter code. Empty seats can be bots.",
+      "Win coins and spend them on new boards and pieces in the shop. Want peace and quiet? Pick Normal chess."],
+    history: [["2026-12-23", "Passive-Aggressive Chess is out", "Chess for 1 to 4 players with pieces that argue back, a bot with three strengths, online rooms and a shop full of themes."]] },
 };
 // screenshots taken from each game (more can be added in the admin panel)
 const SHOTS = {
@@ -5398,6 +5703,9 @@ const GAME_CREDIT_LINES = {
   "flopfight3d.html": ["3D graphics with three.js", "Online play with PeerJS"],
   "type-or-sink.html": ["Online play with PeerJS"],
   "word-ladder.html": ["Online play with PeerJS"],
+  "lemonade-empire.html": ["3D graphics with three.js"],
+  "night-shift.html": ["3D graphics with three.js", "Online play with PeerJS"],
+  "passive-aggressive-chess.html": ["Online play with PeerJS"],
   "logo-sketch.html": ["Logo shapes from Simple Icons (CC0) · Every logo belongs to its own brand", "Online play with PeerJS"],
 };
 function banLeftText(now) {
@@ -5544,7 +5852,7 @@ document.addEventListener("click", e => { if (BAN.on && !BAN.preview && !e.targe
    on legal.html changes, then everyone is asked once more.
    ===================================================================== */
 const TERMS_KEY = "gz-terms-agreed";
-const TERMS_FALLBACK = "December 14, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
+const TERMS_FALLBACK = "December 23, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
 let termsVersion = TERMS_FALLBACK, termsTimer = 0;
 const termsOpen = () => !$("#terms").hidden;
 function readAgreed() { try { return localStorage.getItem(TERMS_KEY); } catch (e) { return null; } }

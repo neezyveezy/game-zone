@@ -205,7 +205,7 @@
 
   /* Save data the games keep themselves: shows which games you tried before stats existed, and fun numbers for Wrapped */
   const SAVES = {
-    "hexfall.html": ["hexfall-wins"], "parallel-parking-pro.html": ["ppp2"], "word-ladder.html": ["wl.stats"], "logo-sketch.html": ["logosketch-name"], "dont-touch-the-button.html": ["dttb-best", "dttb-unlocked"], "mow-money.html": ["mowmoney_v2"], "playerbase.html": ["playerbase_v1"],
+    "hexfall.html": ["hexfall-wins"], "parallel-parking-pro.html": ["ppp2"], "word-ladder.html": ["wl.stats"], "logo-sketch.html": ["logosketch-name"], "lemonade-empire.html": ["lemonade-empire-1"], "night-shift.html": ["nightshift"], "passive-aggressive-chess.html": ["pac"], "dont-touch-the-button.html": ["dttb-best", "dttb-unlocked"], "mow-money.html": ["mowmoney_v2"], "playerbase.html": ["playerbase_v1"],
     "mogul-life.html": ["mogul-life-save-v1"], "midnight-velvet.html": ["mv-casino-v1"], "VoltWheelie.html": ["volt-wheelie-save-v1"], "beatstorm.html": ["bs-stats", "bs-profile"],
     "pixel-front.html": ["pf_profile", "pf_save_v1"], "tumble-lab.html": ["tl_prog", "tl_saves"], "After Hours.html": ["afterhours.save"], "totally-legit-solutions.html": ["totally-legit-save-v1"],
     "SkyVault.html": ["skyvault_offline_save_v1"], "burnout-skies.html": ["burnout-skies-scores"], "type-or-sink.html": ["tos_profile", "tos_best"], "classic-arena.html": ["arena-diff", "arena-gfx"],
@@ -228,6 +228,9 @@
     const H = [], add = (f, text) => { const g = gameOf(f); if (g && text) H.push({ file: f, title: g.title, color: g.color, text }); };
     const n = (v, fn) => (!isNaN(v) && v > 0 ? fn(v) : null);
     add("hexfall.html", n(N(obj("hexfall-wins")), v => `🔮 Won ${big(v)} wizard duel${v === 1 ? "" : "s"}`));
+    add("lemonade-empire.html", n(pickN(obj("lemonade-empire-1"), "served"), v => `🍋 Served ${big(v)} cup${v === 1 ? "" : "s"} of lemonade`));
+    { const b = obj("nightshift")?.best, k = Array.isArray(b) ? b.reduce((a, x) => a + (N(x) || 0), 0) : N(b); add("night-shift.html", n(k, v => `📹 Survived ${v} night shift${v === 1 ? "" : "s"}`)); }
+    { const p = obj("pac"), own = new Set([...(Array.isArray(p?.sets) ? p.sets : []), ...(Array.isArray(p?.boards) ? p.boards : [])]).size; add("passive-aggressive-chess.html", n(own > 1 ? own : NaN, v => `♟️ Collected ${v} chess themes`)); }
     add("word-ladder.html", n(pickN(obj("wl.stats"), "solved"), v => `🪜 Solved ${big(v)} word ladder${v === 1 ? "" : "s"}`));
     { const u = obj("dttb-unlocked"), b = obj("dttb-best"); add("dont-touch-the-button.html", n(N(u) || cnt(u), v => `🔴 Unlocked ${Math.min(53, v)} of 53 levels`) || n(pickN(b, "fails"), v => `🔴 Touched the button ${big(v)} times`)); }
     { const m = obj("mowmoney_v2"); add("mow-money.html", n(pickN(m, "level"), v => `🌿 Reached level ${v}${!isNaN(pickN(m, "coins")) ? ` with ${big(pickN(m, "coins"))} coins` : ""}`)); }
@@ -754,10 +757,10 @@
   /* =====================================================================
      🎁  GAME ZONE WRAPPED (December 1–31)
      ===================================================================== */
-  const GENRE = { strategy: ["iron-atoll.html", "Iron-Mandate.html", "pixel-front.html", "hexfall.html", "word-ladder.html"],
-    tycoon: ["SkyVault.html", "mogul-life.html", "playerbase.html", "mow-money.html", "midnight-velvet.html", "totally-legit-solutions.html"],
+  const GENRE = { strategy: ["iron-atoll.html", "Iron-Mandate.html", "pixel-front.html", "hexfall.html", "word-ladder.html", "passive-aggressive-chess.html"],
+    tycoon: ["SkyVault.html", "mogul-life.html", "playerbase.html", "mow-money.html", "midnight-velvet.html", "totally-legit-solutions.html", "lemonade-empire.html"],
     action: ["burnout-skies.html", "flopfight3d.html", "VoltWheelie.html", "classic-arena.html", "parallel-parking-pro.html"], arcade: ["retro-arcade.html", "dont-touch-the-button.html", "type-or-sink.html", "beatstorm.html"],
-    builder: ["tumble-lab.html", "hangar-workshop.html", "logo-sketch.html"], horror: ["After Hours.html"] };
+    builder: ["tumble-lab.html", "hangar-workshop.html", "logo-sketch.html"], horror: ["After Hours.html", "night-shift.html"] };
   const PERSONAS = {
     strategy: ["🧠", "The Mastermind", "You think three moves ahead. Maps, wars and big plans are your thing.", "#3a7bff"],
     tycoon: ["💰", "The Tycoon", "Money, markets and empires. You can't stop growing that number.", "#f3c14b"],

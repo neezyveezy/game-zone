@@ -16,6 +16,18 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { game: "lemonade-empire.html", date: "2026-12-23",
+    title: "New game: Lemonade Empire 🍋",
+    text: "One cardboard box, one lemon, zero supervision. Squeeze, serve, price it for the weather, hire a cat and grow your stand until it has its own rocket." },
+
+  { game: "night-shift.html", date: "2026-12-23",
+    title: "New game: Night Shift 📹",
+    text: "Nine security cameras, one empty house. Spot what changed before 6 AM, alone or with up to 3 friends. Miss too much and she comes to you. Contains jumpscares." },
+
+  { game: "passive-aggressive-chess.html", date: "2026-12-23",
+    title: "New game: Passive-Aggressive Chess ♟️",
+    text: "Chess where the pieces have opinions. They refuse, nap, run off and go on strike. Beg, bribe or yell, against the bot or up to 3 friends online." },
+
   { game: "pixel-front.html", date: "2026-12-21", version: "5",
     title: "Pixel Front: Update 5 · Season 2: Cold Front ❄️",
     text: "A new season pass, attack helicopters, surrender & annex, a 10-mission campaign, ranked mode, team battles, an end-of-game replay, war stats, save slots and new winter and Total War music." },
