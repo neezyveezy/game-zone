@@ -16,6 +16,18 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { game: "monkey-bloom.html", date: "2026-12-27",
+    title: "New game: Monkey Bloom 🐵",
+    text: "Swing, slide, dash and blast through 10 painted jungle levels. Fill Bloom Rush, find the golden bananas and outrun the Gloom. One of Neezy's Favorites!" },
+
+  { game: "silent-night.html", date: "2026-12-27",
+    title: "New game: Silent Night 🎄",
+    text: "Co-op Christmas horror for 1 to 6 elves. Haul presents to the sleigh and keep quiet, because everything hears you. One of Neezy's Favorites! Contains jumpscares." },
+
+  { game: "riftbreakers.html", date: "2026-12-27",
+    title: "New game: Riftbreakers 💥",
+    text: "15 fighters, 15 arenas, one rift. Combos, powers, ultimates and finishers against a bot, a friend on your keyboard or anyone online. One of Neezy's Favorites!" },
+
   { game: "lemonade-empire.html", date: "2026-12-23",
     title: "New game: Lemonade Empire 🍋",
     text: "One cardboard box, one lemon, zero supervision. Squeeze, serve, price it for the weather, hire a cat and grow your stand until it has its own rocket." },
@@ -60,10 +72,6 @@
     title: "New game: Mow Money 🌿",
     text: "Mow grass, sell it at the barn, upgrade your saws and mowers, and work your way from the Meadow all the way to Galaxy Grass." },
 
-  { game: "tumble-lab.html", date: "2026-11-17", version: "2.0",
-    title: "Tumble Lab: The Big Overhaul 🧪",
-    text: "Puzzles, sandbox and destruction modes, humans that stay on their feet, dogs, robots and zombies, guns, fire, water and lava, slow-mo x-ray replays, save codes and online rooms with contraption battles." },
-
   { game: "pixel-front.html", date: "2026-11-05", version: "3",
     title: "Pixel Front: Update 3 · Season 1 is here! 🎟️",
     text: "A season pass with exclusive rewards, paradrops, minefields, resource hotspots, clouds and moving sunsets. Multiplayer gets new worlds, King of the Hill and more modes, rematches, trading and the admin panel." },
@@ -87,10 +95,6 @@
   { game: "classic-arena.html", date: "2026-10-30",
     title: "New game: Classic Arena 🏓",
     text: "8 classic sports in 3D: ping pong, tennis, air hockey, pool, bowling, archery, darts and basketball. Beat the CPU, or play a friend online with just a room code." },
-
-  { game: "Iron-Mandate.html", date: "2026-10-26", version: "2.0",
-    title: "Iron Mandate: The Overhaul 🌍",
-    text: "A brand-new Iron Mandate: take office in any nation on Earth on a 3D globe, run your government and form blocs. Unlocks tonight at 19:30 when the countdown ends." },
 
   { game: "mogul-life.html", date: "2026-10-25",
     title: "New game: Mogul Life 💰",
@@ -116,17 +120,9 @@
     title: "Iron Atoll: Update 12 is here! 💥",
     text: "Huge visual overhaul: brand-new explosions, mushroom clouds, a living ocean with surf, afterburners and ship wakes. Plus Coalitions, seasonal decorations, Multi-demolish and big speed boosts." },
 
-  { game: "dont-touch-the-button.html", date: "2026-10-21",
-    title: "New game: Don't Touch the Button",
-    text: "53 levels. One big red button. It really, really wants you to press it. Don't." },
-
   { game: "SkyVault.html", date: "2026-10-20",
     title: "SkyVault: Seasons & Music update 🎃🎵",
     text: "Seasonal events with themes, countdowns and bonus catches, plus background music: 3 tracks and a limited Halloween soundtrack." },
-
-  { game: "Iron-Mandate.html", date: "2026-10-20",
-    title: "New game: Iron Mandate",
-    text: "Choose your nation, declare wars and take the world one province at a time." },
 
   { game: "midnight-velvet.html", date: "2026-10-20",
     title: "Midnight Velvet just got an update!",
