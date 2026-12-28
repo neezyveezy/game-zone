@@ -205,6 +205,7 @@
 
   /* Save data the games keep themselves: shows which games you tried before stats existed, and fun numbers for Wrapped */
   const SAVES = {
+    "dead-miles.html": ["dm_save2", "dm_best"], "five-wilds.html": ["five-wilds-save"], "backyard-to-orbit.html": ["b2o.design", "b2o.records"],
     "monkey-bloom.html": ["monkey-bloom"], "silent-night.html": ["silentnight"], "riftbreakers.html": ["rb-settings"],
     "hexfall.html": ["hexfall-wins"], "parallel-parking-pro.html": ["ppp2"], "word-ladder.html": ["wl.stats"], "logo-sketch.html": ["logosketch-name"], "lemonade-empire.html": ["lemonade-empire-1"], "night-shift.html": ["nightshift"], "passive-aggressive-chess.html": ["pac"], "mow-money.html": ["mowmoney_v2"], "playerbase.html": ["playerbase_v1"],
     "mogul-life.html": ["mogul-life-save-v1"], "midnight-velvet.html": ["mv-casino-v1"], "VoltWheelie.html": ["volt-wheelie-save-v1"], "beatstorm.html": ["bs-stats", "bs-profile"],
@@ -228,6 +229,9 @@
   function highlights() {
     const H = [], add = (f, text) => { const g = gameOf(f); if (g && text) H.push({ file: f, title: g.title, color: g.color, text }); };
     const n = (v, fn) => (!isNaN(v) && v > 0 ? fn(v) : null);
+    add("dead-miles.html", n(N(obj("dm_best")), v => `🚗 Best road trip: ${big(v)} points`));
+    add("five-wilds.html", n(cnt(obj("five-wilds-save")?.cleared), v => `⚔️ Cleared ${v} wild location${v === 1 ? "" : "s"}`));
+    add("backyard-to-orbit.html", n(pickN(obj("b2o.records"), "h"), v => `🚀 Flew a rocket ${v < 1000 ? Math.round(v) + " m" : big(v / 1000) + " km"} high`));
     { const m = obj("monkey-bloom"), v = cnt(m?.best); add("monkey-bloom.html", n(v, k => `🐵 Swung through ${k} jungle level${k === 1 ? "" : "s"}`)); }
     add("silent-night.html", n(pickN(obj("silentnight"), "earned"), v => `🎁 Hauled $${big(v)} of presents`));
     add("hexfall.html", n(N(obj("hexfall-wins")), v => `🔮 Won ${big(v)} wizard duel${v === 1 ? "" : "s"}`));
@@ -760,8 +764,8 @@
      ===================================================================== */
   const GENRE = { strategy: ["iron-atoll.html", "pixel-front.html", "hexfall.html", "word-ladder.html", "passive-aggressive-chess.html"],
     tycoon: ["SkyVault.html", "mogul-life.html", "playerbase.html", "mow-money.html", "midnight-velvet.html", "totally-legit-solutions.html", "lemonade-empire.html"],
-    action: ["riftbreakers.html", "flopfight3d.html", "VoltWheelie.html", "classic-arena.html", "parallel-parking-pro.html"], arcade: ["monkey-bloom.html", "retro-arcade.html", "type-or-sink.html", "beatstorm.html"],
-    builder: ["logo-sketch.html"], horror: ["silent-night.html", "After Hours.html", "night-shift.html"] };
+    action: ["dead-miles.html", "five-wilds.html", "riftbreakers.html", "flopfight3d.html", "VoltWheelie.html", "classic-arena.html", "parallel-parking-pro.html"], arcade: ["monkey-bloom.html", "retro-arcade.html", "type-or-sink.html", "beatstorm.html"],
+    builder: ["backyard-to-orbit.html", "logo-sketch.html"], horror: ["silent-night.html", "After Hours.html", "night-shift.html"] };
   const PERSONAS = {
     strategy: ["🧠", "The Mastermind", "You think three moves ahead. Maps, wars and big plans are your thing.", "#3a7bff"],
     tycoon: ["💰", "The Tycoon", "Money, markets and empires. You can't stop growing that number.", "#f3c14b"],

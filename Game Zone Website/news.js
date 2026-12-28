@@ -16,6 +16,18 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { game: "dead-miles.html", date: "2026-12-28",
+    title: "New game: Dead Miles 🚗",
+    text: "Two brothers, one goose and a desert road full of zombies. Pick a car, truck, buggy or steam train and keep driving, alone or in co-op." },
+
+  { game: "five-wilds.html", date: "2026-12-28",
+    title: "New game: Five Wilds ⚔️",
+    text: "A pixel-art action game with 12 heroes, 100 locations and a boss at the end of every region. Red ground? Get out!" },
+
+  { game: "backyard-to-orbit.html", date: "2026-12-28",
+    title: "New game: Backyard to Orbit 🚀",
+    text: "Build a rocket from a soda bottle, launch it from the lawn and work your way up to orbit. Bringing it back in one piece is the hard part." },
+
   { game: "monkey-bloom.html", date: "2026-12-27",
     title: "New game: Monkey Bloom 🐵",
     text: "Swing, slide, dash and blast through 10 painted jungle levels. Fill Bloom Rush, find the golden bananas and outrun the Gloom. One of Neezy's Favorites!" },
