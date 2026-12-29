@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="gz-lock.js"></script>
+<title>Pocket planet</title>
+<meta name="claude:search" content="A 2.5D voxel god game with smooth, clean block graphics and sandbox, in the spirit of WorldBox. The player picks a map, from small islands to a giant Earth with real countries, drops people on it, forms alliances, and watches nations grow from wooden huts to cities with tanks, helicopters and nuke jets. The player decides who goes to war, watches battles through a follow camera, and can unleash meteors, dragons, zombies and volcanoes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#2a1f3d;--ink2:#3b2d54;--ink3:#544273;--cream:#fff3d6;--dim:#cdbfdc;--hot:#ff7352;--sun:#ffd257}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}body{position:fixed;inset:0;contain:strict}
+body{background:#79c7e3;color:var(--cream);font:16px/1.35 Fredoka,'Segoe UI',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#view,#over{position:absolute;inset:0;width:100%;height:100%}
+#view{touch-action:none;cursor:crosshair}
+#view.look{cursor:grab}
+#over{pointer-events:none}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--ink2);border:0;border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer}
+button:hover{background:var(--ink3)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--hot);color:#2a1020;font-weight:500}
+:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.box{background:var(--ink);border-radius:16px;box-shadow:0 6px 20px #160f2459}.row.box{padding:4px}
+#top{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#id{padding:7px 14px}
+h1{font-size:24px;line-height:1.05;margin:0;font-weight:700}
+#year{color:var(--sun)}
+.row{display:flex;gap:3px}
+#speed{margin-left:auto}
+#dock{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(900px,calc(100% - 24px))}
+#dock,#panel{overflow:hidden}#tabs button,#ptabs button{border-radius:0}#tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:1 0 auto;background:#1f1630;color:var(--dim)}
+#tabs button.on{background:var(--ink);color:var(--sun);box-shadow:none}
+#fight{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 14px;background:#4a1f35}#fight[hidden]{display:none}#ft{flex:1;font-weight:500;line-height:1.2}#fb{flex:0 1 200px;display:flex;height:12px;border-radius:6px;overflow:hidden}#fb i{flex:1;transition:flex .3s}#fw{background:var(--sun);color:#2a1020;font-weight:500}
+#tools{display:flex;gap:4px;overflow-x:auto;padding:8px;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+#tools button{flex:0 0 78px;padding:5px 2px 7px;font-size:14px;line-height:1.05;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tools canvas{width:44px;height:44px;flex:none}
+#opts{display:flex;gap:12px;align-items:center;padding:0 10px 8px;flex-wrap:wrap;min-height:44px}
+#hint{flex:1 1 180px;color:var(--dim);font-size:15px}
+#opts label{display:flex;align-items:center;gap:8px}
+#brush{width:110px;accent-color:var(--hot);height:32px}
+#who{display:flex;gap:3px;flex-wrap:wrap}
+#who button{min-height:36px;padding:2px 9px;font-size:14px}
+#who i,.flag{display:inline-block;width:12px;height:12px;background:var(--c);border-radius:50%;box-shadow:0 0 0 2px #160f24;margin-right:7px;flex:none}
+#panel{position:absolute;right:12px;top:74px;width:310px;max-height:calc(100% - 320px);display:flex;flex-direction:column}
+#panel[hidden]{display:none}
+#ptabs{display:flex}#ptabs button{flex:1;background:#1f1630;color:var(--dim)}#ptabs button.on{background:var(--ink);color:var(--sun);box-shadow:none}
+#pbody{overflow-y:auto;padding:10px;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+.nat{display:block;width:100%;text-align:left;margin-bottom:4px}
+.nat b{display:flex;align-items:center;font-size:17px}.nat small{color:var(--dim);font-size:14px}
+.nat.on small{color:#2a1020}
+.det{padding:4px 2px 12px}
+.rel{display:flex;align-items:center;gap:3px;margin:4px 0}.rel span{flex:1;display:flex;align-items:center;overflow:hidden}
+.rel button{min-height:36px;padding:2px 8px;font-size:14px}
+.acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.acts button{flex:1 0 auto;font-size:15px}
+.law{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+select{background:var(--ink2);border:0;border-radius:10px;min-height:44px;padding:4px 8px;font-size:16px}
+#pbody p{margin:0 0 8px;font-size:15px;color:var(--dim)}#pbody p b{color:var(--sun);font-weight:400}
+#ask{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:min(390px,calc(100% - 24px));padding:14px;background:var(--cream);color:var(--ink);text-align:center;z-index:3}
+#ask p{margin:0 0 10px;font-size:19px;line-height:1.2}#ask .row{gap:8px}#ask button{flex:1;color:var(--cream)}#ask .war{background:#c73a37}
+#ask[hidden],#menu[hidden],#card[hidden]{display:none}
+#feed{position:absolute;left:12px;top:84px;width:min(300px,60%);pointer-events:none;font-size:15px}
+#feed div{border-radius:10px;background:var(--ink);padding:4px 9px;margin-bottom:3px;width:fit-content;max-width:100%}
+#card{position:absolute;left:12px;bottom:calc(var(--dock,240px) + 128px);padding:10px 14px;width:230px;font-size:15px}#card b{font-size:18px;display:flex;align-items:center}
+#menu{position:absolute;inset:0;background:#160f24aa;display:grid;place-items:center;z-index:5}
+#menu .box{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;padding:20px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 20px}#emap{width:100%;border-radius:10px;cursor:pointer;display:block}#ecount{margin:8px 0;color:var(--dim);font-size:15px;line-height:1.3}#epre{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}#epre button{font-size:15px;padding:4px 10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sun)}summary::before{content:"+";width:20px;font-size:20px}details[open]>summary::before{content:"-"}
+input[type=text],#pbody input:not([type]){background:var(--ink2);border:0;border-radius:10px;min-height:44px;padding:4px 10px;font-size:16px;width:160px}input[type=color]{width:44px;height:44px;padding:4px;background:var(--ink2);border:0;border-radius:10px;cursor:pointer}input[type=checkbox]{width:24px;height:24px;accent-color:var(--hot);flex:none}
+.fg{display:inline-block;width:24px;height:16px;border-radius:3px;margin-left:8px;flex:none}.rel .fg{margin-left:0}.wide{width:100%;margin-bottom:8px;background:var(--sun);color:#2a1020;font-weight:500}.wide:hover{background:#ffe08a}#pbody select{max-width:170px}#ptabs button{padding:6px 4px}
+#mapbox{position:absolute;left:12px;bottom:var(--dock,240px);padding:6px;line-height:0}#mapbox[hidden]{display:none}#mini{width:208px;height:104px;border-radius:8px;cursor:pointer;touch-action:none}#menu h2{margin:0 0 12px;font-size:32px;line-height:1.05}
+#menu .law{margin-bottom:10px}#menu .row{gap:8px;margin-top:14px}#menu .row button{flex:1}
+@media(max-width:800px){#panel{width:min(310px,calc(100% - 24px))}#tools button{flex-basis:68px}#top{gap:6px}#top button{padding:6px 9px}h1{font-size:19px}#id{padding:6px 9px}#hint{flex-basis:100%;font-size:14px}}
+@media(max-width:560px){#who{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#who button{flex:none}#feed{z-index:1}#mini{width:128px;height:64px}#card{bottom:calc(var(--dock,240px) + 88px)}#fight{flex-wrap:wrap;gap:4px 10px}#ft{flex:1 1 0;font-size:15px}#fb{order:3;flex:1 0 100%;height:8px}#top{flex-wrap:wrap}#id{flex:1 0 100%;display:flex;justify-content:space-between;align-items:center}#speed{margin-left:0}#panel,#feed,#ask{top:172px}#panel{max-height:calc(100% - 414px)}}
+</style>
+</head>
+<body>
+<canvas id="view" class="look" aria-label="Your planet. Drag to move, scroll to zoom, and use the toolbar to change the world."></canvas>
+<canvas id="over"></canvas>
+<div id="feed" aria-live="polite"></div>
+<div id="top">
+  <div id="id" class="box"><h1 id="wname">Pocket planet</h1><span id="year">Year 1</span></div>
+  <div id="speed" class="row box"><button data-s="0" aria-label="Pause">Pause</button><button data-s="1">1x</button><button data-s="3">3x</button><button data-s="8">8x</button><button data-s="20">20x</button></div>
+  <div class="row box"><button id="bp">Nations</button><button id="bm">World</button><button id="bs">Sound</button></div>
+</div>
+<div id="panel" class="box"><div id="ptabs"><button data-p="nat">Nations</button><button data-p="blocs">Blocs</button><button data-p="law">Laws</button><button data-p="log">History</button></div><div id="pbody"></div></div>
+<div id="ask" class="box" hidden role="alertdialog" aria-label="Your decision"></div>
+<div id="card" class="box" hidden></div>
+<div id="mapbox" class="box" hidden><canvas id="mini" width="160" height="80" aria-label="Small map. Click to jump there."></canvas></div>
+<div id="dock" class="box"><div id="fight" hidden><span id="ft"></span><span id="fb" aria-hidden="true"><i></i><i></i></span><button id="fw">Watch</button></div><div id="tabs"></div><div id="tools"></div>
+  <div id="opts"><label id="bwrap">Brush <input id="brush" type="range" min="1" max="6" value="2"></label><div id="who"></div><div id="hint"></div></div></div>
+<div id="menu" hidden><div class="box" role="dialog" aria-label="World"><h2>Make a new world</h2>
+  <div class="two"><div class="law"><label for="mtype">Map</label><select id="mtype"><option value="earth">Earth</option><option value="europe">Europe</option><option value="isles" selected>Scattered isles</option><option value="land">One big island</option><option value="twins">Two continents</option><option value="pangaea">Supercontinent</option><option value="lakes">Land of lakes</option><option value="ring">Ring island</option><option value="volcano">Volcano island</option><option value="ocean">Empty ocean</option></select></div>
+  <div class="law"><label for="msize">Size</label><select id="msize"><option value="80">Small</option><option value="128" selected>Medium</option><option value="192">Large</option><option value="256">Huge</option><option value="384">Giant</option></select></div></div>
+  <div id="ebox" hidden><canvas id="emap" width="420" height="190" aria-label="World map. Click countries to choose them."></canvas><p id="ecount"></p><div id="epre"></div><label class="law"><span>Nations own their whole country from the start</span><input id="mfull" type="checkbox" checked></label></div>
+  <div id="cbox" class="law"><label for="mciv">Starting nations</label><select id="mciv"><option>0</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option><option>12</option><option>16</option><option>20</option><option>24</option></select></div>
+  <div class="law"><label for="mage">Starting age</label><select id="mage"><option value="0">Tribal</option><option value="1">Village</option><option value="2">Castle</option><option value="3">Industrial</option><option value="4">Modern</option><option value="5">Atomic</option></select></div>
+  <details><summary>World settings</summary><div class="two">
+  <div class="law"><label for="mclim">Climate</label><select id="mclim"><option value="normal">Normal</option><option value="ice">Ice age</option><option value="desert">Desert</option><option value="tropical">Tropical</option></select></div>
+  <div class="law"><label for="msea">Sea level</label><select id="msea"><option value="-1">Low</option><option value="0" selected>Normal</option><option value="1">High</option></select></div>
+  <div class="law"><label for="mmount">Mountains</label><select id="mmount"><option value="0.5">Flat</option><option value="1" selected>Normal</option><option value="1.5">Tall</option></select></div>
+  <div class="law"><label for="mtree">Forests</label><select id="mtree"><option value="0.35">Few</option><option value="1" selected>Normal</option><option value="1.8">Many</option></select></div>
+  <div class="law"><label for="manim">Animals</label><select id="manim"><option value="0">None</option><option value="1" selected>Some</option><option value="4">Many</option></select></div>
+  <div class="law"><label for="mmood">Mood</label><select id="mmood"><option value="peaceful">Peaceful</option><option value="normal" selected>Normal</option><option value="aggressive">Aggressive</option></select></div></div></details>
+  <p style="margin:0;color:var(--dim)">This replaces your current world. Worlds save themselves in this browser.</p>
+  <div class="row"><button id="mgo" class="on">Create world</button><button id="mno">Go back</button></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.random,ri=n=>Math.floor(R()*n),pick=a=>a[ri(a.length)],clamp=(v,a,b)=>v<a?a:v>b?b:v;
+let N=80;const HS=5,SEA=4,MAXH=14,WZ=17,TOPM=130,SH=176;
+const GRASS=0,SAND=1,SNOW=2,ROCK=3,FIELD=4,SCORCH=5,LAVA=6,DIRT=7,COBBLE=8,TAR=9,RAD=10,DRY=11;
+const BN=['Grassland','Sand','Snow','Rock','Farmland','Scorched earth','Lava','Dirt road','Cobbled road','Paved road','Fallout zone','Savanna'];
+const ERA=['Tribal age','Village age','Castle age','Industrial age','Modern age','Atomic age'],NEED=[0,45,160,400,850,1600];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const I=(x,y)=>y*N+x,inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+const OFF=[];for(let y=-14;y<=14;y++)for(let x=-14;x<=14;x++){const d=Math.hypot(x,y);if(d<=14)OFF.push([x,y,d])}OFF.sort((a,b)=>a[2]-b[2]);
+
+/* ---------- world state ---------- */
+let H,B,O,OW,BL,civs,cities,units,rel,time,wname,history,asks,ver=0,nid=1;
+let blocs=[];const CM=new Map(),LAWD={war:'ask',nuke:true,grow:true,night:true,border:true,label:true,pact:true,autob:true,blocv:false,mini:true,mood:'normal'};
+let fights=[],dead=[],rings=[],floats=[],follow=false,fight=null;
+let shots=[],parts=[],storms=[],fires=new Map(),flash=0,shake=0;
+let laws={...LAWD};
+let speed=1,cam={x:0,y:400},zoom=2,tool='look',selCiv=-1,openCiv=-1,ptab='nat',brush=2,sound=true;
+const wet=i=>H[i]<SEA,gz=i=>H[i]<SEA?WZ:H[i]*HS;
+const groundAt=(x,y)=>{const a=clamp(x|0,0,N-1),b=clamp(y|0,0,N-1);return gz(I(a,b))};
+function dirty(i){const x=i%N,y=i/N|0,f=j=>{TC[j]=null;DC[(j/N>>4)*CN+(j%N>>4)]=1};f(i);if(x)f(i-1);if(y)f(i-N);if(x<N-1)f(i+1);if(y<N-1)f(i+N)}
+
+/* ---------- smooth block drawing ----------
+   Sprites are vector shapes drawn once at the current zoom (K device pixels per world unit), so they stay sharp. */
+const INK='#2a1f3d';let K=2;
+function mk(w,h,p=2){const c=document.createElement('canvas');c.width=Math.ceil((w+2*p)*K);c.height=Math.ceil((h+2*p)*K);c.w=w;c.h=h;c.p=p;c.g=c.getContext('2d');c.g.setTransform(K,0,0,K,p*K,p*K);c.g.lineJoin='round';c.g.lineCap='round';return c}
+const blit=(g,s,x,y)=>g.drawImage(s,x-s.p,y-s.p,s.w+2*s.p,s.h+2*s.p);
+const sc={};
+function shade(h,f){const k=h+f;if(sc[k])return sc[k];if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16),g=v=>clamp(Math.round(v*f),0,255);return sc[k]=`rgb(${g(n>>16)},${g(n>>8&255)},${g(n&255)})`}
+/* fill a polygon; the thin stroke in the same colour closes hairline gaps between neighbours */
+function poly(g,pts,col,line=.5){g.beginPath();for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=col;g.fill();if(line){g.strokeStyle=col;g.lineWidth=line;g.stroke()}}
+function vox(g,ox,oy,x0,y0,z0,sx,sy,sz,T,L,Q){const X=x0+sx,Y=y0+sy,Z=z0+sz,p=(x,y,z)=>[ox+x-y,oy+(x+y)/2-z];
+  if(sz>0){poly(g,[...p(x0,Y,Z),...p(X,Y,Z),...p(X,Y,z0),...p(x0,Y,z0)],L,.25);poly(g,[...p(X,y0,Z),...p(X,Y,Z),...p(X,Y,z0),...p(X,y0,z0)],Q,.25)}
+  poly(g,[...p(x0,y0,Z),...p(X,y0,Z),...p(X,Y,Z),...p(x0,Y,Z)],T,.25)}
+const caches={};
+function memo(k,f){const c=caches[K]||(caches[K]=new Map());let s=c.get(k);if(!s)c.set(k,s=f());return s}
+const rnd=s=>{let a=s|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const TOP=['#7cc653','#f2da97','#f3f8fc','#a5a1ae','#a8784a','#5e5154','#ff7a26','#cda873','#b5b0ad','#62626f','#a3b343','#d2c25c'];
+const WAT=['#2a6fb3','#328bc6','#3fa9d6','#62cbdd'];
+function terr(b,v,dz,d){return memo('t'+[b,v,dz,d],()=>{
+  const c=mk(20,10+dz,1),g=c.g,water=d>=0,t=water?WAT[d]:shade(TOP[b],1+(v%3-1)*.012);
+  const side=(a,z,col)=>{if(a>=dz)return;z=Math.min(z,dz);poly(g,[0,5+a,10,10+a,10,10+z,0,5+z],shade(col,.86),.3);poly(g,[20,5+a,10,10+a,10,10+z,20,5+z],shade(col,.68),.3)};
+  if(water){const w=Math.max(0,17-d*5);side(0,w,WAT[d]);side(w,dz,'#7a6669')}
+  else if(b===LAVA){side(0,dz,'#d8481a')}
+  else if(b===ROCK){side(0,dz,'#928e9c')}
+  else if(b===SNOW){side(0,4,'#dbe9f3');side(4,dz,'#928e9c')}
+  else if(b===SAND){side(0,7,'#e6cb88');side(7,dz,'#bf9869')}
+  else{side(0,2.5,TOP[b]);side(2.5,10,'#a3724a');side(10,dz,'#8a7d86')}
+  poly(g,[10,0,20,5,10,10,0,5],t,.6);
+  if(dz&&!water){g.beginPath();g.moveTo(0,5);g.lineTo(10,10);g.lineTo(20,5);g.strokeStyle='#ffffff59';g.lineWidth=.6;g.stroke()}
+  if(b===FIELD&&!water){g.lineWidth=.9;for(let n=1;n<5;n++){g.strokeStyle=n%2?'#e0c24a':'#8fbb45';g.beginPath();g.moveTo(10+1-n*2,(1+n*2)/2);g.lineTo(10+9-n*2,(9+n*2)/2);g.stroke()}}
+  if(b===LAVA&&!water){g.fillStyle='#ffcf4a';g.beginPath();g.ellipse(9+v%3,5,4,1.6,0,0,7);g.fill()}
+  if(b===TAR&&!water){g.fillStyle='#d9d6c8';g.fillRect(9.2,4.7,1.6,.6)}
+  if(b===GRASS&&!water&&v===2){g.strokeStyle='#5fa93e';g.lineWidth=.6;g.beginPath();g.moveTo(8,5.6);g.lineTo(7.4,4.2);g.moveTo(8.4,5.6);g.lineTo(8.8,4);g.stroke()}
+  return c})}
+/* one-tile sprites: ground top corner at (10,62) */
+function spr(k,f){return memo(k,()=>{const c=mk(20,74,4),g=c.g;c.win=[];
+  const b=(x,y,z,sx,sy,sz,col)=>vox(g,10,62,x,y,z,sx,sy,sz,shade(col,1.12),shade(col,.92),shade(col,.7));
+  const w=(side,p,z,face,col='#ffe9a0',ww=1,hh=2)=>{const x=side?10+face-p-1:10+p-face,y=side?62+(p+1+face)/2-z:62+(p+face)/2-z,e=side?-ww/2:ww/2,q=[x,y,x+ww,y+e,x+ww,y+e+hh,x,y+hh];poly(g,q,col,0);if(col==='#ffe9a0'||col==='#9fe0ff')c.win.push(q)};
+  const px=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh)};
+  f(b,w,px,g);return c})}
+/* lit windows, drawn over the night tint */
+function litSpr(s){if(s.lit)return s.lit;const c=mk(20,74,4);s.win.forEach((q,k)=>{if(k*7%5<2)poly(c.g,q,k%4?'#ffd873':'#fff3b8',.2)});return s.lit=c}
+function objSpr(o,v){return spr('o'+o+v,(b)=>{
+  if(o===1){b(4,4,0,2,2,4,'#8a5a33');b(1,1,4,8,8,4,'#4a9b3c');b(2,2,8,6,6,3+v,'#5cb347');b(4,3,11+v,3,3,1,'#7ccb5a')}
+  if(o===2){b(4,4,0,2,2,3,'#7a4d2c');b(1,1,3,8,8,3,'#2f7a55');b(2,2,6,6,6,3,'#38906180'.slice(0,7));b(3,3,9,4,4,3,'#45a570');b(4,4,12,2,2,2+v,'#e8f6f5')}
+  if(o===3){b(2,3,0,5,5,3+v,'#8f8b98');b(4,1,0,4,4,2,'#a5a1ae')}
+  if(o===4){b(4,4,0,2,2,8+v,'#b98a50');b(1,4,8+v,8,2,1,'#5cb347');b(4,1,8+v,2,8,1,'#4a9b3c');b(4,4,9+v,2,2,1,'#7ccb5a')}
+  if(o===5){b(4,4,0,2,2,8,'#4f9c58');b(2,4,3,2,2,3,'#4f9c58');b(6,4,4,2,2,3,'#62b56b')}
+})}
+const gable=(b,x,y,z,sx,sy,col)=>{let k=0;for(;sy>0;sy-=2,y++,z++)b(x,y,z,sx,sy,1,k++%2?shadeHex(col,.92):col)};
+const shadeHex=(h,f)=>'#'+[1,3,5].map(k=>clamp(Math.round(parseInt(h.slice(k,k+2),16)*f),0,255).toString(16).padStart(2,'0')).join('');
+function bldSpr(t,e,v,C,i=0){if(t==='house'&&e>3&&i%7%3)e-=1+(i%7===1);return spr('b'+t+e+v+C,(b,w,px,g)=>{
+  const flag=(x,y,z,h=9)=>{const X=10+x-y,Y=62+(x+y)/2-z;px(X-.35,Y-h,.7,h,INK);poly(g,[X+.4,Y-h,X+6.5,Y-h+1.9,X+.4,Y-h+3.8],C,.3)};
+  const wins=(x,y,X,Y,z,h,st,col)=>{for(let k=z+2;k<z+h-1;k+=st){for(let p=x+1;p<X-1;p+=2)w(0,p,k,Y,col);for(let p=y+1;p<Y-1;p+=2)w(1,p,k,X,col)}};
+  if(t==='house'){
+    if(e===0){b(2,2,0,6,6,3,'#96683c');b(1,1,3,8,8,2,'#cda355');b(2,2,5,6,6,2,'#dbb566');b(3,3,7,4,4,2,'#cda355');w(0,4,3,8,'#4a2f20',2,3);b(4,4,9,1,1,1,C)}
+    if(e===1){b(2,2,0,6,6,5,v?'#b07a44':'#9a6638');gable(b,1,1,5,8,8,C);w(0,4,3,8,'#4a2f20',2,3);w(1,4,4,8);w(1,6,4,8)}
+    if(e===2){b(1,2,0,8,7,3,'#a39da3');b(1,2,3,8,7,5,'#ecdcb8');w(0,2,7,9,'#7a4d2c',1,5);w(0,6,7,9,'#7a4d2c',1,5);w(0,4,6,9);w(1,4,6,9);w(1,7,6,9);gable(b,0,1,8,10,9,C);b(6,3,10,2,2,5,'#8f8b98')}
+    if(e===3){const h=10+v*3;b(1,1,0,8,8,h,v?'#b5563f':'#a34a3b');wins(1,1,9,9,1,h,4);b(1,1,h,8,8,1,'#e8d9bd');b(2,2,h+1,6,6,2,'#4f4a5c');b(6,2,h+2,2,2,4,'#7d3a30');b(1,1,h-1,8,8,1,C)}
+    if(e===4){const h=15+v*6;b(1,1,0,8,8,h,['#c9c4bd','#b7c2c8','#d8c8ab'][v]);wins(1,1,9,9,1,h,4,'#9fe0ff');b(1,1,h,8,8,2,C);b(3,3,h+2,3,3,2,'#77727f')}
+    if(e===5){const h=24+v*8;b(0,0,0,10,10,3,'#8f97a8');b(1,1,3,8,8,h,['#4f8fb8','#5a78b5','#4aa3a5'][v]);wins(1,1,9,9,4,h,3,'#9fe0ff');b(2,2,h+3,6,6,3,'#dfe8ee');b(2,2,h+6,6,6,1,C);b(4,4,h+7,1,1,6,'#dfe8ee')}}
+  if(t==='hall'){
+    if(e===0){b(0,0,0,10,10,1,'#b08952');b(1,1,1,8,8,4,'#8f5f36');gable(b,0,0,5,10,10,'#cda355');w(0,4,4,9,C,3,3);flag(5,5,10)}
+    if(e===1){b(0,0,0,10,10,2,'#8f8b98');b(1,1,2,8,8,6,'#a87240');w(0,4,6,9,'#4a2f20',2,4);w(1,3,6,9);w(1,6,6,9);gable(b,0,0,8,10,10,C);flag(5,5,13)}
+    if(e===2){b(0,0,0,10,10,9,'#aaa5ad');b(2,2,9,6,6,7,'#bcb7bf');for(const[x,y]of[[0,0],[7,0],[0,7],[7,7]]){b(x,y,9,3,3,4,'#aaa5ad');b(x,y,13,3,3,2,C)}w(0,4,5,10,'#3b2d3a',2,5);w(1,4,6,10);w(1,6,6,10);w(0,4,14,8);w(1,5,14,8);flag(5,5,16)}
+    if(e===3){b(0,0,0,10,10,3,'#cfc6b4');b(1,1,3,8,8,10,'#f0e6d2');for(let p=2;p<9;p+=2){w(0,p,12,9,'#b9ab92',1,8);w(1,p,12,9,'#b9ab92',1,8)}wins(1,1,9,9,3,9,4);b(0,0,13,10,10,2,'#dccfb5');b(2,2,15,6,6,4,C);b(3,3,19,4,4,2,shadeHex(C,1.1));flag(5,5,21)}
+    if(e===4){b(0,0,0,10,10,12,'#d9d3c8');wins(0,0,10,10,1,11,4,'#9fe0ff');b(2,2,12,6,6,14,'#c3ccd2');wins(2,2,8,8,12,14,3,'#9fe0ff');b(2,2,26,6,6,2,C);flag(5,5,28)}
+    if(e===5){b(0,0,0,10,10,8,'#dfe8ee');wins(0,0,10,10,1,7,3,'#9fe0ff');b(1,1,8,8,8,18,'#3f7fae');wins(1,1,9,9,8,18,3,'#9fe0ff');b(2,2,26,6,6,12,'#5a9cc7');wins(2,2,8,8,26,12,3);b(2,2,38,6,6,2,C);b(4,4,40,2,2,5,'#fff');b(4,4,45,1,1,7,C)}}
+  if(t==='farm'){if(e>3){b(1,1,0,8,4,2,'#d5eee9');b(1,2,2,8,2,1,'#fff');b(1,6,0,8,3,2,'#c9d94c')}else{b(1,1,0,8,2,2,'#dcc04a');b(1,4,0,8,2,2+v%2,'#b9c944');b(1,7,0,8,2,2,'#dcc04a')}}
+  if(t==='work'){
+    if(e===0){b(1,1,0,3,7,2,'#8f5f36');b(1,2,2,3,5,2,'#a87240');b(6,5,0,3,3,1,'#6e6873');b(7,6,1,1,1,3,'#ff8c2e')}
+    else if(e<3){b(1,1,0,8,8,5,'#8f8b98');gable(b,0,0,5,10,10,'#6b5a66');b(6,1,6,2,2,8,'#77727f');w(0,3,3,9,'#ff8c2e',3,3)}
+    else{b(0,1,0,10,8,8,e>4?'#aab4bd':'#a0523f');wins(0,1,10,9,0,7,4);b(0,1,8,10,3,3,'#6d6775');b(0,6,8,10,2,2,'#6d6775');b(7,2,10,2,2,9,'#c9c4bd');b(3,2,10,2,2,7,'#c9c4bd');b(7,2,17,2,2,2,C)}}
+  if(t==='barr'){
+    if(e<2){for(let p=0;p<10;p+=2){b(p,0,0,1,1,5,'#8a5a33');b(0,p,0,1,1,5,'#8a5a33')}b(3,3,0,5,5,4,'#a87240');b(2,2,4,7,7,2,C);flag(8,2,3)}
+    else if(e===2){b(0,0,0,10,10,7,'#98939d');b(2,2,7,6,6,3,'#aaa5ad');for(let p=0;p<10;p+=3){b(p,8,7,2,2,2,'#98939d');b(8,p,7,2,2,2,'#98939d')}w(0,4,5,10,'#3b2d3a',2,5);flag(5,5,10)}
+    else{b(0,1,0,10,8,5,'#6f7a4a');b(0,2,5,10,6,2,'#7f8b55');b(0,3,7,10,4,1,'#8d995f');w(0,2,4,9);w(0,7,4,9);w(1,4,4,10,'#3b2d3a',2,4);flag(8,2,6)}}
+  if(t==='fact'){b(0,0,0,10,10,7,'#7b8590');b(0,1,7,10,8,2,'#8f99a3');b(0,3,9,10,4,1,'#a3adb6');w(0,2,5,10,'#2c2833',6,4);w(0,2,6,10,C,6,1);w(1,3,5,10);w(1,6,5,10)}
+  if(t==='air'){b(0,0,0,10,10,1,'#4a4a58');for(let p=1;p<9;p+=2)px(10+p-5,62+((p+5)>>1)-1,1,1,'#fff');b(1,0,1,3,3,9,'#dfe8ee');b(0,0,10,4,4,3,'#5a9cc7');b(0,0,13,4,4,1,C)}
+  if(t==='silo'){b(0,0,0,10,10,2,'#8f8b98');b(2,2,2,6,6,1,'#ffd257');b(3,3,3,4,4,12,'#f3f0ea');b(3,3,9,4,4,2,C);b(4,4,15,2,2,4,'#d3413c')}
+  if(t==='temple'){if(e<3){b(0,0,0,10,10,3,'#e0d3b0');b(1,1,3,8,8,3,'#d3c49c');b(3,3,6,4,4,4,'#efe4c6');b(3,3,10,4,4,2,C);w(0,4,9,7,'#3b2d3a',2,3)}else{b(1,1,0,8,8,8,'#f0e6d2');gable(b,0,0,8,10,10,'#5d6f8a');b(3,3,8,4,4,12,'#f0e6d2');b(4,4,20,2,2,5,C);w(0,3,6,9);w(0,6,6,9);w(1,4,6,9)}}
+  if(t==='wall'){const c=e>3?'#a7adb5':e>1?'#a39da3':'#8a5a33';b(0,0,0,10,10,9,c);if(e>1){b(0,0,9,3,3,3,c);b(7,0,9,3,3,3,c);b(0,7,9,3,3,3,c);b(7,7,9,3,3,3,c)}else for(let p=1;p<10;p+=3){b(p,1,9,1,1,2,c);b(p,8,9,1,1,2,c)}w(0,4,7,10,C,2,3);w(1,4,7,10,C,2,3)}
+  if(t==='bunker'){b(0,0,0,10,10,3,'#8d9299');b(1,1,3,8,8,4,'#a7adb5');b(2,2,7,6,6,2,'#8d9299');w(0,2,6,9,'#1f1a2b',6,2);w(1,2,6,9,'#1f1a2b',6,2);b(3,3,9,4,4,1,C)}
+  if(t==='aa'){b(1,1,0,8,8,3,'#6f7a4a');b(3,3,3,4,4,4,'#5d673e');b(1,3,7,2,2,9,'#f3f0ea');b(4,3,7,2,2,9,'#f3f0ea');b(7,3,7,2,2,9,'#f3f0ea');b(1,3,16,2,2,2,'#d3413c');b(4,3,16,2,2,2,'#d3413c');b(7,3,16,2,2,2,'#d3413c');b(2,6,7,6,1,2,C)}
+  if(t==='shield'){b(1,1,0,8,8,4,'#c3ccd2');b(3,3,4,4,4,6,'#8d9299');b(2,2,10,6,6,2,C);b(4,4,12,2,2,3,'#7de3ff');g.beginPath();g.arc(10,56,13,Math.PI,0);g.ellipse(10,56,13,6.5,0,0,Math.PI);g.fillStyle='#7de3ff38';g.fill();g.strokeStyle='#aef0ff';g.lineWidth=.9;g.stroke()}
+  if(t==='mine'){for(const[x,y]of[[2,2],[6,3],[3,6],[7,7]]){b(x,y,0,2,2,1,'#3b3542');b(x+.5,y+.5,1,1,1,.6,'#ff5d4a')}}
+  if(t==='tower'){if(e<2){b(3,3,0,4,4,10,'#8a5a33');b(2,2,10,6,6,2,'#a87240');b(3,3,12,4,4,2,C)}else if(e<4){b(2,2,0,6,6,13,'#98939d');b(1,1,13,8,8,3,'#aaa5ad');w(0,4,9,8);w(1,5,9,8);flag(5,5,16,6)}else{b(1,1,0,8,8,4,'#8d9299');b(3,3,4,4,4,4,'#6f7a4a');b(4,6,7,1,5,1,'#2c2833');b(6,6,7,1,5,1,'#2c2833');b(3,3,8,4,4,1,C)}}
+})}
+/* people and animals, drawn facing right; feet at (12,20) in a 24 by 22 box */
+const FIG={vil:{},settler:{pack:1},spear:{w:'spear'},sword:{hat:'#d5dae1',w:'sword',shield:1},archer:{hat:'#3f8f4f',w:'bow'},knight:{hat:'#d5dae1',w:'spear',horse:1},musket:{hat:'#3a3350',w:'gun',tall:1},rifle:{hat:'#4e7d4a',w:'gun'},sniper:{hat:'#5d673e',w:'gun',pack:1},medic:{hat:'#ffffff',med:1},zombie:{skin:'#8fc275',body:'#6d6a7a',arms:1}};
+function art(k,C,flip,fr=0){return memo('a'+k+C+(flip?1:0)+fr,()=>{const big=k==='dragon',c=big?mk(44,34):mk(24,22),g=c.g;if(flip){g.translate(c.w,0);g.scale(-1,1)}
+  const S=(col,f,lw=.8)=>{g.beginPath();f();g.fillStyle=col;g.fill();if(lw){g.strokeStyle=INK;g.lineWidth=lw;g.stroke()}},L=(col,w,...p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.strokeStyle=col;g.lineWidth=w;g.stroke()},O=(x,y,a,b=a,r=0)=>()=>g.ellipse(x,y,a,b,r,0,7),B=(x,y,w,h,r)=>()=>g.roundRect(x,y,w,h,r);
+  if(k==='sheep'){L(INK,1,9,17,9,20);L(INK,1,14,17,14,20);S('#ffffff',O(11.5,14.5,5,3.6));S('#4a4055',O(17,13,2,1.8))}
+  else if(k==='wolf'){for(const x of[7,9,14,16])L('#5f5b6c',1.4,x,15,x+(fr?1:-.5),20);L('#5f5b6c',2,6,13,3,10);S('#7d798b',O(11.5,14,5.6,2.6));S('#7d798b',()=>{g.moveTo(15,13);g.lineTo(16,8.5);g.lineTo(18,10);g.lineTo(22,12.4);g.lineTo(18,14.6);g.closePath()})}
+  else if(k==='raft'){S('#a26b3f',()=>{g.moveTo(3,15);g.lineTo(21,15);g.quadraticCurveTo(19,20,16,20);g.lineTo(8,20);g.quadraticCurveTo(5,20,3,15);g.closePath()});L(INK,1,12,15,12,2);S('#fffaf0',()=>{g.moveTo(12.6,3);g.quadraticCurveTo(20,8,19,13);g.lineTo(12.6,13);g.closePath()});S(C,()=>{g.moveTo(11.4,4);g.lineTo(11.4,13);g.lineTo(5,13);g.closePath()})}
+  else if(big){L('#c93a32',3,14,19,7,21,2,17);S('#e8564a',O(21,19,8,4.2));S('#ffd257',O(21,21,6,1.9),0);L('#e8564a',4.5,27,17,33,12);S('#e8564a',O(35.5,11,4.6,2.8,.15));S(INK,O(35.5,10,.7),0);L('#ffd257',1.4,32,8.6,29.5,6);
+    S('#f4776a',()=>{if(fr){g.moveTo(25,17);g.lineTo(12,2);g.quadraticCurveTo(12,9,15,17)}else{g.moveTo(25,18);g.lineTo(10,31);g.quadraticCurveTo(11,24,15,18)}g.closePath()})}
+  else{const F=FIG[k]||{},y=F.horse?-4:0,sk=F.skin||'#f6c79c',s=fr?1.2:0;
+    if(F.horse){for(const x of[7,9,15,17])L('#7a4d2c',1.6,x,16,x+(fr?1:-.4),20.5);S('#a26b3f',O(12,15,6.4,2.9));S('#a26b3f',()=>{g.moveTo(15,14);g.lineTo(18.5,8);g.lineTo(22,11.4);g.lineTo(19,16);g.closePath()});S(C,B(9,12.4,6,3.4,1),.5)}
+    else{L(INK,2,10.6,15,10.6-s,20);L(INK,2,13.4,15,13.4+s,20)}
+    if(F.pack)S('#a26b3f',B(5.6,8.6,4,6,1.4));
+    S(F.body||C,B(8.6,8.4+y,6.8,7.4,2.2));S(sk,O(12.3,5.4+y,3));
+    if(F.hat){S(F.hat,()=>{g.arc(12.3,5+y,3.4,Math.PI,0);if(F.tall){g.lineTo(15,-.6+y);g.lineTo(9.6,-.6+y)}g.closePath()})}else if(!F.skin)S('#6b4530',()=>{g.arc(12.2,4.9+y,3.1,Math.PI*.95,Math.PI*1.9);g.closePath()},.5);
+    if(F.med){S('#ffffff',B(9.6,9.6+y,4.8,4.8,1),.5);g.fillStyle='#e2383d';g.fillRect(11.4,10.2+y,1.2,3.6);g.fillRect(10.2,11.4+y,3.6,1.2)}
+    if(F.w==='spear'){L('#8a5a33',1.1,17,18+y,17,2+y);S('#e6ebf0',()=>{g.moveTo(17,-1.4+y);g.lineTo(18.6,2.6+y);g.lineTo(15.4,2.6+y);g.closePath()},.5)}
+    if(F.w==='sword'){L(INK,2.6,16.6,12,20,4);L('#f2f5f8',1.5,16.6,12,20,4);L('#e0b040',1.4,15.6,11,18.4,12.2)}
+    if(F.w==='bow'){g.beginPath();g.arc(15,11,5,-1.15,1.15);g.strokeStyle='#8a5a33';g.lineWidth=1.4;g.stroke();L('#ffffff',.5,17,6.4,17,15.6)}
+    if(F.w==='gun'){L(INK,1.9,12,12.6,21.6,10.4);L('#a26b3f',1.9,11,13,14,12.2)}
+    if(F.shield)S('#e9eef3',B(6.4,9.6,3.6,5.4,1.6));if(F.arms){L(sk,1.8,13,10.4,18.4,9.4);L(sk,1.8,13,12.4,18,12)}
+    else if(F.w)S(sk,O(16,11.6+y,1.1),.4)}
+  return c})}
+/* tool icons on a 24 grid: [path, fill, stroke, stroke width] */
+const IC={look:[['M9 21l-5-7q-1-2 1-2l3 2V5q0-2 1.5-2T11 5v5q0-1.500 1.500-1.500T14 10q0-1.200 1.500-1.200T17 10.500q0-1 1.500-1T20 11v5q0 5-4 5z','#fff3d6']],
+ raise:[['M12 2l6 7h-4v6h-4V9H6z','#fff3d6'],['M2 17h20v5H2z','#7cc653']],lower:[['M12 15l6-7h-4V2h-4v6H6z','#fff3d6'],['M2 15h5l2 4h6l2-4h5v7H2z','#7cc653']],
+ water:[['M12 2q8 9 8 13a8 7 0 0 1-16 0q0-4 8-13z','#4db8e6'],['M8 15q0 4 4 4.500','none','#e6f8ff',1.8]],
+ bolt:[['M14 1L4 13h6l-3 10L20 9h-7z','#ffd84f']],fire:[['M12 1q1 5 5 8 4 4 2 9-2 5-7 5t-7-5q-2-5 3-9 0 3 2 4 3-5 2-12z','#ff6b3d'],['M12 12q4 4 3 7-1 3-3 3t-3-3q-1-3 3-7z','#ffd84f']],
+ bomb:[['M10 9m-0 0a7 7 0 1 0 .01 0z','#8478a8'],['M14 9q2-5 6-5','none','#d8b27a',2],['M20 1l1 2 2 1-2 1-1 2-1-2-2-1 2-1z','#ffd84f']],
+ meteor:[['M22 1L9 9l6 6z','#ffb13d'],['M9 8a6.500 6.500 0 1 0 .01 0z','#8d6e63'],['M7 13a1.500 1.500 0 1 0 .01 0z','#6b5049']],
+ nuke:[['M9 13h6l2 9H7z','#ff8c3d'],['M12 1q9 0 10 7 0 5-6 5H8q-6 0-6-5 1-7 10-7z','#ff6b3d'],['M12 4q5 0 6 4H6q1-4 6-4z','#ffd84f']],
+ tornado:[['M3 3h18M5 8h14M8 13h9M10 17h5M11 21h2','none','#dfe4ee',3]],
+ volcano:[['M9 8h6l8 14H1z','#7d6a72'],['M9 8h6l1.500 4-2 3-2-2-2 3-2-4z','#ff6b3d'],['M12 6V2M8 5L6 2M16 5l2-3','none','#ffb13d',2]],
+ quake:[['M1 6h10l-2 6 4 3-2 7H1zM14 6h9v16h-9l2-7-4-3z','#a3724a'],['M1 4h10v4H1zM14 4h9v4h-9z','#7cc653']],
+ plague:[['M12 2a9 8 0 0 1 6 14v5H6v-5a9 8 0 0 1 6-14z','#f3efe4'],['M8.500 8a2.200 2.200 0 1 0 .01 0zM15.500 8a2.200 2.200 0 1 0 .01 0zM12 13l1.500 3h-3z','#443a5c']],
+ clear:[['M5 5l14 14M19 5L5 19','none','#ff6b5c',5]],
+ bless:[['M12 8l2.800 5 5.700 1-4 4 .8 5.500-5.300-2.500-5.300 2.500.8-5.500-4-4 5.700-1z','#ffd84f'],['M12 2a7 2.500 0 1 0 .01 0z','none','#fff3b8',1.8]],
+ era:[['M12 1l8 9h-5v6H9v-6H4z','#5cc3ea'],['M8 18h8v4H8z','#5cc3ea']],
+ rain:[['M7 14a5 5 0 0 1 0-9 6 5 0 0 1 11 1 4 4 0 0 1 0 8z','#e6edf5'],['M7 17l-1.500 4M12 17l-1.500 4M17 17l-1.500 4','none','#5cc3ea',2]]};
+/* machines: voxel boxes [along,across,z,length,width,height,colour] */
+const MOD={tank:[[-6,-4,0,12,2,3,'#33303c'],[-6,2,0,12,2,3,'#33303c'],[-6,-3,2,12,6,3,'#6f7a4a'],[-3,-2,5,6,4,3,'C'],[3,0,6,7,1,1,'#33303c']],
+ cannon:[[-3,-3,0,4,1,4,'#8a5a33'],[-3,2,0,4,1,4,'#8a5a33'],[-4,-1,2,9,2,2,'#4a4658'],[-3,-1,4,2,2,1,'C']],
+ heli:[[-3,-2,1,7,4,5,'#6f7a4a'],[2,-2,2,2,4,3,'#9fe0ff'],[-9,0,4,6,1,1,'#5d673e'],[-10,0,4,2,1,4,'C'],[-2,-2,5,3,4,1,'C'],[-1,0,6,1,1,2,'#33303c']],
+ jet:[[-6,-1,2,12,2,2,'#aab4bd'],[6,0,2,3,1,1,'#dfe8ee'],[-3,-7,2,4,14,1,'#8d97a1'],[1,-1,4,3,2,1,'#5a9cc7'],[-7,-3,2,2,6,1,'#8d97a1'],[-7,0,3,3,1,4,'C']],
+ bomber:[[-8,-2,2,16,4,3,'#3d3a48'],[-4,-11,3,5,22,1,'#4a4658'],[4,-1,5,3,2,1,'#ffd257'],[-9,-4,3,2,8,1,'#4a4658'],[-9,0,4,3,1,5,'C'],[-2,-1,0,5,2,2,'#ffd84f']],
+ ship:[[-10,-3,0,20,6,3,'#7b8590'],[-8,-3,3,16,6,1,'#a3adb6'],[-3,-2,4,6,4,4,'#c9ced6'],[-1,-1,8,2,2,4,'C'],[5,-1,4,3,2,2,'#5d6570'],[8,0,5,4,1,1,'#33303c']],
+ cata:[[-5,-4,0,10,2,3,'#8a5a33'],[-5,2,0,10,2,3,'#8a5a33'],[-3,-1,3,6,2,2,'#a87240'],[-5,-1,5,2,2,7,'#8a5a33'],[-6,-2,12,3,4,2,'C']],
+ mlrs:[[-7,-4,0,14,8,3,'#33303c'],[3,-3,3,4,6,5,'#6f7a4a'],[5,-3,5,2,6,2,'#9fe0ff'],[-7,-4,3,9,8,2,'#5d673e'],[-6,-3,6,8,6,5,'#7f8b55'],[-6,-3,11,8,6,1,'C']],
+ mech:[[-3,-5,0,5,3,8,'#4a4658'],[-3,2,0,5,3,8,'#4a4658'],[-4,-5,8,8,10,3,'#7b8590'],[-3,-4,11,6,8,8,'C'],[2,-2,14,2,4,3,'#9fe0ff'],[-1,-8,13,8,3,3,'#5d6570'],[-1,5,13,8,3,3,'#5d6570'],[-2,-2,19,4,4,3,'#aab4bd']],
+ drone:[[-2,-2,1,4,4,2,'C'],[-5,-5,3,3,3,1,'#5d6570'],[2,-5,3,3,3,1,'#5d6570'],[-5,2,3,3,3,1,'#5d6570'],[2,2,3,3,3,1,'#5d6570']],
+ para:[[-9,-2,1,17,5,5,'#7f8b55'],[-3,-12,5,5,24,1,'#6f7a4a'],[-10,-5,5,3,11,1,'#6f7a4a'],[-10,0,6,3,1,5,'C'],[6,-1,5,2,3,2,'#9fe0ff']],
+ sub:[[-9,-2,-1,18,4,2,'#3b4454'],[-2,-1,1,5,2,3,'#4d5868'],[0,0,4,1,1,3,'C']],
+ carrier:[[-14,-4,0,28,8,4,'#5d6570'],[-15,-5,4,30,10,1,'#4a4a58'],[-12,0,5,22,1,0.2,'#fff3d6'],[0,-5,5,6,3,6,'#aab4bd'],[2,-4,11,2,1,4,'C'],[-10,1,5,4,3,1,'#dfe8ee'],[5,1,5,4,3,1,'#dfe8ee']],
+ car:[[-3,-2,0,6,3,2,'C'],[-2,-2,2,3,3,1,'#9fe0ff']]};
+function mach(k,C,d){return memo('m'+k+C+d,()=>{const c=mk(44,44),g=c.g;
+  MOD[k].map(([a,b,z,l,w,h,col])=>d===0?[a,b,z,l,w,h,col]:d===1?[b,a,z,w,l,h,col]:d===2?[-a-l,b,z,l,w,h,col]:[b,-a-l,z,w,l,h,col])
+   .sort((p,q)=>(p[0]+p[1]+(p[3]+p[4])/2+p[2]*1.5)-(q[0]+q[1]+(q[3]+q[4])/2+q[2]*1.5))
+   .forEach(([x,y,z,l,w,h,col],n)=>{col=C==='burnt'?['#4d4654','#625968','#3b3542'][n%3]:col==='C'?C:col;vox(g,22,28,x,y,z,l,w,h,shade(col,1.15),shade(col,.92),shade(col,.68))});return c})}
+
+/* ---------- tiles ----------
+   Zoomed in, visible tiles are drawn straight to the screen. Zoomed right out, each diagonal is kept in its own canvas. */
+let TC=new Array(N*N).fill(null);
+function tileOf(i){let t=TC[i];if(t)return t;const x=i%N,y=i/N|0,z=gz(i),zr=x<N-1?gz(i+1):-26,zl=y<N-1?gz(i+N):-26,dz=Math.max(0,z-Math.min(zr,zl)),v=(x*7+y*13)%5,b=BL[i];
+  t={z,dz,t:terr(wet(i)?0:B[i],v,dz,wet(i)?H[i]:-1),o:b?bldSpr(b.t,b.e,b.v,civs[cityOf(b).civ].col,i):O[i]&&!wet(i)?objSpr(O[i],v%2):null,b:!!b,e:0};
+  if(laws.border&&OW[i]){const o=OW[i],n=(a,c)=>inb(a,c)&&OW[I(a,c)]===o;t.c=edgeCol(o-1);t.e=(n(x-1,y)?0:1)|(n(x,y-1)?0:2)|(n(x,y+1)?0:4)|(n(x+1,y)?0:8)}
+  return TC[i]=t}
+function putTile(g,t,X,Y){blit(g,t.t,X,Y);
+  if(t.e){g.beginPath();if(t.e&1){g.moveTo(X+1,Y+5);g.lineTo(X+10,Y+.6)}if(t.e&2){g.moveTo(X+10,Y+.6);g.lineTo(X+19,Y+5)}if(t.e&4){g.moveTo(X+1,Y+5);g.lineTo(X+10,Y+9.4)}if(t.e&8){g.moveTo(X+10,Y+9.4);g.lineTo(X+19,Y+5)}g.strokeStyle=t.c;g.lineWidth=1.1;g.stroke()}
+  if(t.o)blit(g,t.o,X,Y-62)}
+/* zoomed out, the land is kept in 16 by 16 tile pictures that are redrawn only when something on them changes */
+const chunks=new Map();
+function drawFar(){const s=zoom<1?.5:1,t0=performance.now();let n=0;
+  for(let cy=0;cy<CN;cy++)for(let cx=0;cx<CN;cx++){const id=cy*CN+cx,left=(cx*16-cy*16-16)*10,top=(cx+cy)*80-TOPM,x=left+oX,y=top+oY;if(x>W||y>HH||x+320<0||y+324<0)continue;
+    let c=chunks.get(id);const fresh=!c||c.s!==s;if((fresh||DC[id])&&(performance.now()-t0<(fresh?26:9)||n<1)){n++;DC[id]=0;if(fresh){c={s,c:c?c.c:document.createElement('canvas')};c.c.width=324*s;c.c.height=324*s;chunks.set(id,c)}
+      const g=c.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.c.width,c.c.height);g.setTransform(s,0,0,s,2*s,0);
+      for(let b=0;b<16;b++)for(let a=0;a<16;a++){const X=cx*16+a,Y=cy*16+b;if(X>=N||Y>=N)continue;const t=tileOf(I(X,Y));const px=(X-Y)*10-10-left,py=(X+Y)*5-t.z-top,ow=OW[I(X,Y)];putTile(g,t,px,py);if(s<1&&ow&&laws.border&&!t.b){g.globalAlpha=t.o?.3:.55;poly(g,[px+10,py,px+20,py+5,px+10,py+10,px,py+5],edgeCol(ow-1),.5);g.globalAlpha=1}}}
+    if(c){c.u=t0;vg.drawImage(c.c,x-2,y,324,324)}}
+  if(chunks.size>170)for(const[k,c]of chunks)if(t0-c.u>3000)chunks.delete(k)}
+function redrawAll(){TC.fill(null);DC.fill(1)}
+
+/* ---------- making worlds ---------- */
+const SY=['al','bra','cor','dun','el','fen','gar','hol','is','jor','kel','lum','mor','nor','ost','per','quil','rav','sol','tar','ul','ven','wyn','yr','zan'],SE=['dor','mark','ia','heim','stad','vale','mere','wick','ora','una','gard','os'];
+const cap=s=>s[0].toUpperCase()+s.slice(1),nameC=()=>cap(pick(SY)+pick(SE)),nameT=()=>cap(pick(SY)+pick(['ton','by','ford','port','holm','burg','field','haven','rock','bridge']));
+const COL=['#e2483d','#3b7ddd','#f2b632','#9b59c9','#2fb5a0','#ff8fb0','#f27a2e','#e9e4f0','#4fae4a','#2f4f9e','#9c2f45','#b5d33d','#a06a3c','#6cc6f0','#7c8a35','#b9a0ee','#1f7a78','#d63f9a','#d9b98a','#8a8f9c','#ff8a66','#2c7a46','#5a48c8','#9be3b5'];
+function noise(seed){const p=[];const r=rnd(seed);for(let i=0;i<4096;i++)p.push(r());const v=(x,y)=>p[((x&63)+(y&63)*64)],s=t=>t*t*(3-2*t);
+  const n=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=s(x-a),w=s(y-b);return (v(a,b)*(1-u)+v(a+1,b)*u)*(1-w)+(v(a,b+1)*(1-u)+v(a+1,b+1)*u)*w};
+  return(x,y,o=4)=>{let t=0,a=.5,f=1,m=0;while(o--){t+=n(x*f,y*f)*a;m+=a;a*=.5;f*=2}return t/m}}
+function natural(x,y,h,nm,nt){const lat=nt(x/16,y/16,2)*.5+y/N*.55;return h>=12?SNOW:h>=10?ROCK:h===SEA&&lat>.22?SAND:lat<.3?SNOW:lat>.72&&nm(x/11,y/11,2)<.52?DRY:GRASS}
+function blank(){H=new Uint8Array(N*N);B=new Uint8Array(N*N);O=new Uint8Array(N*N);OW=new Uint8Array(N*N);BL=new Array(N*N).fill(null);civs=[];cities=[];units=[];rel={};time=0;history=[];asks=[];fights=[];dead=[];rings=[];floats=[];fight=null;blocs=[];CM.clear();shots=[];parts=[];storms=[];fires=new Map();ver++;selCiv=openCiv=-1;fields.clear()}
+/* ---------- Earth ----------
+   Hand-drawn coastlines, as longitude,latitude pairs. Close enough to recognise and to play on, not for navigation. */
+const LAND=`-168,65 -165,62 -162,59 -157,58 -162,55 -152,58 -150,61 -145,60 -138,59 -133,55 -128,51 -123,48 -124,43 -122,37 -118,34 -115,30 -110,23 -112,28 -114,31.500 -110,28 -106,23 -105,20 -100,17 -95,16 -92,14 -87,13 -85,10 -82,8 -79,8 -77,8 -79,9.500 -83,10 -83,15 -88,16 -87,21 -90,21 -91,18.500 -95,18.500 -97,22 -97,27 -94,29.500 -89,29.500 -84,30 -82,27 -81,25 -80,27 -81,31 -76,35 -74,40 -70,42 -67,44.500 -61,46 -65,48.500 -60,50 -56,52 -60,56 -64,60 -70,61 -74,62 -78,62 -77,57 -79,54 -80,51 -82,53 -83,55 -90,57 -94,59 -94,63 -88,66 -85,69 -95,69 -105,68 -115,68 -125,70 -135,69 -142,70 -157,71 -166,68|-62,66 -68,63 -74,65 -80,70 -88,73 -78,74 -68,70|-117,71 -105,69 -102,72 -110,73|-45,60 -52,65 -54,70 -60,76 -50,80 -22,80 -20,76 -22,70 -32,68 -40,65|-59,48 -53,47 -55,51|-85,22 -80,23 -75,20 -78,20|-74,19.500 -69,19 -71,17.800|-77,8 -72,12 -62,10.500 -52,5 -50,0 -44,-2.500 -35,-6 -39,-13 -40,-20 -48,-26 -53,-33 -57,-35 -57,-38 -62,-39 -65,-43 -66,-48 -69,-52 -66,-55 -72,-54 -75,-50 -73,-42 -73,-37 -71,-30 -70,-18 -76,-14 -81,-6 -80,-2 -80,1 -77,4|-6,35.500 -2,35 10,37 11,34 19,30.500 20,32.500 25,31.500 32,31 34.500,31.300 34.500,28 33,28 37,21 39,16 43,11.500 51,11.500 48,5 42,-1 39,-6 41,-15 35,-20 35,-24 32,-29 27,-34 19,-34.500 15,-27 12,-17 14,-10 12,-5 9,0 9,4 4,6.500 -4,5 -8,4.500 -13,9 -17,14.500 -16,20 -13,27 -10,31|49,-12 50,-16 47,-25 44,-24 44,-17|-9,37 -9,43 -2,43.500 -1,46 -4,48.500 2,51 5,53 8,54 8,57 10.500,57.500 11,54 14,54 19,54.500 21,57 24,57.500 24,59.300 30,60 25,60.300 21.500,61 22,63 25,65.500 22,66 17,62 17,60 16,57 14,55.500 11,59 8,58 5,60 6,62.500 12,66 16,69 25,71 31,70 41,67 44,68 54,68.500 60,69 68,68.500 68,73 73,72 80,73 90,75.500 104,77.500 113,74 128,73 140,72.500 160,70 170,69.500 180,69 189,66 180,65 178,62.500 170,60 164,59.500 162,56 157,51 155.500,56 160,61 155,59.500 143,59.300 135,55 141,53 140,48 135,44 131,43 128,40 129,36 126,34.500 126,38 125,40 121,40 118,39 122,37 119,35 122,31 120,26 114,22.500 108,21.500 106,18.500 109,13 106,9 105,10.500 102,12.500 100,13.500 99.500,9.500 103,5 104,1.300 101,3 98.500,8 98,16 94,16 94,19 91,22.500 87,21.500 80,15.500 80,11 77.500,8 73,17 72.500,21 70,21 67,25 57,25.500 56,27 50,30 48,30 50,27 51,25 56,26 59,22.500 55,17.500 45,12.800 43,13 39,21 35,28 34.300,31 36,36 31,36.500 27,37 26.500,40 30,41.300 36,41.500 41,41.300 38,45 39,47 35,46 33.500,44.500 32,46.500 29,45 28,42 26,40.800 23,40.300 24,38 22.500,36.500 20,39.500 19.500,42 14,45 12.500,45 14,42.500 18.500,40 16,38 15.500,40 11,42.500 9,44.200 4,43.300 3,42 0,39.500 -1,37.500 -5.500,36|-5.500,50 1,51 1.500,53 -1.500,55 -2,57.500 -5,58.500 -5.500,56 -3,54 -4.500,52|-10,52 -6,52.200 -6,54.500 -9,54.500|-24,65.500 -22,64 -18,63.400 -14,65 -17,66.400|130,31.500 132,34 136,33.700 140,35 142,39.500 141,41.300 139.500,38.500 136,36.500 131,34.500 129.700,33|140,41.700 145,43.300 142,45.400|142,46 143,54 142,50|120,23 121.500,25.300 121,22|80,9.500 82,7 80.500,6|120,18.500 122,18 124,13 121,13.500 120,16|122,8 125.500,9.800 126,6 123.500,7|95,5.500 100,2 106,-3 105.500,-6 101,-3|105.500,-6.300 114,-7.300 114.500,-8.600 106,-7.500|109,1.500 113,3.500 117,7 119,5 117.500,1 116,-4 110,-3|119.500,-5 120,1 125,1.500 121,-1 122.500,-5|131,-1 135,-3 141,-2.600 147,-6 150.500,-10.500 143,-9 138,-8 133,-4|114,-22 114,-26 115,-34.500 124,-33 131,-31.500 135,-34.800 138,-35 141,-38.500 146,-39 150,-37.500 153,-31 153,-25.500 146,-19 145.500,-15 142.500,-11 141.500,-13 140.500,-17.500 136,-15.500 137,-12 131,-11.500 128,-15 122,-17.500|145,-41 148,-41 147,-43.500|173,-35 178,-38 175,-41.500 174.500,-38.500|173,-41 174,-42 171,-44 168,-46.500 167,-45.500|12.500,38 15.500,38 15,36.700|8.300,39 9.700,39 9.500,41.500|32.500,34.700 34.500,35.500 33,35.300|52,71 56,71 68,76.500 60,76`;
+const LAKES='47,45 53,46 54,41 54,37 49,37.500 50,41|-91,47 -85,48 -83,46 -87,45.800|-87.500,42 -86,45 -82,45 -82.500,43 -86,42';
+/* name | map colour | flag pattern | flag colours | capital city | places (first is the capital) */
+const NATIONS=`United States|b|s|#b22234,#fff,#3c3b6e|Washington|-77,39 -87,33 -95,40 -98,31 -108,40 -119,37 -120,46 -150,64
+Canada|a|v|#d52b1e,#fff,#d52b1e|Ottawa|-76,46 -70,51 -95,54 -114,55 -122,57 -105,63 -130,64 -72,66 -110,71
+Mexico|v|v|#006847,#fff,#ce1126|Mexico City|-99,20 -106,27 -112,29 -90,19
+Cuba|n|s|#002a8f,#fff,#cf142b|Havana|-81,22.700 -77,20.700
+Guatemala|x|v|#4997d0,#fff,#4997d0|Guatemala City|-90,15
+Panama|p|x|#fff,#d21034,#005293|Panama City|-81,8.700 -84,10.500
+Colombia|c|h|#fcd116,#003893,#ce1126|Bogota|-74,5 -72,2
+Venezuela|k|h|#fcd116,#00247d,#cf142b|Caracas|-67,9.500 -64,7
+Peru|a|v|#d91023,#fff,#d91023|Lima|-76.500,-12 -74,-6 -72,-15
+Brazil|i|o|#009b3a,#fedf00,#002776|Brasilia|-48,-16 -60,-4 -43,-7 -52,-26 -56,-13 -68,-8 -50,-3 -40,-9
+Bolivia|m|h|#d52b1e,#f9e300,#007934|La Paz|-67,-17 -62,-18
+Chile|w|h|#0039a6,#fff,#d52b1e|Santiago|-71,-33.500 -70.500,-24 -73,-42 -73.500,-50
+Argentina|n|h|#74acdf,#fff,#74acdf|Buenos Aires|-59,-34.500 -65,-27 -67,-38 -68,-46 -69,-51
+Uruguay|x|s|#fff,#0038a8,#fcd116|Montevideo|-56,-33.500
+Paraguay|u|h|#d52b1e,#fff,#0038a8|Asuncion|-58,-24
+Greenland|h|o|#fff,#d00c33,#fff|Nuuk|-50,65 -40,73 -30,70 -50,77
+Iceland|j|x|#02529c,#dc1e35,#fff|Reykjavik|-20,64.500
+Ireland|i|v|#169b62,#fff,#ff883e|Dublin|-7.500,53.300
+United Kingdom|k|x|#012169,#c8102e,#fff|London|-1,52 -3,55 -4,57.500
+Portugal|v|v|#046a38,#da291c,#da291c|Lisbon|-8.300,39
+Spain|c|h|#aa151b,#f1bf00,#aa151b|Madrid|-3.700,40.400 -5.500,37.700 -1,41.700 -6,42.500
+France|b|v|#0055a4,#fff,#ef4135|Paris|2.300,48.700 0,45 4.500,45.500 -2,48
+Belgium|o|v|#000,#fae042,#ed2939|Brussels|4.500,50.700
+Netherlands|g|h|#ae1c28,#fff,#21468b|Amsterdam|5.300,52.400
+Germany|t|h|#000,#d00,#ffce00|Berlin|13,52.400 9,52 9,49.500 11.500,48.700
+Switzerland|a|x|#d52b1e,#fff,#fff|Bern|8,46.800
+Italy|i|v|#009246,#fff,#ce2b37|Rome|12.500,42 10,44.800 16,40.500 14.500,37.500 9,40
+Austria|r|h|#ed2939,#fff,#ed2939|Vienna|15.500,47.700
+Czechia|p|h|#fff,#11457e,#d7141a|Prague|15,49.900
+Denmark|k|x|#c60c30,#fff,#fff|Copenhagen|9.500,56
+Norway|r|x|#ba0c2f,#00205b,#fff|Oslo|9.500,60.500 11,63.500 16,67.500 25,70
+Sweden|c|x|#006aa7,#fecc00,#fecc00|Stockholm|16,59.500 14,57 15,63 20,66.500
+Finland|h|x|#fff,#003580,#003580|Helsinki|25,61.500 27,65 27,68
+Poland|f|h|#fff,#fff,#dc143c|Warsaw|20.500,52 17,52.500
+Lithuania|l|h|#fdb913,#006a44,#c1272d|Vilnius|24.500,55.500 25,58
+Belarus|v|h|#c8313e,#c8313e,#4aa657|Minsk|28,53.500
+Ukraine|c|h|#005bbb,#005bbb,#ffd500|Kyiv|31,49.700 25,49.500 36,48.700 34,46.500
+Romania|w|v|#002b7f,#fcd116,#ce1126|Bucharest|25.500,45.300 23.500,47
+Hungary|l|h|#cd2a3e,#fff,#436f4d|Budapest|19.300,47.200
+Serbia|j|h|#c6363c,#0c4076,#fff|Belgrade|20.500,44 17.500,44.500
+Bulgaria|e|h|#fff,#00966e,#d62612|Sofia|25,42.700
+Greece|n|s|#0d5eaf,#fff,#0d5eaf|Athens|22.500,39 23,37.700
+Turkey|a|o|#e30a17,#fff,#fff|Ankara|33,39.500 28.500,39 40,39.500
+Russia|v|h|#fff,#0039a6,#d52b1e|Moscow|37.500,55.700 42,48 50,54 60,57 45,62 70,61 83,56 95,60 105,55 90,68 110,65 130,63 125,70 118,54 134,50 150,65 160,56 170,65 142,50
+Georgia|h|x|#fff,#f00,#f00|Tbilisi|44,42
+Kazakhstan|n|o|#00afca,#fec50c,#fec50c|Astana|71,50.500 55,48 77,46 63,47
+Uzbekistan|e|h|#0099b5,#fff,#1eb53a|Tashkent|66,41 60,40
+Mongolia|m|v|#c4272f,#015197,#c4272f|Ulaanbaatar|106,47 96,47.500
+China|a|o|#de2910,#ffde00,#ffde00|Beijing|116,39.500 104,31 113,29 112,24 118,33 100,38 87,42 90,32 125,45 98,28
+Taiwan|w|o|#fe0000,#000095,#fff|Taipei|121,24
+North Korea|k|h|#024fa2,#ed1c27,#024fa2|Pyongyang|126.500,40
+South Korea|h|o|#fff,#cd2e3a,#0047a0|Seoul|127.500,36.500
+Japan|f|o|#fff,#bc002d,#bc002d|Tokyo|139,36 133,34.500 131,32.500 143,43.300
+Vietnam|r|o|#da251d,#ffff00,#ff0|Hanoi|105.500,20.500 107.500,14
+Thailand|w|h|#a51931,#fff,#2d2a4a|Bangkok|100.500,15 102,17
+Myanmar|c|h|#fecb00,#34b233,#ea2839|Yangon|96,19 97,24
+Malaysia|j|s|#cc0001,#fff,#010066|Kuala Lumpur|102,4 114,3.500
+Indonesia|u|h|#ce1126,#ce1126,#fff|Jakarta|107,-7 101,-1 113,-2 121,-3 137,-4.500 112,-7.700
+Philippines|b|h|#0038a8,#0038a8,#ce1126|Manila|121.500,16 125,8
+Papua New Guinea|k|d|#ce1126,#000,#fcd116|Port Moresby|146,-7.500
+Australia|c|p|#00008b,#fff,#fff|Canberra|148,-34 144,-37 148,-24 134,-25 122,-28 133,-14 117,-32 142,-18 146.500,-42.200
+New Zealand|x|p|#00247d,#cc142b,#fff|Wellington|175.500,-39.500 171,-43.500
+India|g|h|#ff9933,#fff,#138808|Delhi|77,28 73,24 78,20 77,14 84,23 93,26
+Pakistan|q|v|#fff,#01411c,#01411c|Islamabad|72,33 67,28
+Bangladesh|v|o|#006a4e,#f42a41,#f42a41|Dhaka|90,24
+Sri Lanka|m|v|#ffbe29,#8d153a,#8d153a|Colombo|80.800,7.500
+Afghanistan|o|v|#000,#d32011,#007a36|Kabul|67,34
+Iran|l|h|#239f40,#fff,#da0000|Tehran|52,35 57,31 50,32
+Iraq|m|h|#ce1126,#fff,#000|Baghdad|44,33
+Syria|p|h|#ce1126,#fff,#000|Damascus|38,35
+Israel|h|s|#fff,#0038b8,#fff|Jerusalem|35,31.800
+Saudi Arabia|i|p|#006c35,#fff,#fff|Riyadh|46,24.500 41,26 50,21
+Yemen|k|h|#ce1126,#fff,#000|Sanaa|46,15.500
+Oman|u|h|#fff,#db161b,#008000|Muscat|57,21.500
+Egypt|c|h|#ce1126,#fff,#000|Cairo|31,29.500 30,25
+Libya|x|h|#e70013,#000,#239e46|Tripoli|14,31 20,27
+Algeria|i|v|#006233,#fff,#fff|Algiers|3,35.500 3,29 2,23.500
+Morocco|a|o|#c1272d,#006233,#006233|Rabat|-6.500,33 -11,27
+Tunisia|f|o|#e70013,#fff,#fff|Tunis|9.700,35.500
+Mauritania|l|h|#006233,#ffc400,#006233|Nouakchott|-14,19
+Mali|o|v|#14b53a,#fcd116,#ce1126|Bamako|-7,13.500 -2,18
+Niger|g|h|#e05206,#fff,#0db02b|Niamey|8,16
+Chad|w|v|#002664,#fecb00,#c60c30|N'Djamena|18,14
+Sudan|m|h|#d21034,#fff,#000|Khartoum|31,16 29,11
+Senegal|e|v|#00853f,#fdef42,#e31b23|Dakar|-14.500,13
+Ivory Coast|g|v|#f77f00,#fff,#009e60|Abidjan|-6,8
+Ghana|d|h|#ce1126,#fcd116,#006b3f|Accra|-0.500,8
+Nigeria|v|v|#008751,#fff,#008751|Abuja|7.500,9
+Cameroon|l|v|#007a5e,#ce1126,#fcd116|Yaounde|12.500,5
+Central Africa|p|h|#003082,#fff,#289728|Bangui|20,7
+Ethiopia|c|h|#078930,#fcdd09,#da121a|Addis Ababa|39,9
+Somalia|n|o|#4189dd,#fff,#fff|Mogadishu|46,5 48,9
+Kenya|k|h|#000,#bb0000,#006600|Nairobi|37.500,0
+DR Congo|b|d|#007fff,#f7d618,#ce1021|Kinshasa|17,-4 24,-2 26,-9
+Gabon|x|h|#009e60,#fcd116,#3a75c4|Libreville|12,-1
+Tanzania|i|d|#1eb53a,#000,#00a3dd|Dodoma|35,-6
+Angola|a|h|#cc092f,#cc092f,#000|Luanda|16,-11
+Zambia|u|p|#198a00,#ef7d00,#000|Lusaka|28,-14
+Mozambique|e|h|#009739,#000,#fcd116|Maputo|36,-16 33,-23
+Zimbabwe|l|h|#006400,#ffd200,#d40000|Harare|30,-19
+Namibia|s|d|#003580,#fff,#009543|Windhoek|17,-22
+Botswana|n|h|#75aadb,#000,#75aadb|Gaborone|24,-22.500
+South Africa|q|h|#e03c31,#007749,#001489|Pretoria|27,-27 21,-32
+Madagascar|r|v|#fff,#fc3d32,#007e3a|Antananarivo|47,-19`.split('\n').map((l,i)=>{const[name,k,pat,fg,cap,p]=l.split('|');return{i,name,k,pat,fg:fg.split(','),cap,pts:p.split(' ').map(q=>q.split(',').map(Number))}});
+const RANGES=[[3.5,7,'73,36 80,31 88,28 95,28'],[6,5,'80,34 90,34 98,33'],[2.5,7,'-72,5 -78,-2 -77,-9 -70,-16 -68,-24 -70,-34 -72,-46'],[4,5,'-135,60 -122,53 -115,47 -108,40 -106,34 -103,24'],[2,5,'-121,48 -119,37'],[1.8,5,'6,45 11,46.7 14,47'],[1.5,3,'0,42.5 -2,43'],[2,3,'60,66 59,55 58,51'],[2,4,'-6,32 2,35'],[2,5,'42,43 48,41'],[3,3,'38,12 38,6 36,-2 34,-9'],[1.8,3,'148,-37 152,-29 146,-20'],[2.2,3,'8,60 14,65 19,68.5'],[3,4,'44,38 50,34 57,30'],[2,4,'137,36.5 139,36'],[3,4,'88,49 98,51 108,54'],[3,3,'130,66 140,65 146,62'],[2,3,'-81,36 -74,43'],[2,4,'169,-44 171,-43'],[2,3,'28,-30 30,-28'],[2,4,'138,-4.5 145,-6'],[3,4,'75,42 82,43'],[2,2,'24,46 22,43 20,42'],[3,4,'-40,72 -40,68']].map(([w,h,s])=>[w,h,s.split(' ').map(q=>q.split(',').map(Number))]);
+const DESERTS=[[10,23,26,8],[47,23,10,8],[60,30,9,5],[72,27,4,4],[100,42,10,4],[84,39,7,3],[62,42,8,4],[133,-25,13,7],[21,-23,6,5],[-113,33,6,5],[-70,-23,2.5,6],[-68,-44,3,7],[45,8,5,5]],JUNGLES=[[-62,-4,14,9],[22,0,9,6],[108,2,16,10],[100,18,8,7],[-86,14,6,4],[143,-6,8,4],[8,6,8,2],[-50,-15,6,6]];
+/* the round world is stretched so that crowded places such as Europe get more room */
+const PROJ={earth:{A:.58,B:.42,lon:[[-170,.5],[-130,.95],[-30,.5],[-12,1.75],[42,1],[150,.6],[190,0]],lat:[[78,.6],[62,1.5],[34,.9],[-35,.7],[-56,0]]},europe:{A:.56,B:.44,lon:[[-13,1],[47,0]],lat:[[71,.8],[60,1.2],[33.500,0]]}};
+for(const k in PROJ)for(const ax of['lon','lat']){let t=0;const a=PROJ[k][ax],o=a.map((p,i)=>{const r=[p[0],t];if(a[i+1])t+=Math.abs(a[i+1][0]-p[0])*p[1];return r});PROJ[k][ax]=o.map(p=>[p[0],p[1]/t])}
+function pw(a,v,f){for(let i=1;i<a.length;i++){const p=a[i-1],q=a[i];if((q[f]>p[f]?v<=q[f]:v>=q[f])||i===a.length-1)return p[1-f]+(v-p[f])/(q[f]-p[f])*(q[1-f]-p[1-f])}}
+const proj=(P,lon,lat)=>[pw(P.lon,lon,0),pw(P.lat,lat,0)],unproj=(P,u,v)=>[pw(P.lon,u,1),pw(P.lat,v,1)];
+const maskC={};
+function landMask(k){if(maskC[k])return maskC[k];const w=1400,h=700,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true}),P=PROJ[k],dr=s=>{for(const p of s.split('|')){g.beginPath();for(const q of p.split(' ')){const[a,b]=q.split(',').map(Number),[u,v]=proj(P,a,b);g.lineTo(u*w,v*h)}g.closePath();g.fill()}};
+  g.fillStyle='#fff';dr(LAND);g.globalCompositeOperation='destination-out';dr(LAKES);const d=g.getImageData(0,0,w,h).data;return maskC[k]={c,at:(u,v)=>u>=0&&v>=0&&u<1&&v<1&&d[((v*h|0)*w+(u*w|0))*4+3]>127}}
+function countryAt(lon,lat,k){let b=-1,bd=1e9;const cs=Math.cos(lat*.0175);for(const n of NATIONS){for(const p of n.pts){const x=(p[0]-lon)*cs,y=p[1]-lat,d=x*x+y*y;if(d<bd){bd=d;b=n.i}}}return b}
+const inEurope=n=>n.pts.some(([a,b])=>a>-12&&a<46&&b>34&&b<70);
+let earth='',CR=null;
+const tileLL=(x,y)=>{const P=PROJ[earth],a=(x+.5-y-.5)/N,b=(x+y+1)/N-1;return[(a/P.A+1)/2,(b/P.B+1)/2]};
+function regions(){CR=null;if(!earth)return;CR=new Uint8Array(N*N);const P=PROJ[earth];for(let i=0;i<N*N;i++){const[u,v]=tileLL(i%N,i/N|0);if(u<0||v<0||u>1||v>1)continue;const[lo,la]=unproj(P,u,v);if(H[i]>=SEA-1)CR[i]=countryAt(lo,la,earth)+1}}
+const segD=(px,py,p)=>{let m=1e9;for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,d]=p[i],vx=c-a,vy=d-b,t=clamp(((px-a)*vx+(py-b)*vy)/(vx*vx+vy*vy),0,1);m=Math.min(m,Math.hypot(px-a-vx*t,py-b-vy*t))}return m};
+const inEl=(L,a,b,j=0)=>L.some(([x,y,p,q])=>((a-x)/p)**2+((b-y)/q)**2<1+j);
+
+/* ---------- making a world ---------- */
+let CN=5,DC=new Uint8Array(25),UC=560,MC=34;
+function setN(n){N=n;GN=Math.ceil(N/CELL);TC=new Array(N*N).fill(null);CN=Math.ceil(N/16);DC=new Uint8Array(CN*CN).fill(1);chunks.clear();UC=Math.round(560*Math.min(2.4,Math.pow(N/80,.8)));MC=Math.round(34*Math.pow(N/80,1.2));fields.clear()}
+const SIZES=[['80','Small'],['128','Medium'],['192','Large'],['256','Huge'],['384','Giant']];
+function newWorld(o){
+  o={type:'isles',nc:4,age:1,warm:0,size:80,climate:'normal',sea:0,mount:1,trees:1,animals:1,countries:[],full:true,...o};
+  earth=o.type==='earth'||o.type==='europe'?o.type:'';feed=[];feedDirty=1;setN(earth==='earth'?Math.max(192,o.size):earth?Math.max(128,o.size):o.size);blank();
+  wname=earth==='earth'?'Earth':earth?'Europe':cap(pick(SY)+pick(['on','ara','eth','ulon','ithe','oria']));
+  const sd=ri(1e9),n=noise(sd),nm=noise(sd+1),nt=noise(sd+2),big=Math.sqrt(N/80),fs=15*(o.type==='isles'?Math.min(1.5,big):big),P=earth&&PROJ[earth],mask=earth&&landMask(earth);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=I(x,y),u=x/N*2-1,w=y/N*2-1,edge=Math.max(Math.abs(u),Math.abs(w)),e=n(x/fs,y/fs,4);let q,h,b=-1,lush=.54,rate=1,lo=0,la=0;
+    if(earth){let[U,V]=tileLL(x,y);const j=.0045*Math.min(1,192/N);U+=(nm(x/3,y/3,2)-.5)*j;V+=(nt(x/3,y/3,2)-.5)*j*2;const at=(a,b)=>mask.at(U+a,V+b);
+      if(at(0,0)&&edge<.985){[lo,la]=unproj(P,U,V);h=SEA+Math.floor(e*2.6*o.mount-.2);for(const[wd,hi,p]of RANGES){const d=segD(lo,la,p);if(d<wd)h+=(1-d/wd)*hi*1.25*(.65+e*.7)*o.mount}h=clamp(Math.floor(h)-(o.sea>0&&h<SEA+1&&e<.42?1:0),o.sea>0?SEA-1:SEA,13);
+        const jt=(nm(x/5,y/5,2)-.5)*.7;if(h>=12)b=SNOW;else if(la>67+jt*6||(lo<-18&&lo>-62&&la>61))b=SNOW;else if(h>=10)b=ROCK;else if(inEl(DESERTS,lo,la,jt))b=SAND;else if(inEl(JUNGLES,lo,la,jt)){b=GRASS;lush=.34;rate=1.4}else if(Math.abs(la)<19&&lo>-20&&lo<52)b=DRY;else b=GRASS;if(la>54&&b===GRASS){lush=.44;rate=1.2;if(la>60+jt*4)b=SNOW}}
+      else{const k=o.sea<0?.012:.007;h=at(k,0)||at(-k,0)||at(0,k*2)||at(0,-k*2)?3:at(.02,0)||at(-.02,0)||at(0,.04)||at(0,-.04)?2:e>.5?1:0}}
+    else{const r=Math.hypot(u,w);
+      if(o.type==='land'||o.type==='volcano')q=e*.75+.52-r*.72;else if(o.type==='lakes')q=e*.95+.3-Math.max(0,r-.75)*1.6-(nm(x/9,y/9,3)>.58?.34:0);
+      else if(o.type==='ring')q=e*.7+.36-Math.abs(r-.62)*1.75;else if(o.type==='pangaea')q=e*.9+.5-Math.pow(r,2.2)*.75;
+      else if(o.type==='twins'){const d=Math.min(Math.hypot((u+.45)*1.5,w*.95),Math.hypot((u-.45)*1.5,w*.95));q=e*.8+.44-d*.66}
+      else if(o.type==='ocean')q=.1+e*.2;else q=e*1.35-.17-Math.pow(edge,5)*.5;
+      q-=Math.max(0,edge-.88)*3;if(o.type!=='ocean')q-=o.sea*.07;h=q<.43?Math.floor(clamp(q/.43*4,0,3)):SEA+Math.floor(Math.pow((q-.43)/.4,1.45)*8*o.mount);
+      if(o.type==='volcano'){const v=12.5-r*N*.42;if(v>h)h=Math.floor(v);if(r*N<4)h=11}}
+    H[i]=clamp(h,0,MAXH-1);
+    if(wet(i))B[i]=SAND;else if(earth)B[i]=b;else B[i]=natural(x,y,H[i],nm,nt);
+    if(!earth&&o.type==='volcano'&&Math.hypot(u,w)*N<3)B[i]=LAVA;
+    if(!wet(i)&&B[i]!==LAVA){if(o.climate==='ice'&&H[i]<10&&nt(x/9,y/9,2)<.72)B[i]=SNOW;if(o.climate==='desert'&&(B[i]===GRASS||B[i]===SNOW))B[i]=nt(x/9,y/9,2)<.62?SAND:DRY;if(o.climate==='tropical'&&(B[i]===SNOW||B[i]===DRY)&&H[i]<12){B[i]=GRASS;lush=.4}
+      const f=nm(x/7,y/7,3),r=R()/Math.max(.01,o.trees*rate),c=B[i];if(c===GRASS&&f>lush&&r<.5)O[i]=la>50||o.climate==='ice'?2:1;else if(c===SNOW&&H[i]<11&&f>.5&&r<.36&&la<72)O[i]=2;else if(c===SAND&&r<(earth?.02:.06))O[i]=earth?5:4;else if(c===DRY&&r<.07)O[i]=R()<.5?5:1;else if(c===ROCK&&r<.2)O[i]=3;else if(r<.01)O[i]=3}}
+  regions();
+  if(earth){for(const k of o.countries){const v=newCiv(NATIONS[k]);if(!v)break;v.era=o.age;v.tech=NEED[o.age];placeCountry(v,o.full)}if(!o.countries.length&&o.nc)toast('Pick countries next time, or drop them in with the Nations tools.')}
+  else{const spots=[],gap=17*Math.pow(N/80,.7);for(let t=0;t<6000&&spots.length<o.nc;t++){const x=5+ri(N-10),y=5+ri(N-10);if(goodSpot(x,y)&&spots.every(s=>Math.hypot(s[0]-x,s[1]-y)>(t<3500?gap:9)))spots.push([x,y])}
+    for(const[x,y]of spots){const c=newCiv();if(!c)break;c.tech=NEED[o.age];c.era=o.age;found(c.id,x,y).pop=10+o.age*4}}
+  for(const s of o.blocs||[]){const b=newBloc(s.name,s.col);b.sh=true;for(const nme of s.m){const c=civs.find(c=>c.name===nme);if(c)joinBloc(c.id,b,true)}if(b.m.length<1)blocs=blocs.filter(x=>x!==b)}
+  if((o.blocs||[]).length>1&&blocs.length>1)setRival(blocs[0],blocs[1],true);
+  for(let t=0;t<Math.round(16*o.animals*N/80);t++){const i=landSpot();if(i>=0)addUnit(pick(['sheep','sheep','wolf']),-1,i%N+.5,(i/N|0)+.5)}
+  redrawAll();if(o.warm)for(let t=0;t<o.warm*10;t++)tick(.1);
+  parts=[];redrawAll();log(earth?`${wname} awaits your orders.`:`The world of ${wname} begins under your gaze.`);
+  const c=cities.length?cities[0]:{x:N/2,y:N/2};cam={x:(c.x-c.y)*10,y:(c.x+c.y)*5+20};fit();if(earth&&cities.length>3){zoom=1;cam={x:0,y:N*5}}uiAll();save()}
+function homeTile(n){const P=PROJ[earth];for(const p of n.pts){const[u,v]=proj(P,p[0],p[1]);if(u<0||v<0||u>1||v>1)continue;const a=(u*2-1)*P.A*N,b=((v*2-1)*P.B+1)*N,x=(a+b)/2|0,y=(b-a)/2|0;for(const[p2,q2]of OFF){const X=x+p2,Y=y+q2;if(inb(X-1,Y-1)&&inb(X+1,Y+1)){const i=I(X,Y);if(!wet(i)&&!BL[i]&&H[i]<11&&(CR[i]===n.i+1||!CR[i])&&!cities.some(c=>Math.hypot(c.x-X,c.y-Y)<2.5))return[X,Y]}}}return null}
+function placeCountry(v,full,at){const n=NATIONS[v.ci],t=at||homeTile(n);if(!t){v.alive=false;return null}if(full)for(let i=0;i<N*N;i++)if(CR[i]===v.ci+1&&!OW[i]&&!wet(i)){OW[i]=v.id+1;dirty(i)}
+  const j=I(t[0],t[1]);if(OW[j]!==v.id+1){OW[j]=v.id+1}const c=found(v.id,t[0],t[1],10+v.era*4);if(!at)c.name=n.cap;return c}
+function landSpot(){for(let t=0;t<300;t++){const i=ri(N*N);if(!wet(i)&&B[i]!==LAVA)return i}return-1}
+function goodSpot(x,y){if(!inb(x-2,y-2)||!inb(x+2,y+2))return false;const i=I(x,y);if(wet(i)||BL[i]||H[i]>9||B[i]===LAVA||B[i]===RAD)return false;let n=0;for(let k=0;k<37;k++){const[a,b]=OFF[k];if(inb(x+a,y+b)){const j=I(x+a,y+b);if(!wet(j)&&Math.abs(H[j]-H[i])<3)n++}}return n>16}
+
+/* ---------- nations and cities ---------- */
+const alive=()=>civs.filter(c=>c.alive),cityOf=b=>CM.get(b.c);
+function newCiv(n){const L=alive();if(L.length>=30)return null;const used=L.map(c=>c.col),want=n&&COL[n.k.charCodeAt(0)-97],col=want||COL.find(c=>!used.includes(c))||pick(COL),pats=['h','v','x','o','d'];const c={id:civs.length,name:n?n.name:nameC(),col,alive:true,tech:0,era:0,temper:R(),nk:40,born:time,ref:0,fg:n?[...n.fg]:[col,pick(['#ffffff','#fff3d6','#2a1f3d']),pick(COL)],pat:n?n.pat:pick(pats)};if(n)c.ci=n.i;civs.push(c);return c}
+const rkey=(a,b)=>a<b?a+'_'+b:b+'_'+a,getRel=(a,b)=>rel[rkey(a,b)]||(rel[rkey(a,b)]={s:0,o:ri(40)-10,t:time,f:R()*2-1.15});
+const atWar=(a,b)=>a!==b&&a>=0&&b>=0&&getRel(a,b).s===1;
+const BHP={hall:260,house:70,farm:25,work:80,barr:130,fact:170,air:120,silo:180,temple:110,tower:150,wall:220,bunker:520,aa:200,shield:260,mine:40};
+function addB(c,i,t){const b={t,e:civs[c.civ].era,hp:0,v:ri(3),c:c.id,i,x:i%N+.5,y:(i/N|0)+.5};b.hp=BHP[t]*(1+b.e*.35);BL[i]=b;c.b.push(b);O[i]=0;if(DEF[t])b.d=1;if(t==='farm')B[i]=FIELD;ver++;dirty(i);return b}
+function found(civ,x,y,pop=6){const c={id:nid++,civ,name:nameT(),x,y,pop,b:[],bt:1,tr:4,st:50+ri(40),sick:0,bless:0};cities.push(c);CM.set(c.id,c);addB(c,I(x,y),'hall');claim(c);return c}
+const rad=c=>Math.min(12,3.2+Math.sqrt(c.pop)*.72);
+function claim(c){const r=rad(c);for(const[a,b,d]of OFF){if(d>r)break;const x=c.x+a,y=c.y+b;if(!inb(x,y))continue;const i=I(x,y);if(!OW[i]&&!wet(i)){OW[i]=c.civ+1;dirty(i)}}}
+const HC=[4,6,9,14,24,40],FC=[7,8,11,16,25,40],mod=(a,n)=>((a%n)+n)%n;
+const cnt=(c,t)=>{let n=0;for(const b of c.b)if(b.t===t)n++;return n};
+function capOf(c){let h=0,f=10;for(const b of c.b){if(b.t==='house')h+=HC[b.e];else if(b.t==='hall')h+=8+b.e*4;else if(b.t==='farm')f+=FC[b.e]}return[h,f]}
+function build(c,t){const r=rad(c),h0=H[I(c.x,c.y)];
+  for(const[a,b,d]of OFF){if(d>r)break;if(d<(t==='farm'?2.9:t==='house'?.5:t==='wall'?Math.max(3,r-1.3):1.9)||R()<.25)continue;const x=c.x+a,y=c.y+b;if(!inb(x,y))continue;const i=I(x,y);
+    if(wet(i)||BL[i]||OW[i]!==c.civ+1||mod(a,4)===2||mod(b,4)===2||Math.abs(H[i]-h0)>3||B[i]===LAVA||B[i]===RAD||fires.has(i)||(t==='farm'&&(H[i]>8)))continue;
+    addB(c,i,t);puff(x+.5,y+.5,gz(i),'#e8d9bd',5);
+    if(t!=='farm'&&t!=='wall'){const R1=[DIRT,DIRT,COBBLE,COBBLE,TAR,TAR][civs[c.civ].era];for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){const X=x+p,Y=y+q;if(inb(X,Y)&&(mod(a+p,4)===2||mod(b+q,4)===2)){const j=I(X,Y);if(!wet(j)&&!BL[j]&&B[j]!==R1&&B[j]!==LAVA){B[j]=R1;O[j]=0;dirty(j)}}}}
+    return true}
+  return false}
+const milOf=id=>{let n=0;for(const u of units)if(u.c===id&&UT[u.k].mil)n++;return n};
+function cityTick(c){
+  const v=civs[c.civ],e=v.era,[h,f]=capOf(c),mx=Math.min(h,f);
+  if(c.sick>0){c.sick--;c.pop-=c.pop*.035;if(R()<.5)puff(c.x+.5+R()*4-2,c.y+.5+R()*4-2,groundAt(c.x,c.y)+5,'#8c5bc0',3)}
+  else if(c.pop<mx)c.pop+=(c.pop*.012+.12)*(c.bless>0?4:1);else c.pop-=Math.min(.5,(c.pop-mx)*.1);
+  if(c.bless>0)c.bless--;
+  if(c.pop<1){killCity(c);return}
+  v.tech+=(.1+c.pop*.0042)*(c.bless>0?2:1);
+  c.bt-=c.bless>0?3:1;
+  if(c.bt<=0&&laws.grow){c.bt=2+R()*2;const p=c.pop,old=c.b.filter(b=>b.e<e);let done=false;
+    if(old.length&&R()<.45){const b=pick(old);b.e=e;b.hp=BHP[b.t]*(1+e*.35);dirty(b.i);puff(b.x,b.y,gz(b.i),'#e8d9bd',4);done=true}
+    if(!done){const t=p>f*.82?'farm':p>h*.78?'house':!cnt(c,'barr')&&p>9?'barr':e>3&&cnt(c,'air')<Math.ceil(p/90)&&p>35?'air':e>3&&cnt(c,'fact')<Math.ceil(p/110)&&p>25?'fact':e>4&&!cnt(c,'silo')&&p>60?'silo':cnt(c,'work')<p/28&&p>8?'work':cnt(c,'tower')<p/35&&p>14?'tower':wantDef(c,e,p)||(!cnt(c,'temple')&&p>24&&e?'temple':R()<.5?'house':'farm');
+      if(!build(c,t)&&t!=='house'&&h<p*1.3)build(c,'house')}}
+  if(R()<.3)claim(c);
+  if(R()<.6){const o=OFF[ri(200)],x=c.x+o[0],y=c.y+o[1];if(inb(x,y)){const i=I(x,y),w=e>3?TAR:e>1?COBBLE:DIRT;if(B[i]>=DIRT&&B[i]<=TAR&&B[i]!==w&&OW[i]===c.civ+1){B[i]=w;dirty(i)}}}
+  for(const b of c.b){const q=b.hp/(BHP[b.t]*(1+b.e*.35));if(q<1&&R()<.15)b.hp+=2;if(q<.6)for(let k=0;k<3;k++)smoke(b.x+R()*.4-.2,b.y+R()*.4-.2,gz(b.i)+6+R()*8,k?'#4d4654':'#ff8c2e',3,1.8)}
+  let vs=0;for(const u of units)if(u.k==='vil'&&u.home===c.id)vs++;
+  if(vs<Math.min(12,c.pop/5)&&units.length<UC)addUnit('vil',c.civ,c.x+.5,c.y+.5,{home:c.id});
+  const war=civs.some(o=>o.alive&&atWar(o.id,c.civ));
+  if(--c.tr<=0&&cnt(c,'barr')){c.tr=4+ri(4);let tp=0;for(const t of cities)if(t.civ===c.civ)tp+=t.pop;
+    if(milOf(c.civ)<Math.min(55,2+tp/(war?5:9))&&units.length<UC){
+      const l=roster(c,v,e);
+      const k=pick(l),b=c.b.find(b=>b.t===(UT[k].fly?'air':k==='tank'?'fact':'barr'))||c.b[0];addUnit(k,c.civ,b.x,b.y,{home:baseFor(c)});
+      if(e>2&&R()<(v.fav==='sea'?.5:.12)&&units.filter(u=>UT[u.k].sea&&u.c===c.civ).length<(v.fav==='sea'?10:4)){const w=OFF.find(o=>inb(c.x+o[0],c.y+o[1])&&H[I(c.x+o[0],c.y+o[1])]<SEA&&o[2]<11);if(w)addUnit(shipKind(c,e),c.civ,c.x+w[0]+.5,c.y+w[1]+.5,{home:c.id})}}}
+  if(--c.st<=0){c.st=45+ri(45);if(laws.grow&&c.pop>20&&cities.length<MC){const sd=earth?6:10;let best=null,bs=-1e9;for(let t=0;t<90;t++){const x=3+ri(N-6),y=3+ri(N-6);if(!goodSpot(x,y)||OW[I(x,y)]&&OW[I(x,y)]!==c.civ+1)continue;if(cities.some(o=>Math.hypot(o.x-x,o.y-y)<sd))continue;const s=-Math.hypot(x-c.x,y-c.y)+R()*6;if(s>bs){bs=s;best=[x,y]}}
+      if(best){c.pop-=5;addUnit('settler',c.civ,c.x+.5,c.y+.5,{n:5,gx:best[0],gy:best[1]})}}}
+}
+function killCity(c){for(const b of c.b){BL[b.i]=null;if(!wet(b.i))B[b.i]=b.t==='farm'?DRY:SCORCH;dirty(b.i)}c.b=[];cities=cities.filter(o=>o!==c);CM.delete(c.id);ver++;
+  for(const[a,b,d]of OFF){if(d>12.5)break;const x=c.x+a,y=c.y+b;if(inb(x,y)){const i=I(x,y);if(OW[i]===c.civ+1&&!cities.some(o=>o.civ===c.civ&&Math.hypot(o.x-x,o.y-y)<=rad(o))){OW[i]=0;dirty(i)}}}
+  log(`${c.name} is gone. Only ruins remain.`)}
+function wreck(b,src){const c=cityOf(b);if(!c||BL[b.i]!==b)return;
+  if(b.t==='hall'&&src>=0&&src!==c.civ&&civs[src].alive&&c.pop>3&&c.b.length>2){const old=c.civ;c.civ=src;c.pop*=.6;b.hp=BHP.hall;
+    for(const[a,q,d]of OFF){if(d>13)break;const x=c.x+a,y=c.y+q;if(inb(x,y)){const i=I(x,y);if(OW[i]===old+1&&!cities.some(o=>o.civ===old&&Math.hypot(o.x-x,o.y-y)<=rad(o)))OW[i]=src+1;dirty(i)}}
+    for(const u of units)if(u.home===c.id&&u.c===old){if(u.k==='vil')u.c=src;else u.home=0}
+    log(`${civs[src].name} captures ${c.name} from ${civs[old].name}.`);cheer(b.x,b.y,gz(b.i)+30,civs[src].col,'Captured!');return}
+  if(dead.length<200)dead.push({b:bldSpr(b.t,b.e,b.v,civs[c.civ].col,b.i),i:b.i,x:b.x,y:b.y,t:0,L:1.2});rings.push({x:b.x,y:b.y,z:gz(b.i),r:1.4,t:0,L:.6,c:'#d8cbb8'});
+  BL[b.i]=null;c.b=c.b.filter(o=>o!==b);ver++;if(!wet(b.i))B[b.i]=SCORCH;dirty(b.i);c.pop=Math.max(0,c.pop-(b.t==='house'?HC[b.e]*.5:DEF[b.t]?0:1));
+  puff(b.x,b.y,gz(b.i)+4,'#8f8b98',9);puff(b.x,b.y,gz(b.i)+4,'#54474a',6);
+  if(b.t==='hall'){const n=c.b.find(o=>o.t==='house');if(n&&c.pop>3){n.t='hall';n.hp=BHP.hall;c.x=n.i%N;c.y=n.i/N|0;dirty(n.i)}else killCity(c)}}
+function civTick(){
+  for(const c of civs){if(!c.alive)continue;
+    const mine=cities.filter(t=>t.civ===c.id);
+    if(!mine.length){const u=units.filter(u=>u.c===c.id);if(!u.some(u=>u.k==='settler')){const w=u.find(u=>!UT[u.k].fly&&!UT[u.k].sea);if(w&&!c.ref){c.ref=1;w.k='settler';w.n=5;w.wait=0;w.gx=undefined}else{c.alive=false;civGone(c);for(const q of u)q.hp=0;asks=asks.filter(q=>q.a!==c.id&&q.b!==c.id);showAsk();log(`The nation of ${c.name} has fallen.`);if(selCiv===c.id)selCiv=-1;if(openCiv===c.id)openCiv=-1;uiWho()}}continue}
+    if(c.era<5&&c.tech>=NEED[c.era+1]){c.era++;log(`${c.name} enters the ${ERA[c.era]}.`)}
+    let best=null,bd=1e9;const m=mine[0];for(const t of cities)if(atWar(c.id,t.civ)){const d=Math.hypot(t.x-m.x,t.y-m.y);if(d<bd){bd=d;best=t}}best=jointTarget(c,best);c.wt=best?best.id:0;carriers(c);if(best&&c.era>3&&R()<.012)addUnit('para',c.id,m.x+.5,m.y+.5,{home:m.id});
+    /* troops gather at the front city, then march together in waves */
+    if(best){let f=m,fd=1e9;for(const t of mine){const d=Math.hypot(t.x-best.x,t.y-best.y);if(d<fd){fd=d;f=t}}
+      const q=rad(f)*.8/Math.max(1,fd),gx=Math.round(f.x+(best.x-f.x)*q),gy=Math.round(f.y+(best.y-f.y)*q),o=OFF.find(o=>o[2]<9&&inb(gx+o[0],gy+o[1])&&!wet(I(gx+o[0],gy+o[1]))&&!BL[I(gx+o[0],gy+o[1])]);
+      c.ra=o?[gx+o[0],gy+o[1]]:[f.x,f.y];c.wv=c.wv||time+12;
+      if(time>=c.wv){const g=units.filter(u=>u.c===c.id&&u.role&&!u.go&&UT[u.k].mil&&!UT[u.k].run&&!UT[u.k].sea);if(g.length>=6||time>c.wv+22){for(const u of g)u.go=1;if(g.length>4)log(`${c.name} sends ${g.length} troops against ${best.name}.`);c.wv=time+28}}}
+    else if(c.wv){c.wv=0;for(const u of units)if(u.c===c.id)u.go=0}
+    if(best&&c.era>4&&laws.nuke&&--c.nk<=0&&mine.some(t=>cnt(t,'silo')||cnt(t,'air'))){c.nk=75+ri(50);const s=mine.find(t=>cnt(t,'silo')||cnt(t,'air'));addUnit('bomber',c.id,s.x+.5,s.y+.5,{home:s.id});log(`${c.name} launches a nuke jet.`)}
+    const inf=['spear','sword','sword','musket','rifle','rifle'][c.era],o=units.find(u=>u.c===c.id&&['spear','sword','archer','musket','knight','cannon'].includes(u.k)&&UT[u.k].e<c.era-(u.k==='knight'||u.k==='cannon'?1:0)&&u.k!==inf);if(o&&R()<.5){o.k=inf;o.hp=UT[inf].hp}}
+  const L=alive(),nearM={};autoBloc(L);
+  for(let a=0;a<cities.length;a++)for(let b=a+1;b<cities.length;b++){const s=cities[a],t=cities[b];if(s.civ===t.civ)continue;const k=s.civ<t.civ?s.civ*1000+t.civ:t.civ*1000+s.civ,d=Math.hypot(s.x-t.x,s.y-t.y);if(!(nearM[k]<d))nearM[k]=d}
+  for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const p=L[a],q=L[b],r=getRel(p.id,q.id),near=nearM[p.id<q.id?p.id*1000+q.id:q.id*1000+p.id]??1e9;
+    if(r.s===0){r.o+=(r.f+moodOf(p,q))*(near<24?.55:.2)-(near<17?.18:0)+(R()-.5)*.6;r.o=clamp(r.o,-100,100);
+      if(r.o<-60&&time-r.t>45&&laws.war!=='never'&&milOf(p.id)>1&&milOf(q.id)>1){if(laws.war==='free')setRel(p.id,q.id,1);else ask('war',p.id,q.id)}
+      else if(r.o>75&&time-r.t>60)setRel(p.id,q.id,2)}
+    else if(r.s===1&&time-r.t>150&&R()<.012){if(laws.war==='ask')ask('peace',p.id,q.id);else{r.f=R()*2-1;setRel(p.id,q.id,0)}}}
+}
+function ask(t,a,b){if(asks.some(q=>rkey(q.a,q.b)===rkey(a,b)))return;if(civs[a].temper<civs[b].temper)[a,b]=[b,a];asks.push({t,a,b});showAsk();snd('horn')}
+
+/* ---------- units ---------- */
+const UT={vil:{hp:14,sp:.7},settler:{hp:30,sp:1.1},
+ spear:{hp:30,d:6,r:1.2,cd:1,sp:1,mil:1,e:0},sword:{hp:48,d:10,r:1.2,cd:.9,sp:1.05,mil:1,e:1},archer:{hp:28,d:8,r:5,cd:1.5,sp:1.05,mil:1,e:1,p:'arrow'},knight:{hp:80,d:15,r:1.3,cd:1,sp:2,mil:1,e:2},
+ musket:{hp:42,d:16,r:5,cd:2,sp:1,mil:1,e:3,p:'ball'},cannon:{hp:60,d:45,r:8,cd:4,sp:.7,mil:1,e:3,p:'shell',s:1.1},rifle:{hp:55,d:9,r:6,cd:.6,sp:1.2,mil:1,e:4,p:'ball'},
+ tank:{hp:280,d:55,r:7,cd:2.4,sp:1.3,mil:1,e:4,p:'shell',s:1.2,m:1},heli:{hp:170,d:20,r:6,cd:.7,sp:3,mil:1,e:4,fly:22,p:'rocket',s:.7,m:1},jet:{hp:150,d:70,r:5,cd:2,sp:7,mil:1,e:5,fly:34,p:'rocket',s:1.2,m:1},
+ bomber:{hp:260,sp:5,fly:44,m:1,mil:1,e:5,run:1},ship:{sea:1,hp:320,d:50,r:9,cd:3,sp:1.2,mil:1,p:'shell',s:1.1,e:3,m:1},
+ sniper:{hp:35,d:70,r:10,cd:3.6,sp:1,mil:1,e:4,p:'ball'},medic:{hp:50,sp:1.15,mil:1,e:4,heal:1},cata:{hp:60,d:55,r:7,cd:5,sp:.7,mil:1,e:2,p:'stone',s:1.1},mlrs:{hp:140,d:38,r:11,cd:6,sp:1.1,mil:1,e:4,p:'rocket',s:1.1,m:1},
+ mech:{hp:800,d:60,r:6,cd:.9,sp:.9,mil:1,e:5,p:'rocket',s:.9,m:1},drone:{hp:25,d:110,r:.7,cd:1,sp:4,mil:1,e:4,fly:14,p:'boom',m:1},para:{hp:200,sp:4.5,fly:40,m:1,mil:1,e:4,run:1},sub:{hp:220,d:110,r:8,cd:4,sp:1.3,mil:1,p:'torp',s:1,e:4,m:1,sea:1,sub:1},carrier:{hp:1000,d:35,r:8,cd:2,sp:.8,mil:1,p:'rocket',s:.8,e:5,m:1,sea:1},
+ titan:{hp:7000,d:190,r:3.4,cd:1.6,sp:.8,p:'flame',s:1.9},ufo:{hp:1100,d:60,r:5,cd:.7,sp:3,fly:26,p:'laser',s:.7},
+ sheep:{hp:12,sp:.5},wolf:{hp:35,d:7,r:1.2,cd:1,sp:1.5},zombie:{hp:40,d:7,r:1.1,cd:1.1,sp:.75},dragon:{hp:900,d:45,r:4,cd:1.1,sp:2.6,fly:20,p:'flame',s:1.3}};
+const UN={vil:'Citizen',settler:'Settlers',spear:'Spear guard',sword:'Sword guard',archer:'Archer',knight:'Knight',musket:'Musketeer',cannon:'Cannon',rifle:'Rifle soldier',tank:'Tank',heli:'Helicopter',jet:'Fighter jet',bomber:'Nuke jet',ship:'Warship',sheep:'Sheep',wolf:'Wolf',zombie:'Zombie',dragon:'Dragon',sniper:'Sniper',medic:'Medic',cata:'Catapult',mlrs:'Rocket truck',mech:'Mech',drone:'Drone',para:'Paratroopers',sub:'Submarine',carrier:'Aircraft carrier',titan:'Titan',ufo:'UFO'};
+function addUnit(k,c,x,y,o){if(units.length>UC*1.25)return null;const u={k,c,x,y,z:groundAt(x,y)+(UT[k].fly||0),hp:UT[k].hp,cd:R(),th:R()*.5,dir:0,jx:R()*.6-.3,jy:R()*.6-.3,w:R()*9,wait:0,...o};units.push(u);return u}
+const CELL=5;let GN=Math.ceil(N/CELL),grid=[];
+function regrid(){grid=Array.from({length:GN*GN},()=>[]);for(const u of units)grid[clamp(u.y/CELL|0,0,GN-1)*GN+clamp(u.x/CELL|0,0,GN-1)].push(u)}
+function near(x,y,r,f){const a=clamp((x-r)/CELL|0,0,GN-1),b=clamp((x+r)/CELL|0,0,GN-1),c=clamp((y-r)/CELL|0,0,GN-1),d=clamp((y+r)/CELL|0,0,GN-1);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)for(const u of grid[j*GN+i])if(u.hp>0){const q=Math.hypot(u.x-x,u.y-y);if(q<=r)f(u,q)}}
+function foe(u,t){if(u===t)return false;if(u.c<0){if(t.c<0)return t.k==='sheep'&&u.k!=='zombie';return true}if(t.c<0)return t.k!=='sheep';return atWar(u.c,t.c)}
+function seek(u){const T=UT[u.k],s=T.r+3.5;let best=null,bd=1e9;near(u.x,u.y,s,(t,d)=>{if(!foe(u,t))return;if((UT[t.k].fly&&T.r<2&&!T.fly)||t.gone||(T.sub&&!wet(I(clamp(t.x|0,0,N-1),clamp(t.y|0,0,N-1)))))return;d+=UT[t.k].mil?0:2;if(d<bd){bd=d;best=t}});if(best)return best;
+  if(u.k==='wolf')return null;const cx=u.x|0,cy=u.y|0,m=Math.min(6,s);
+  for(const[a,b,d]of OFF){if(d>m)break;const x=cx+a,y=cy+b;if(!inb(x,y))continue;const q=BL[I(x,y)];if(q&&q.t!=='mine'&&!T.sub){const k=cityOf(q);if(k&&(u.c<0||atWar(u.c,k.civ)))if(q.t!=='farm'||R()<.2)return q}}return null}
+/* flow fields: distance to a goal over land and sea, cached per goal */
+const fields=new Map();let routes=2;
+function field(gx,gy){const k=I(gx,gy);let f=fields.get(k);if(f&&(f.v===ver||time-f.t<6))return f.d;if(routes<=0)return f?f.d:null;routes--;
+  const d=new Uint16Array(N*N).fill(65535),q=Array.from({length:40},()=>[]);d[k]=0;q[0].push(k);let left=1,c=0,seen=0;
+  while(left&&seen<11000){const l=q[c%40];while(l.length){const i=l.pop();left--;if(d[i]!==c)continue;seen++;const x=i%N,y=i/N|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(!inb(X,Y))continue;const j=I(X,Y),w=c+(BL[j]&&BL[j].t==='wall'?12:0)+(wet(j)?4:B[j]===LAVA?14:B[j]>=DIRT&&B[j]<=TAR?2:3)+Math.min(8,Math.abs(gz(i)-gz(j))/HS*2|0);if(w<d[j]){d[j]=w;q[w%40].push(j);left++}}}c++}
+  if(fields.size>50)fields.clear();fields.set(k,{d,v:ver,t:time});return d}
+function step(u,tx,ty,dt){const T=UT[u.k],dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy);if(d<.06)return true;let s=T.sp*dt;if(!T.fly){const i=I(clamp(u.x|0,0,N-1),clamp(u.y|0,0,N-1));if(wet(i))s*=T.sp>1.3?.6:.9;else if(B[i]>=DIRT&&B[i]<=TAR)s*=1.3;if(B[i]===LAVA&&!wet(i))hurt(u,30*dt,-1);if(B[i]===RAD&&!T.m&&!wet(i))hurt(u,2*dt,-1)}
+  const m=Math.min(1,s/d),nx=clamp(u.x+dx*m,.1,N-.1),ny=clamp(u.y+dy*m,.1,N-.1);if(!T.fly&&u.k!=='titan'){const b=BL[I(nx|0,ny|0)];if(b&&b.t==='wall'&&hostB(u,b)){if(T.d)u.tgt=b;return false}}if(UT[u.k].sea&&!wet(I(nx|0,ny|0)))return true;
+  u.x=nx;u.y=ny;u.w+=dt*T.sp*5;u.mv=1;if(d>.15)u.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);return d<=s}
+function travel(u,gx,gy,dt){const cx=u.x|0,cy=u.y|0;if(cx===gx&&cy===gy)return true;if(u.nx===undefined||step(u,u.nx,u.ny,dt)){const f=field(gx,gy);if(!f||f[I(cx,cy)]===65535){u.nx=undefined;step(u,gx+.5,gy+.5,dt);return false}let b=65535,bx=cx,by=cy;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const x=cx+p,y=cy+q;if((p||q)&&inb(x,y)){const v=f[I(x,y)]+(p&&q?1:0);if(v<b){b=v;bx=x;by=y}}}u.nx=bx+.5+u.jx;u.ny=by+.5+u.jy}return false}
+function roam(u,cx,cy,r,dt){u.wait-=dt;if(u.wait>0)return;if(u.rx===undefined||step(u,u.rx,u.ry,dt)){u.wait=UT[u.k].fly?0:R()*2.5;u.rx=undefined;for(let t=0;t<8;t++){const x=cx+(R()*2-1)*r,y=cy+(R()*2-1)*r;if(!inb(x|0,y|0)||x<0||y<0)continue;const w=wet(I(x|0,y|0));if(UT[u.k].fly||!!UT[u.k].sea===w){u.rx=x;u.ry=y;break}}}}
+function cheer(x,y,z,col,txt){floats.push({x,y,z:z+22,txt,col,t:0});for(let k=0;k<6;k++){const X=x+R()*5-2.5,Y=y+R()*5-2.5,Z=z+R()*22;rings.push({x:X,y:Y,z:Z,r:1.2,t:-k*.12,L:.6,c:col,air:1});for(let a=0;a<16;a++)parts.push({x:X,y:Y,z:Z,vx:Math.cos(a*.393)*1.6,vy:Math.sin(a*.393)*1.6,vz:6+R()*7,l:.9+R()*.6,col:a%3?col:'#fff6c8',s:2,g:12})}}
+/* what the fallen leave behind */
+function fall(t){if(dead.length>200)return;const T=UT[t.k];dead.push({k:t.car?'car':t.k,c:t.c,x:t.x,y:t.y,z:t.z,dir:t.dir,t:0,L:T.m?10:5,m:!!(MOD[t.k]||t.car),fly:!!T.fly,vz:4,vx:(R()-.5)*2.5,vy:(R()-.5)*2.5,s:R()<.5?1:-1})}
+function deadTick(dt){for(const d of dead){d.t+=dt;if(d.b)continue;
+    if(d.fly){d.vz-=26*dt;d.z+=d.vz*dt;d.x=clamp(d.x+d.vx*dt,.2,N-.2);d.y=clamp(d.y+d.vy*dt,.2,N-.2);d.dir=Math.floor(d.t*7)%4;if(R()<dt*30)smoke(d.x,d.y,d.z,R()<.3?'#ff8c2e':'#4d4654',3,.9);
+      const g=groundAt(d.x,d.y);if(d.z<=g){d.z=g;d.fly=false;d.t=0;d.L=7;boom(d.x,d.y,1.7,0,-2);if(wet(I(d.x|0,d.y|0)))d.L=.1}}
+    else if(d.m&&d.t<d.L-2&&R()<dt*5)smoke(d.x,d.y,d.z+6,R()<.35?'#ff9a3e':'#4d4654',3,1.3)}
+  dead=dead.filter(d=>d.t<d.L)}
+/* keep track of where the fighting is, for the battle bar and camera */
+function heat(t,src){const b=t.t?cityOf(t):null,e=t.t?(b?b.civ:-1):t.c,a=Math.max(-1,src);if(a===e)return;if(b)b.ht=time;if(e>=0)alarm(e,t.x,t.y);
+  let f=fights.find(f=>Math.hypot(f.x-t.x,f.y-t.y)<9);if(!f){f={x:t.x,y:t.y,h:0,a,b:e};fights.push(f)}f.h=Math.min(60,f.h+1);f.x+=(t.x-f.x)*.06;f.y+=(t.y-f.y)*.06;if(!((f.a===a&&f.b===e)||(f.a===e&&f.b===a))&&f.h<8){f.a=a;f.b=e}}
+function strafe(u,t,dt){if(u.hx===undefined||step(u,u.hx,u.hy,dt*.55)){const dx=t.x-u.x,dy=t.y-u.y,l=Math.hypot(dx,dy)||1,q=(R()<.5?-1:1)*(UT[u.k].fly?1.8:.35+R()*.4),x=clamp(u.x-dy/l*q,.5,N-.5),y=clamp(u.y+dx/l*q,.5,N-.5);if(UT[u.k].fly||!wet(I(x|0,y|0))){u.hx=x;u.hy=y}else u.hx=undefined}}
+function hurt(t,d,src){if(t.hp<=0)return;t.hp-=d;t.hit=time;if(t.hp>0)return;
+  if(t.t){wreck(t,src);return}
+  const T=UT[t.k];fall(t);if(T.fly)puff(t.x,t.y,t.z,'#ffb13d',10,1.5);else if(T.m)boom(t.x,t.y,1.6,0,-2,t.z);else puff(t.x,t.y,t.z+3,t.k==='zombie'?'#7fb069':'#d8453c',5);
+  if(t.k==='vil'){const c=CM.get(t.home);if(c)c.pop=Math.max(0,c.pop-1)}
+  if(src===-9&&t.c>=0&&!T.m)addUnit('zombie',-1,t.x,t.y);if(t.k==='dragon'||t.k==='titan'||t.k==='ufo'){log(`The ${UN[t.k]} is defeated!`);cheer(t.x,t.y,groundAt(t.x,t.y)+20,'#ffd84f','Victory!')}}
+function shoot(u,t){const T=u.t?defGun(u):u.big?{...UT[u.k],d:UT[u.k].d*4,s:UT[u.k].p?Math.max(1.4,UT[u.k].s||0):0}:UT[u.k],z=u.t?gz(u.i)+16:u.z+4,src=u.t?cityOf(u).civ:u.k==='zombie'?-9:u.c,dx=t.x-u.x,dy=t.y-u.y;if(u.k!=='wolf'&&t.k!=='wolf'&&t.k!=='sheep')heat(t,src);if(u.k==='drone'){u.hp=0;u.gone=1;boom(u.x,u.y,1.4,T.d,src);return}
+  if(!u.t){const X=(dx-dy)*2,Y=dx+dy,l=Math.hypot(X,Y)||1;u.at=time;u.ax=X/l;u.ay=Y/l}
+  if(!T.p){const z=(t.z??groundAt(t.x,t.y))+6;if(!t.t&&!UT[t.k].m){const l=Math.hypot(dx,dy)||1,x=clamp(t.x+dx/l*.22,.2,N-.2),y=clamp(t.y+dy/l*.22,.2,N-.2);if(!wet(I(x|0,y|0))){t.x=x;t.y=y}}
+    hurt(t,T.d*(.7+R()*.6),src);puff(t.x,t.y,z,t.t?'#b8956a':'#fff3b0',3,.7);snd('clash',t.x,t.y);return}
+  const tz=t.z!==undefined?t.z+3:gz(t.i)+5,d=Math.hypot(t.x-u.x,t.y-u.y),v={arrow:9,ball:26,shell:12,rocket:13,flame:9,laser:40,torp:5,stone:8}[T.p];
+  shots.push({p:T.p,x:u.x,y:u.y,z,ax:u.x,ay:u.y,az:z,bx:t.x,by:t.y,bz:tz,t:0,T:Math.max(.08,d/v),d:T.d*(.7+R()*.6),s:T.s,src,tgt:t});const me=shots[shots.length-1];
+  if(shots.length<500){if(u.k==='rifle')for(let k=1;k<3;k++)shots.push({...me,t:-k*.09,d:0});
+    if(u.k==='mlrs')for(let k=1;k<7;k++)shots.push({...me,t:-k*.13,d:me.d*.6,tgt:null,bx:clamp(me.bx+R()*4-2,.2,N-.2),by:clamp(me.by+R()*4-2,.2,N-.2)});
+    if(T.p==='arrow')for(let k=0;k<2;k++)shots.push({...me,t:-R()*.15,d:0,tgt:null,bx:me.bx+R()*1.2-.6,by:me.by+R()*1.2-.6});
+    if(u.k==='jet'||u.k==='heli')shots.push({...me,t:-.16,d:me.d*.3,tgt:null,bx:clamp(me.bx+R()*1.6-.8,.2,N-.2),by:clamp(me.by+R()*1.6-.8,.2,N-.2)})}
+  if(T.p==='shell'){for(let k=0;k<4;k++)smoke(u.x+dx/d*.6,u.y+dy/d*.6,z+3,'#d9d3cc',2,.7);snd('shot',u.x,u.y)}else if(T.p==='ball'){if(u.k==='musket')for(let k=0;k<3;k++)smoke(u.x,u.y,z+3,'#eeeae4',2,1);snd('gun',u.x,u.y)}}
+function unitTick(u,dt){const T=UT[u.k];u.mv=0;if(u.fz>time)return;if(u.chute){u.z-=11*dt;if(u.z<=groundAt(u.x,u.y)){u.z=groundAt(u.x,u.y);u.chute=0}return}if(!T.fly&&!T.sea)groundRules(u,T);if(u.hp<=0)return;if(u.k==='para'){u.z+=(groundAt(u.x,u.y)+T.fly-u.z)*Math.min(1,dt*3);paraTick(u,dt);return}u.cd-=dt;u.th-=dt;if(u.k==='jet'&&R()<dt*14)parts.push({x:u.x,y:u.y,z:u.z+2,vx:0,vy:0,vz:0,l:.8,col:'#ffffff',s:1.6,g:0});
+  const g=groundAt(u.x,u.y)+(T.fly||0);u.z+=(g-u.z)*Math.min(1,dt*(T.fly?3:12));
+  if(u.k==='settler'){
+    if(u.gx!==undefined){if(travel(u,u.gx,u.gy,dt)){u.gx=undefined;if(settle(u))return}return}
+    if(u.th<=0){u.th=1.2;let b=null,bd=11;for(const c of cities)if(c.civ===u.c){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;b=c}}
+      if(b){if(bd<2.2){b.pop+=u.n||1;u.hp=0;u.gone=1;return}u.gx=b.x;u.gy=b.y;return}
+      if(settle(u))return;u.tr=(u.tr||0)+1;let best=null;for(let t=0;t<60;t++){const r=6+u.tr*3,x=(u.x+(R()*2-1)*r)|0,y=(u.y+(R()*2-1)*r)|0;if(goodSpot(x,y)&&!cities.some(c=>Math.hypot(c.x-x,c.y-y)<7)){best=[x,y];break}}if(best){u.gx=best[0];u.gy=best[1]}}
+    roam(u,u.x,u.y,3,dt);return}
+  if(u.k==='vil'){const c=CM.get(u.home);if(!c){u.hp=0;u.gone=1;return}u.car=civs[c.civ].era>3&&u.jx>0;
+    if(!u.car){roam(u,c.x+.5,c.y+.5,rad(c)*.8,dt);return}
+    if(u.nx===undefined||step(u,u.nx,u.ny,dt*2.2)){const x=u.x|0,y=u.y|0,l=[];for(const[a,b,d]of[[1,0,0],[0,1,1],[-1,0,2],[0,-1,3]])if(inb(x+a,y+b)){const q=B[I(x+a,y+b)];if(q>=DIRT&&q<=TAR&&!wet(I(x+a,y+b)))l.push([a,b,d],...(d===u.dir?[[a,b,d],[a,b,d],[a,b,d]]:[]))}
+      const q=pick(l);if(q){u.nx=x+q[0]+.5;u.ny=y+q[1]+.5}else{u.nx=undefined;roam(u,c.x+.5,c.y+.5,4,dt)}}return}
+  if(u.k==='sheep'){roam(u,u.x,u.y,3,dt);return}
+  if(u.k==='bomber'){const t=CM.get(civs[u.c]?.wt);if(t&&(laws.nuke||u.god)&&!u.done){if(step(u,t.x+.5,t.y+.5,dt)){u.done=1;shots.push({p:'nuke',x:u.x,y:u.y,z:u.z,ax:u.x,ay:u.y,az:u.z,bx:t.x+.5,by:t.y+.5,bz:groundAt(t.x,t.y),t:0,T:1.3,src:u.c})}return}
+    const h=CM.get(u.home)||cities.find(c=>c.civ===u.c);if(!h){roam(u,N/2,N/2,30,dt);return}if(u.done){if(step(u,h.x+.5,h.y+.5,dt)){if(u.god)u.done=0;else{u.hp=0;u.gone=1}}}else roam(u,h.x,h.y,9,dt);return}
+  if(u.th<=0){u.th=.35+R()*.3;const n=T.heal?mend(u):T.d?seek(u):null,o=u.tgt;if(!(n&&n.t&&o&&o.t&&o.hp>0&&BL[o.i]===o&&Math.hypot(o.x-u.x,o.y-u.y)<T.r+1.5))u.tgt=n}
+  let t=u.tgt;if(t&&(t.hp<=0||(t.t&&BL[t.i]!==t)||(t.t&&u.c>=0&&!atWar(u.c,cityOf(t)?.civ??-1))||(!t.t&&!foe(u,t))))t=u.tgt=null;
+  if(t){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<=T.r+.3){if(u.cd<=0){u.cd=T.cd;if(u.c>=0&&T.mil||u.c<0)shoot(u,t);if(d>.2)u.dir=Math.abs(t.x-u.x)>Math.abs(t.y-u.y)?(t.x>u.x?0:2):(t.y>u.y?1:3)}
+      if(u.k==='jet'||u.k==='dragon'){if(u.rx===undefined||step(u,u.rx,u.ry,dt)){u.rx=clamp(t.x+(R()*2-1)*6,1,N-1);u.ry=clamp(t.y+(R()*2-1)*6,1,N-1)}}else if(T.r>2&&!UT[u.k].sea&&u.k!=='cannon'){const o=u.dir;strafe(u,t,dt);u.dir=o}return}
+    step(u,t.x+u.jx,t.y+u.jy,dt);u.nx=undefined;return}
+  if(u.c>=0){const V=civs[u.c],w=CM.get(V.wt);u.role??=R()<.7;
+    const al=V.al;if(al&&!u.go&&!UT[u.k].sea&&time-al.t<7){const d=Math.hypot(al.x-u.x,al.y-u.y);if(d<(al.far?55:24)&&d>1.5){if(N>128&&!T.fly)dt*=1.4;if(T.fly||d<5){u.nx=undefined;step(u,al.x+u.jx*6,al.y+u.jy*6,dt)}else travel(u,Math.min(N-1,(al.x>>2)*4+2),Math.min(N-1,(al.y>>2)*4+2),dt);return}}
+    if(w&&u.role&&!u.go&&V.ra&&!UT[u.k].sea){const[x,y]=V.ra;if(Math.hypot(x-u.x,y-u.y)>4){if(T.fly)step(u,x+.5,y+.5,dt);else travel(u,x,y,dt)}else{u.nx=undefined;roam(u,x+.5,y+.5,2.6,dt)}return}
+    if(w&&u.role&&!UT[u.k].sea){if(!T.fly&&T.sp>1.2)dt*=1.2/T.sp;if(N>128)dt*=1.6;if(T.fly)step(u,w.x+u.jx*8,w.y+u.jy*8,dt);else travel(u,w.x,w.y,dt);return}
+    if(w&&UT[u.k].sea&&Math.hypot(w.x-u.x,w.y-u.y)>7&&!u.stuck){if(step(u,w.x+.5,w.y+.5,dt))u.stuck=6;return}if(u.stuck>0)u.stuck-=dt;else u.stuck=0;
+    let h=CM.get(u.home);if(h&&h.civ!==u.c&&!sameBloc(h.civ,u.c))h=null;if(!h){h=cities.find(c=>c.civ===u.c);u.home=h?h.id:0}
+    if(h){if(!UT[u.k].sea&&!T.fly&&Math.hypot(h.x-u.x,h.y-u.y)>rad(h)+4)travel(u,h.x,h.y,dt);else{u.nx=undefined;if(UT[u.k].sea)roam(u,u.x,u.y,5,dt);else roam(u,h.x+.5,h.y+.5,rad(h)+1,dt)}}else roam(u,u.x,u.y,4,dt);return}
+  if(u.k==='dragon'||u.k==='ufo'){if(!u.gt||u.gt<time){u.gt=time+18;const c=pick(cities);u.g=c?[c.x,c.y]:[ri(N),ri(N)]}step(u,u.g[0]+u.jx*8,u.g[1]+u.jy*8,dt);return}
+  if(u.k==='zombie'||u.k==='titan'){let c=null,bd=u.k==='titan'?200:26;if(cities.length){for(const q of cities){const d=Math.hypot(q.x-u.x,q.y-u.y);if(d<bd){bd=d;c=q}}}if(c){travel(u,c.x,c.y,dt);return}}
+  roam(u,u.x,u.y,5,dt)}
+function settle(u){const x=u.x|0,y=u.y|0;if(!goodSpot(x,y)||cities.some(c=>Math.hypot(c.x-x,c.y-y)<7)||(OW[I(x,y)]&&OW[I(x,y)]!==u.c+1))return false;const c=found(u.c,x,y,Math.max(4,u.n||1));u.hp=0;u.gone=1;log(`${civs[u.c].name} founds ${c.name}.`);return true}
+
+/* ---------- blasts, fire, disasters ---------- */
+function puff(x,y,z,col,n,sp=1){if(parts.length>1400)return;for(n=Math.round(n);n>0;n--)parts.push({x,y,z,vx:(R()-.5)*2*sp,vy:(R()-.5)*2*sp,vz:R()*14*sp,l:.4+R()*.6,col,s:1+ri(2),g:18})}
+function smoke(x,y,z,col='#6d6775',s=2,l=1.6){if(parts.length<1400)parts.push({x,y,z,vx:.25+R()*.2,vy:-.25,vz:7+R()*4,l,col,s,g:0})}
+function boom(x,y,r,d,src,z){const g=z??groundAt(x,y);puff(x,y,g+2,'#ffd84f',5+r*5,r*.8);puff(x,y,g+2,'#ff7a2e',6+r*6,r*.9);puff(x,y,g+2,'#54474a',4+r*4,r*.7);if(r>=1)snd('boom',x,y,r);
+  if(parts.length<2000){parts.push({x,y,z:g+4,vx:0,vy:0,vz:0,l:.16,col:'#fff6c8',s:9+r*9,g:0},{x,y,z:g+4,vx:0,vy:0,vz:5,l:.3,col:'#ffb13d',s:6+r*6,g:0});for(let k=0;k<2+r*2;k++)smoke(x+(R()-.5)*r*.7,y+(R()-.5)*r*.7,g+3+R()*5,k%2?'#6d6775':'#4d4654',3+r,1.5)}
+  rings.push({x,y,z:g,r:r+.6,t:0,L:.4,c:'#fff3d0'});if(!calm&&zoom>=2&&r>=1){const p=scr(x,y,g);if(p[0]>0&&p[0]<W&&p[1]>0&&p[1]<HH)shake=Math.max(shake,Math.min(1.4,r*.6))}
+  if(src===-2)return;near(x,y,r+.4,(u,q)=>{if(src>=0&&u.c===src)return;hurt(u,d*(1-q/(r+1.2)),src)});
+  for(const[a,b,q]of OFF){if(q>r+.2)break;const X=(x|0)+a,Y=(y|0)+b;if(!inb(X,Y))continue;const i=I(X,Y),t=BL[i];if(t){const c=cityOf(t);if(!c||(src>=0&&c.civ===src))continue;hurt(t,d*(1-q/(r+1.2)),src)}else if(!wet(i)&&O[i]&&d>30){O[i]=0;dirty(i)}
+    if(r>1.6&&!wet(i)&&!BL[i]&&B[i]!==LAVA){B[i]=SCORCH;O[i]=0;dirty(i);if(R()<.15)burn(i)}}}
+function crater(x,y,r,dep){for(const[a,b,q]of OFF){if(q>r)break;const X=(x|0)+a,Y=(y|0)+b;if(inb(X,Y)&&!BL[I(X,Y)])setH(I(X,Y),H[I(X,Y)]-Math.round(dep*(1-q/r)))}}
+function nuke(x,y,src){flash=calm?.25:.8;shake=calm?0:10;snd('nuke');const r=8.5,g=groundAt(x,y);
+  near(x,y,r,(u,q)=>hurt(u,900*(1-q/(r+2)),-1));
+  for(const[a,b,q]of OFF){if(q>r)break;const X=(x|0)+a,Y=(y|0)+b;if(!inb(X,Y))continue;const i=I(X,Y),t=BL[i];if(t&&R()<1.25-q/r)hurt(t,2500,-1);O[i]=0;if(!wet(i)&&!BL[i]){B[i]=q<r*.6&&R()<.6?RAD:SCORCH;if(q>r*.5&&R()<.2)burn(i)}dirty(i)}
+  crater(x,y,4.5,4);ver++;
+  for(let k=0;k<90;k++)parts.push({x:x+(R()-.5),y:y+(R()-.5),z:g+R()*34,vx:(R()-.5)*.5,vy:(R()-.5)*.5,vz:5+R()*9,l:2.5+R()*2,col:pick(['#ff7a2e','#ffb52e','#e0453c','#7a5a58']),s:3+ri(3),g:0});
+  for(let k=0;k<150;k++){const a=R()*6.3,m=R()*3.4;parts.push({x:x+Math.cos(a)*m,y:y+Math.sin(a)*m,z:g+36+R()*12*(1-m/5),vx:Math.cos(a)*.6,vy:Math.sin(a)*.6,vz:5+R()*5,l:2.8+R()*2.4,col:pick(['#ff9a3e','#ffd257','#d8453c','#8a6a66','#5d4d55']),s:4+ri(4),g:0})}
+  for(let k=0;k<70;k++){const a=k/70*6.3;parts.push({x,y,z:g+3,vx:Math.cos(a)*7,vy:Math.sin(a)*7,vz:0,l:1.1,col:'#f0e0c8',s:3,g:0})}
+  if(src>=0)log(`${civs[src].name} drops a nuclear bomb.`)}
+function burn(i){if(!fires.has(i)&&!wet(i)&&(O[i]||BL[i]||R()<.4))fires.set(i,5+R()*5)}
+function fireTick(dt){for(const[i,t]of[...fires]){const x=i%N,y=i/N|0;if(R()<dt*9)parts.push({x:x+R(),y:y+R(),z:gz(i)+R()*7,vx:0,vy:0,vz:12,l:.45,col:pick(['#ffd84f','#ff8c2e','#e0453c']),s:2,g:0});if(R()<dt*1.5)smoke(x+.5,y+.5,gz(i)+8);
+  if(BL[i])hurt(BL[i],9*dt,-1);if(R()<dt*.22){const[a,b]=pick([[1,0],[-1,0],[0,1],[0,-1]]);if(inb(x+a,y+b)){const j=I(x+a,y+b);if(O[j]===1||O[j]===2||O[j]===4||BL[j]&&R()<.45)burn(j)}}
+  if(t<=dt||wet(i)){fires.delete(i);if(!wet(i)&&!BL[i]){O[i]=0;if(B[i]!==LAVA&&!(B[i]>=DIRT&&B[i]<=TAR))B[i]=SCORCH;dirty(i)}}else fires.set(i,t-dt)}}
+function setH(i,h){h=clamp(h,0,MAXH);if(h===H[i])return;const was=wet(i);H[i]=h;ver++;if(wet(i)){if(BL[i])wreck(BL[i],-1);O[i]=0;OW[i]=0;B[i]=SAND;fires.delete(i)}else if(was)B[i]=h===SEA?SAND:GRASS;else if(!BL[i]&&(B[i]<=ROCK)){if(h>=12)B[i]=SNOW;else if(h>=10)B[i]=ROCK;else if(B[i]===ROCK||(B[i]===SAND&&h>SEA+1))B[i]=GRASS}dirty(i)}
+function stormTick(dt){for(const s of storms){s.t-=dt;if(SX[s.k]){SX[s.k](s,dt);continue}
+  if(s.k==='tornado'){s.a+=(R()-.5)*dt*5;s.x=clamp(s.x+Math.cos(s.a)*1.8*dt,1,N-1);s.y=clamp(s.y+Math.sin(s.a)*1.8*dt,1,N-1);if(s.x<2||s.y<2||s.x>N-2||s.y>N-2)s.a+=2;const g=groundAt(s.x,s.y);
+    for(let k=0;k<4;k++){const h=R()*34,q=(s.w=(s.w||0)+.9),m=.2+h*.045;parts.push({x:s.x+Math.cos(q)*m,y:s.y+Math.sin(q)*m,z:g+h,vx:0,vy:0,vz:3,l:.3,col:pick(['#d9d5de','#b3adbb','#928d9b']),s:2+ri(2),g:0})}
+    if(R()<dt*6){near(s.x,s.y,1.8,u=>{hurt(u,14,-1);u.x=clamp(u.x+R()*2-1,1,N-1);u.y=clamp(u.y+R()*2-1,1,N-1);u.z+=12});for(let k=0;k<9;k++){const X=(s.x|0)+OFF[k][0],Y=(s.y|0)+OFF[k][1];if(inb(X,Y)){const i=I(X,Y);if(BL[i])hurt(BL[i],30,-1);else if(O[i]){O[i]=0;dirty(i);puff(X,Y,g,'#5cb347',4,2)}}}}}
+  if(s.k==='rain'){for(let k=0;k<5;k++)parts.push({x:s.x+(R()*2-1)*s.r,y:s.y+(R()*2-1)*s.r,z:gz(I(clamp(s.x|0,0,N-1),clamp(s.y|0,0,N-1)))+44,vx:0,vy:0,vz:-70,l:.62,col:'#bfe6ff',s:1,h:3,g:0});
+    for(let k=0;k<2;k++){const x=(s.x+(R()*2-1)*s.r)|0,y=(s.y+(R()*2-1)*s.r)|0;if(!inb(x,y))continue;const i=I(x,y);fires.delete(i);if(wet(i)||BL[i])continue;if(R()<.12&&[SCORCH,DRY,RAD].includes(B[i])){B[i]=GRASS;dirty(i)}else if(R()<.05&&B[i]===LAVA){B[i]=ROCK;ver++;dirty(i)}else if(R()<.03&&!O[i]&&B[i]===GRASS){O[i]=1;dirty(i)}}}
+  if(s.k==='volcano'){if(R()<dt*5){const a=R()*6.3,m=2+R()*6;shots.push({p:'lava',ax:s.x,ay:s.y,az:groundAt(s.x,s.y)+4,x:s.x,y:s.y,z:0,bx:clamp(s.x+Math.cos(a)*m,1,N-1),by:clamp(s.y+Math.sin(a)*m,1,N-1),bz:0,t:0,T:1.1,src:-1})}smoke(s.x,s.y,groundAt(s.x,s.y)+5,'#54474a',4,2.6)}}
+  storms=storms.filter(s=>s.t>0)}
+function shotTick(dt){for(const s of shots){s.t+=dt;if(s.t<0)continue;const q=Math.min(1,s.t/s.T);if(s.tgt&&s.tgt.hp>0&&!s.s){s.bx=s.tgt.x;s.by=s.tgt.y}
+  s.x=s.ax+(s.bx-s.ax)*q;s.y=s.ay+(s.by-s.ay)*q;s.z=s.az+(s.bz-s.az)*q+({arrow:5,shell:9,lava:26,nuke:0}[s.p]||0)*4*q*(1-q);
+  if(s.p==='nuke'&&s.src>=0&&q>.45&&!s.ck){s.ck=1;if(shielded(s)){s.dead=1;continue}}
+  if(s.p==='torp'){s.z=groundAt(s.x,s.y);smoke(s.x,s.y,s.z,'#ffffff',1,.4)}
+  if(s.p==='rocket')smoke(s.x,s.y,s.z,R()<.3?'#ffb13d':'#e9e6ee',2,.45);if(s.p==='flame'||s.p==='meteor'||s.p==='rockfall')parts.push({x:s.x,y:s.y,z:s.z,vx:0,vy:0,vz:4,l:.4,col:pick(['#ffd84f','#ff8c2e','#e0453c']),s:s.p==='meteor'?5:3,g:0});
+  if(q>=1){s.dead=1;const i=I(clamp(s.bx|0,0,N-1),clamp(s.by|0,0,N-1));
+    if(s.p==='nuke')nuke(s.bx,s.by,s.src);else if(s.p==='meteor'){boom(s.bx,s.by,3.6,340,-1);crater(s.bx,s.by,3.2,4);shake=calm?0:7;burn(i)}
+    else if(s.p==='bomb'||s.p==='rockfall'){boom(s.bx,s.by,2.6,240,-1);crater(s.bx,s.by,1.8,1.6);shake=calm?0:3}
+    else if(s.p==='lava'){if(!wet(i)){if(BL[i])hurt(BL[i],90,-1);if(!BL[i]){B[i]=LAVA;O[i]=0;ver++;dirty(i)}burn(i)}else if(R()<.4)setH(i,H[i]+1);near(s.bx,s.by,1,u=>hurt(u,40,-1))}
+    else if(s.s){boom(s.bx,s.by,s.s,s.d,s.src);if(s.p==='flame')burn(i)}else if(s.tgt&&s.d){hurt(s.tgt,s.d,s.src);puff(s.bx,s.by,s.bz,s.p==='arrow'?'#e9dcc0':'#ffe680',2,.6)}else puff(s.bx,s.by,groundAt(s.bx,s.by),'#cbb489',1,.5)}}
+  shots=shots.filter(s=>!s.dead)}
+
+/* ---------- the clock ---------- */
+let secA=0;
+function tick(dt){time+=dt;routes=2;regrid();
+  for(const u of units)if(u.hp>0)unitTick(u,dt);units=units.filter(u=>u.hp>0);
+  shotTick(dt);deadTick(dt);fireTick(dt);stormTick(dt);secA+=dt;for(const f of fights)f.h*=Math.pow(.86,dt);if(fights.length)fights=fights.filter(f=>f.h>.6);
+  if(secA>=1){secA-=1;civTick();for(const c of[...cities]){if(!cities.includes(c))continue;cityTick(c);
+      for(const b of c.b)if(b.d)guard(b,c);else if(b.t==='work'&&b.e>2&&R()<.8)smoke(b.x+.2,b.y-.3,gz(b.i)+20,'#8f8b98',2,2)}
+    for(let k=0;k<N*N/106;k++){const i=ri(N*N);if(wet(i)||BL[i])continue;const b=B[i];
+      if(b===LAVA&&R()<.35){B[i]=ROCK;ver++;dirty(i)}else if(b===SCORCH&&R()<.35){B[i]=H[i]>=10?ROCK:GRASS;dirty(i)}else if(b===RAD&&R()<.07){B[i]=SCORCH;dirty(i)}
+      else if(b===GRASS&&!O[i]&&R()<.05){const x=i%N,y=i/N|0;if(x&&y&&x<N-1&&y<N-1&&(O[i-1]===1||O[i+1]===1||O[i-N]===1||O[i+N]===1)){O[i]=1;dirty(i)}}}}}
+const yearNow=()=>1+Math.floor(time/2);
+function log(t){history.unshift([yearNow(),t]);history.length=Math.min(history.length,80);feed.unshift({t,l:7});feed.length=Math.min(feed.length,4);feedDirty=1}
+let feed=[],feedDirty=0;
+
+/* ---------- picture ---------- */
+const view=$('view'),over=$('over'),vg=view.getContext('2d'),og=over.getContext('2d');let W=1,HH=1;
+const vw=()=>document.documentElement.clientWidth,vh=()=>document.documentElement.clientHeight,dpr=()=>Math.min(devicePixelRatio||1,3);
+const stars=Array.from({length:90},()=>[R(),R(),R()]),puffs=Array.from({length:9},()=>[R(),R(),14+ri(30),R()*.5+.3]);
+function fit(){zoom=clamp(Math.round(dpr()*(vw()>1500?2.6:vw()<700?1.5:2)),2,6)}
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const scr=(x,y,z)=>[(x-y)*10+oX,(x+y)*5-z+oY];
+let oX=0,oY=0,hover=-1;const BIGS={titan:1,dragon:1,ufo:1};
+const oval=(g,x,y,a,b=a)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+const GUN={sniper:1,mlrs:2,mech:2,carrier:2,musket:1,rifle:1,tank:2,cannon:2,ship:2,jet:3,heli:3};
+function drawDead(d){const g=vg;if(d.b){const q=d.t/d.L,x=d.i%N,y=d.i/N|0,[X,Y]=scr(x,y,gz(d.i));g.save();g.beginPath();g.rect(X-16,Y-90,32,98);g.clip();blit(g,d.b,X-10+Math.sin(d.t*60)*.8,Y-62+q*q*62);g.restore();return}
+  const[x,y]=scr(d.x,d.y,d.z);if(x<-30||y<-40||x>W+30||y>HH+30)return;const C=d.c>=0?civs[d.c].col:'#fff';g.save();g.globalAlpha=clamp((d.L-d.t)/1.2,0,1);
+  if(d.m)blit(g,mach(d.k,d.fly?C:'burnt',d.dir),x-22,y-28+(d.fly?0:1));
+  else{const s=XA[d.k]?artX(d.k,d.dir===1||d.dir===2,0):art(d.k,C,d.dir===1||d.dir===2,0),m=BIGS[d.k]?1:.72,a=Math.min(1,d.t/.35);g.translate(x,y-Math.sin(a*Math.PI)*5);g.rotate(a*1.5*d.s);g.drawImage(s,-(s.w/2+2)*m,-(s.h)*m,(s.w+4)*m,(s.h+4)*m)}
+  g.restore()}
+function drawUnit(u){const T=UT[u.k],P=scr(u.x,u.y,u.z);let[x,y]=P;if(x<-30||y<-40||x>W+30||y>HH+60)return;if(zoom<1){if(u.k==='vil')return;const s=(BIGS[u.k]?9:3)/zoom;vg.fillStyle=INK;vg.fillRect(x-s/2-.5/zoom,y-s/2-.5/zoom,s+1/zoom,s+1/zoom);vg.fillStyle=u.c>=0?civs[u.c].col:'#fff';vg.fillRect(x-s/2,y-s/2,s,s);return}
+  if(u.big&&!u.bg){vg.save();vg.translate(x,y);vg.scale(2.5,2.5);vg.translate(-x,-y);u.bg=1;try{drawUnit(u)}finally{u.bg=0;vg.restore()}return}
+  if(u.chute){vg.strokeStyle='#ffffffaa';vg.lineWidth=.5;vg.beginPath();vg.moveTo(x-6,y-21);vg.lineTo(x,y-9);vg.lineTo(x+6,y-21);vg.stroke();vg.fillStyle=civs[u.c]?civs[u.c].col:'#fff';vg.beginPath();vg.ellipse(x,y-20,8,7,0,Math.PI,0);vg.fill()}
+  const ag=time-(u.at??-9),hit=time-(u.hit??-9);
+  if(ag<.28&&ag>=0){const q=Math.sin(ag/.28*Math.PI)*(T.p?-1.6:5);x+=u.ax*q;y+=u.ay*q}if(hit<.18&&hit>=0&&!calm)x+=Math.sin(hit*90)*1.1;const C=u.c>=0?civs[u.c].col:'#fff',g=vg,i=I(clamp(u.x|0,0,N-1),clamp(u.y|0,0,N-1)),fl=u.dir===1||u.dir===2;
+  if(T.fly){const s=scr(u.x,u.y,groundAt(u.x,u.y));g.fillStyle='#1a102444';oval(g,s[0],s[1],7,3)}
+  if(MOD[u.k]||u.car){blit(g,mach(u.car?'car':u.k,C,u.dir),x-22,y-28);if(u.k==='heli'){g.fillStyle='#ffffff66';oval(g,x,y-9,11,4.5);const a=time*40;g.strokeStyle='#5b5568';g.lineWidth=.8;g.beginPath();g.moveTo(x-Math.cos(a)*11,y-9-Math.sin(a)*4.5);g.lineTo(x+Math.cos(a)*11,y-9+Math.sin(a)*4.5);g.stroke()}}
+  else if(XA[u.k]){if(u.k==='titan'){g.fillStyle='#1a102444';oval(g,x,y,15,7)}blit(g,artX(u.k,fl,(u.k==='ufo'?Math.sin(time*7):u.mv?Math.sin(u.w):-1)>0?1:0),x-30,y-(u.k==='ufo'?34:57))}
+  else if(u.k==='dragon')blit(g,art('dragon',C,fl,Math.sin(time*9)>0?1:0),x-22,y-20);
+  else if(wet(i)&&u.c>=0)blit(g,art('raft',C,fl),x-12,y-18);
+  else{const f=u.mv&&Math.sin(u.w*2)>0?1:0,s=art(u.k,C,fl,f),m=.72;g.fillStyle='#1a102438';oval(g,x,y,3.6,1.7);g.drawImage(s,x-14*m,y-22*m,28*m,26*m)}
+  if(ag>=0&&ag<.22){const m=GUN[u.k];if(m&&ag<.1){const r=m===1?9:12,h=m===1?7:m===2?8:0,X=x+u.ax*r,Y=y-h+u.ay*r,s=m===1?2.2:4.5;g.fillStyle='#ffb13d';oval(g,X,Y,s*1.5,s);g.fillStyle='#fffbe0';oval(g,X,Y,s*.8,s*.55)}
+    else if(!T.p&&T.d){const a=Math.atan2(u.ay,u.ax),q=ag/.22;g.strokeStyle=`rgba(255,255,255,${1-q})`;g.lineWidth=2.2;g.beginPath();g.arc(x+u.ax*3,y-7+u.ay*3,8,a-1.3+q*1.2,a-.2+q*1.6);g.stroke()}}
+  if(hit>=0&&hit<.1){g.fillStyle='#ffffffb0';oval(g,x,y-(T.m?8:7),T.m?7:4)}
+  if(u.hp<T.hp*.95&&(T.mil||BIGS[u.k])){const big=T.m||BIGS[u.k],w=big?16:9,h=u.k==='titan'?60:big?23:18;g.fillStyle=INK;g.fillRect(x-w/2-.6,y-h-.6,w+1.2,2.8);g.fillStyle=u.hp>T.hp*.5?'#7fd65a':'#ff5d4a';g.fillRect(x-w/2,y-h,w*u.hp/T.hp,1.6)}}
+function render(now){
+  const d=dpr(),cw=Math.round(vw()*d),ch=Math.round(vh()*d);W=cw/zoom;HH=ch/zoom;
+  if(over.width!==cw||over.height!==ch)for(const c of[view,over]){c.width=cw;c.height=ch}
+  const k0=zoom<=1?1:zoom;if(k0!==K){K=k0;TC.fill(null);for(const q in caches)if(+q!==K&&+q!==1&&+q!==4)delete caches[q]}
+  const far=zoom<=1;
+  const sh=shake>.2&&!calm?shake:0,sn=v=>Math.round(v*zoom)/zoom;oX=sn(W/2-cam.x+(R()-.5)*sh);oY=sn(HH/2-cam.y+(R()-.5)*sh);
+  const day=laws.night?Math.max(zoom<1?.85:0,clamp(Math.sin(time/150*Math.PI*2+1.4)*2.2+1.5,0,1)):1,g=vg;
+  g.setTransform(zoom,0,0,zoom,0,0);g.lineCap='round';g.lineJoin='round';g.imageSmoothingEnabled=true;
+  const gr=g.createLinearGradient(0,0,0,HH);gr.addColorStop(0,`rgb(${mix([31,24,64],[120,200,232],day)})`);gr.addColorStop(1,`rgb(${mix([72,44,96],[214,241,238],day)})`);g.fillStyle=gr;g.fillRect(0,0,W,HH);
+  if(day<.7){g.fillStyle='#fff3d6';g.globalAlpha=1-day/.7;for(const s of stars)oval(g,s[0]*W,s[1]*HH,s[2]*.8+.2);g.globalAlpha=1}
+  g.fillStyle=day>.5?'#ffffffb0':'#7a5f9a66';for(const p of puffs){const x=((p[0]*(W+160)+now*.004*p[3])%(W+160))-80,y=p[1]*HH,w=p[2];g.beginPath();g.roundRect(x,y-3,w*2,7,3.5);g.ellipse(x+w*.75,y-3,w*.42,w*.24+2,0,0,7);g.ellipse(x+w*1.25,y-2,w*.34,w*.17+2,0,0,7);g.fill()}
+  const buck=[],air=[];for(const u of units){if(UT[u.k].fly)air.push(u);else{const s=(u.x|0)+(u.y|0);(buck[s]||(buck[s]=[])).push(u)}}
+  const lit=day<.6?[]:null,dk=[];for(const q of dead){if(q.fly)continue;const s=(q.x|0)+(q.y|0);(dk[s]||(dk[s]=[])).push(q)}
+  if(far)drawFar();
+  for(let s=Math.max(0,Math.floor(-oY/5)-16);s<2*N-1;s++){const Y=oY+s*5;if(Y-TOPM>HH)break;
+    if(!far&&Y+40>0){const k=Math.min(s,2*N-2-s);let a=Math.max(-k,Math.floor((-oX-14)/10)),b=Math.min(k,Math.ceil((W-oX+14)/10));if((a+s)&1)a++;
+      for(let q=a;q<=b;q+=2){const i=I((s+q)/2,(s-q)/2),t=tileOf(i),y=Y-t.z;if(y>HH+62||y+12+t.dz<0||(!t.o&&y>HH))continue;putTile(g,t,oX+q*10-10,y)}}
+    if(dk[s])for(const q of dk[s])drawDead(q);
+    if(buck[s]){buck[s].sort((a,b)=>a.x+a.y-b.x-b.y);for(const u of buck[s])drawUnit(u)}}
+  g.lineWidth=.9;for(let k=0;k<60;k++){const f=now/1600+k*.37,i=(k*911+Math.floor(f)*577)%(N*N);if(wet(i)){const p=scr(i%N+.5,(i/N|0)+.5,WZ);if(p[0]>0&&p[0]<W&&p[1]>0&&p[1]<HH){const q=Math.sin(f%1*Math.PI);g.strokeStyle=`rgba(255,255,255,${q*.5})`;g.beginPath();g.moveTo(p[0]-q*5,p[1]);g.quadraticCurveTo(p[0],p[1]-1.6,p[0]+q*5,p[1]);g.stroke()}}}
+  for(const u of air)drawUnit(u);for(const q of dead)if(q.fly)drawDead(q);
+  for(const r of rings){if(r.t<0)continue;const q=r.t/r.L,[x,y]=scr(r.x,r.y,r.z),a=r.r*14*Math.sqrt(q);g.globalAlpha=(1-q)*.85;g.strokeStyle=r.c;g.lineWidth=2.6*(1-q)+.4;g.beginPath();g.ellipse(x,y,a,r.air?a:a/2,0,0,7);g.stroke()}g.globalAlpha=1;
+  for(const s of shots){if(s.t<0)continue;const[x,y]=scr(s.x,s.y,s.z),q=(c,a,b=a)=>{g.fillStyle=c;oval(g,x,y,a,b)},p=s.p;
+    if(p==='torp')continue;if(p==='arrow'||p==='ball'||p==='laser'){const e=scr(s.bx,s.by,s.bz),b=scr(s.ax,s.ay,s.az),l=Math.hypot(e[0]-b[0],e[1]-b[1])||1,m=p==='arrow'?4.5:9;g.strokeStyle=p==='arrow'?'#5a3a20':p==='laser'?'#7dff9a':'#ffe14a';g.lineWidth=p==='arrow'?1:1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x-(e[0]-b[0])/l*m,y-(e[1]-b[1])/l*m);g.stroke()}
+    else if(p==='shell'){q('#ffb13d',2.7);q(INK,1.7)}else if(p==='rocket')q('#ffffff',1.9,1.2);else if(p==='nuke'){q('#3d3a48',2.6,5.2);g.fillStyle='#ffd84f';g.fillRect(x-2.4,y-1,4.8,2)}else if(p==='bomb')q(INK,3,3.6);else if(p==='stone')q('#77727f',2.6);else if(p==='rockfall'){q('#ffb13d',4.6);q('#7d5a52',3.2)}else if(p==='meteor'){q('#ffb13d',6.4);q('#7d5a52',4.8)}else q('#ff7a2e',2.4)}
+  for(const s of storms)if(s.k==='rain'){const[x,y]=scr(s.x,s.y,groundAt(s.x,s.y)+52),w=s.r*13;g.fillStyle='#a9b4c8';g.beginPath();g.roundRect(x-w,y-4,w*2,13,6.5);g.ellipse(x-w*.3,y-4,w*.42,9,0,0,7);g.ellipse(x+w*.35,y-3,w*.34,7,0,0,7);g.fill()}
+  drawStorms(g);
+  for(const p of parts){const[x,y]=scr(p.x,p.y,p.z);if(x<-9||y<-9||x>W+9||y>HH+9)continue;if(p.h){g.strokeStyle=p.col;g.lineWidth=.7;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+4);g.stroke();continue}g.fillStyle=p.col;g.globalAlpha=Math.min(1,p.l*3)*.9;oval(g,x,y,p.s*.62)}g.globalAlpha=1;
+  if(day<1){g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${mix([176,172,226],[255,255,255],day)})`;g.fillRect(0,0,W,HH);g.globalCompositeOperation='source-over';
+    if(lit&&zoom>=1)for(const c of cities)for(const b of c.b){const x=b.i%N,y=b.i/N|0,X=(x-y)*10-10+oX,Y=(x+y)*5-gz(b.i)-62+oY;if(X<-20||X>W||Y<-74||Y>HH)continue;const s=tileOf(b.i).o;if(s&&s.win&&s.win.length)blit(g,litSpr(s),X,Y)}
+    g.fillStyle='#ffb52e';for(const i of fires.keys()){const p=scr(i%N+.5,(i/N|0)+.5,gz(i)+4);oval(g,p[0],p[1],1.8)}}
+  if(hover>=0&&tool!=='look'){const x=hover%N,y=hover/N|0,r=TL[tool].br?brush-1:0,n=(A,q)=>Math.hypot(A,q)<=r+.3;g.beginPath();
+    for(const[a,b,q]of OFF){if(q>r+.3)break;if(!inb(x+a,y+b))continue;const[X,Y]=scr(x+a,y+b,gz(I(x+a,y+b)));if(!n(a-1,b)){g.moveTo(X-10,Y+5);g.lineTo(X,Y)}if(!n(a,b-1)){g.moveTo(X,Y);g.lineTo(X+10,Y+5)}if(!n(a,b+1)){g.moveTo(X-10,Y+5);g.lineTo(X,Y+10)}if(!n(a+1,b)){g.moveTo(X,Y+10);g.lineTo(X+10,Y+5)}}
+    g.strokeStyle=INK;g.lineWidth=2;g.stroke();g.strokeStyle='#ffffff';g.lineWidth=1;g.stroke()}
+  if(flash>0){g.fillStyle=`rgba(255,246,220,${Math.min(.85,flash)})`;g.fillRect(0,0,W,HH)}
+  og.clearRect(0,0,cw,ch);
+  if(laws.label){const f=Math.round(15*d);og.font=`600 ${f}px Fredoka,"Segoe UI",sans-serif`;og.textBaseline='middle';const seen=[];for(const c of zoom<2?[...cities].sort((a,b)=>b.pop-a.pop):cities){const p=scr(c.x+.5,c.y+.5,groundAt(c.x,c.y)+34+civs[c.civ].era*6),x=p[0]*zoom,y=p[1]*zoom;if(x<-100||x>cw+100||y<0||y>ch)continue;if((zoom<2&&c.pop<14)||(zoom<1&&c.pop<(zoom<.5?160:60)))continue;const t=c.name+'  '+Math.round(c.pop),w=og.measureText(t).width,h=f*1.6,a=x-w/2;if(zoom<2){if(seen.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+f*2&&Math.abs(q[1]-y)<h))continue;seen.push([x,y,w])}og.fillStyle='#2a1f3dea';og.beginPath();og.roundRect(a-f*1.4,y-h/2,w+f*2,h,h/2);og.fill();og.fillStyle=civs[c.civ].col;oval(og,a-f*.65,y,f*.38);og.fillStyle='#ffffff';og.fillText(t,a,y+d);
+      if(time-(c.ht??-99)<10){const b=BL[I(c.x,c.y)];if(b){const q=clamp(b.hp/(BHP[b.t]*(1+b.e*.35)),0,1),bw=w+f*1.2;og.fillStyle=INK;og.beginPath();og.roundRect(x-bw/2-d*2,y+h*.62-d*2,bw+d*4,d*9,d*4);og.fill();og.fillStyle=q>.5?'#7fd65a':'#ff5d4a';og.beginPath();og.roundRect(x-bw/2,y+h*.62,Math.max(d*5,bw*q),d*5,d*2.5);og.fill()}}}}
+  for(const q of floats){const p=scr(q.x,q.y,q.z+q.t*9),f=Math.round(30*d*Math.min(1,.4+q.t*3));og.globalAlpha=clamp(2.6-q.t,0,1);og.font=`600 ${f}px Fredoka,"Segoe UI",sans-serif`;og.textAlign='center';og.lineJoin='round';og.lineWidth=f*.24;og.strokeStyle=INK;og.strokeText(q.txt,p[0]*zoom,p[1]*zoom);og.fillStyle=q.col;og.fillText(q.txt,p[0]*zoom,p[1]*zoom);og.textAlign='left';og.globalAlpha=1}
+}
+function pickTile(cx,cy){const r=view.getBoundingClientRect(),d=dpr(),px=(cx-r.left)*d/zoom-oX,py=(cy-r.top)*d/zoom-oY;
+  for(let h=MAXH;h>=SEA-1;h--){const z=h===SEA-1?WZ:h*HS,s=(py+z)/5,q=px/10,x=Math.floor((s+q)/2),y=Math.floor((s-q)/2);if(inb(x,y)&&gz(I(x,y))===z)return I(x,y)}
+  for(let z=MAXH*HS;z>=WZ;z--){const s=(py+z)/5,q=px/10,x=Math.floor((s+q)/2),y=Math.floor((s-q)/2);if(inb(x,y)&&gz(I(x,y))>=z)return I(x,y)}return-1}
+
+/* ---------- god tools ---------- */
+const mine=()=>{if(selCiv>=0&&civs[selCiv]?.alive)return selCiv;return-1};
+const area=(i,f)=>{const x=i%N,y=i/N|0;for(const[a,b,q]of OFF){if(q>brush-1+.3)break;if(inb(x+a,y+b))f(I(x+a,y+b),q)}};
+const paint=b=>i=>area(i,j=>{if(wet(j))setH(j,SEA);if(BL[j])return;B[j]=b;if(b!==GRASS)O[j]=0;ver++;dirty(j)});
+/* icons draw on a 24 unit grid */
+const at=(g,s,m,cx,cy)=>{g.save();g.translate(12,12);g.scale(m,m);blit(g,s,-cx,-cy);g.restore()};
+const ic=k=>g=>{g.lineCap=g.lineJoin='round';for(const[p,f,s,w]of IC[k]){const q=new Path2D(p);if(f!=='none'){g.fillStyle=f;g.fill(q)}if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke(q)}}};
+const ti=b=>g=>at(g,terr(b,1,6,-1),1.1,10,8);
+const un=k=>g=>{const C=civs[mine()]?.col||'#ff7352';if(MOD[k])at(g,mach(k,C,0),k==='carrier'?.62:k==='bomber'||k==='ship'||k==='para'||k==='sub'||k==='mech'?.85:1.15,22,k==='mech'?18:UT[k].sea?26:25);else if(k==='dragon')at(g,art(k,C,false,1),.58,22,16);else at(g,art(k,C,false),1.05,12,FIG[k]&&!FIG[k].horse?10.5:12)};
+const drop=(k,h)=>({n:UN[k],h,ic:un(k),f:i=>addUnit(k,-1,i%N+.5,(i/N|0)+.5),rate:220});
+const army=(k,h)=>({n:UN[k],h,ic:un(k),civ:1,rate:220,f:i=>{const c=mine();if(c<0){toast(alive().length?'Pick which nation gets it first.':'Drop some people first, so there is a nation to arm.');return}if(!!UT[k].sea!==wet(i)&&!UT[k].fly){toast(UT[k].sea?'Place it on water.':'Place it on land.');return}addUnit(k,c,i%N+.5,(i/N|0)+.5,{god:1,home:cities.filter(t=>t.civ===c).sort((a,b)=>Math.hypot(a.x-i%N,a.y-i/N)-Math.hypot(b.x-i%N,b.y-i/N))[0]?.id})}});
+const sky=(p,T,h)=>i=>{const x=i%N+.5,y=(i/N|0)+.5,z=gz(i);shots.push({p,x,y,z:z+h,ax:p==='meteor'?x-7:x,ay:p==='meteor'?y-3:y,az:z+h,bx:x,by:y,bz:z,t:0,T,src:-1})};
+const inCity=(i,f)=>{const b=BL[i],o=OW[i]-1;let c=b&&cityOf(b);if(!c&&o>=0)c=cities.filter(c=>c.civ===o).sort((a,b)=>Math.hypot(a.x-i%N,a.y-i/N)-Math.hypot(b.x-i%N,b.y-i/N))[0];if(!c){toast('Click on a city or its land.');return}f(c)};
+const CATS={
+ Look:{look:{n:'Look',h:'Drag to move, scroll or pinch to zoom. Click a city or person to learn about it.',ic:ic('look')}},
+ Land:{raise:{n:'Raise',h:'Lift the ground. Works on the sea floor too, so you can make islands.',ic:ic('raise'),br:1,rate:130,f:i=>area(i,j=>setH(j,H[j]+1))},lower:{n:'Lower',h:'Dig down. Go far enough and the sea floods in.',ic:ic('lower'),br:1,rate:130,f:i=>area(i,j=>setH(j,H[j]-1))},
+  ocean:{n:'Water',h:'Turn land into sea.',ic:ic('water'),br:1,rate:40,f:i=>area(i,j=>setH(j,2))},grass:{n:'Grass',h:'Paint fertile grassland.',ic:ti(GRASS),br:1,rate:40,f:paint(GRASS)},sand:{n:'Sand',h:'Paint beaches and deserts.',ic:ti(SAND),br:1,rate:40,f:paint(SAND)},snow:{n:'Snow',h:'Paint a frozen land.',ic:ti(SNOW),br:1,rate:40,f:paint(SNOW)},rock:{n:'Rock',h:'Paint bare stone.',ic:ti(ROCK),br:1,rate:40,f:paint(ROCK)},
+  trees:{n:'Trees',h:'Plant a forest. The kind of tree follows the ground.',ic:g=>at(g,objSpr(1,0),1.15,10,59),br:1,rate:110,f:i=>area(i,j=>{if(!wet(j)&&!BL[j]&&!O[j]&&B[j]!==LAVA&&!(B[j]>=DIRT&&B[j]<=TAR)&&R()<.45){O[j]={[SNOW]:2,[SAND]:4,[DRY]:5,[ROCK]:3}[B[j]]||1;dirty(j)}})},
+  lava:{n:'Lava',h:'Pour molten rock. It cools into stone.',ic:ti(LAVA),br:1,rate:60,f:i=>area(i,j=>{if(wet(j))setH(j,SEA);if(BL[j])hurt(BL[j],999,-1);if(!BL[j]){B[j]=LAVA;O[j]=0;ver++;dirty(j)}})}},
+ Life:{people:{n:'People',h:'Drop settlers. Choose a nation, or New nation to start one. They find a spot and build.',ic:un('settler'),civ:2,rate:260,f:i=>{let c=mine();if(c<0){const n=CR&&CR[i]?NATIONS[CR[i]-1]:null,v=newCiv(n&&!civs.some(c=>c.alive&&c.ci===n.i)?n:null);if(!v){toast('There are too many nations already. Pick an existing one.');return}c=v.id;selCiv=c;uiWho();log(`The people of ${v.name} arrive.`)}addUnit('settler',c,i%N+.5,(i/N|0)+.5,{n:3})}},
+  sheep:drop('sheep','Harmless and woolly.'),wolf:drop('wolf','Hunts sheep and people.'),zombie:drop('zombie','Anyone it kills joins the horde.'),dragon:drop('dragon','Burns one city after another until someone brings it down.')},
+ Army:Object.fromEntries([['spear','The first guards.'],['sword','Sturdy city guards.'],['archer','Shoots from a distance.'],['knight','Fast and tough on horseback.'],['cannon','Slow, but shatters walls.'],['rifle','Modern infantry.'],['tank','Heavy armor for heavy fights.'],['heli','Fires rockets over any terrain.'],['jet','Very fast strike aircraft.'],['bomber','Circles at home. Once its nation is at war, it nukes the nearest enemy city.'],['ship','Shells the coast. Place it on water.']].map(([k,h])=>[k,army(k,h)])),
+ Bless:{bless:{n:'Bless city',h:'A city grows, builds and learns much faster for a while.',ic:ic('bless'),rate:400,f:i=>inCity(i,c=>{c.bless=60;puff(c.x+.5,c.y+.5,groundAt(c.x,c.y)+20,'#ffd84f',25,1.5);log(`${c.name} is blessed.`)})},
+  era:{n:'Next age',h:'Push a whole nation forward one age.',ic:ic('era'),rate:500,f:i=>inCity(i,c=>nextAge(c.civ))},rain:{n:'Rain',h:'Puts out fires, heals burnt land and grows trees.',ic:ic('rain'),rate:600,f:i=>storms.push({k:'rain',x:i%N+.5,y:(i/N|0)+.5,r:3,t:9})}},
+ Destroy:{bolt:{n:'Lightning',h:'Strike one spot.',ic:ic('bolt'),rate:220,f:i=>{const x=i%N+.5,y=(i/N|0)+.5;for(let k=0;k<44;k++)parts.push({x:x+Math.sin(k*1.7)*.25,y:y-Math.sin(k*1.7)*.25,z:gz(i)+k*2.5,vx:0,vy:0,vz:0,l:.28,col:k%3?'#fff7c2':'#ffd84f',s:3,g:0});boom(x,y,1,130,-1);burn(i)}},
+  fire:{n:'Fire',h:'Spreads through forests and houses.',ic:ic('fire'),br:1,rate:80,f:i=>area(i,j=>{if(!wet(j)&&!fires.has(j))fires.set(j,5+R()*4)})},bomb:{n:'Bomb',h:'Good for a single block.',ic:ic('bomb'),rate:200,f:sky('bomb',.7,70)},
+  meteor:{n:'Meteor',h:'A falling rock that leaves a crater.',ic:ic('meteor'),rate:400,f:sky('meteor',1,150)},nuke:{n:'Nuke',h:'Erases a city and poisons the land.',ic:ic('nuke'),rate:900,f:sky('nuke',1.3,120)},
+  tornado:{n:'Tornado',h:'Wanders and tears things up.',ic:ic('tornado'),rate:600,f:i=>storms.push({k:'tornado',x:i%N+.5,y:(i/N|0)+.5,a:R()*6,t:22})},
+  volcano:{n:'Volcano',h:'Raises a mountain that spits lava.',ic:ic('volcano'),rate:900,f:i=>{const x=i%N,y=i/N|0;for(const[a,b,q]of OFF){if(q>4.4)break;if(inb(x+a,y+b)){const j=I(x+a,y+b);if(BL[j])hurt(BL[j],9999,-1);if(BL[j])continue;setH(j,Math.max(H[j],Math.round(12-q*2)));B[j]=q<1?LAVA:ROCK;O[j]=0;dirty(j)}}storms.push({k:'volcano',x:x+.5,y:y+.5,t:20});shake=calm?0:6;snd('boom',x,y,3);log('A volcano bursts from the ground.')}},
+  quake:{n:'Earthquake',h:'Breaks the ground and shakes buildings down.',ic:ic('quake'),rate:900,f:i=>{shake=calm?0:9;snd('nuke');const x=i%N,y=i/N|0;for(const[a,b,q]of OFF){if(q>9)break;if(!inb(x+a,y+b))continue;const j=I(x+a,y+b);if(BL[j]&&R()<.7)hurt(BL[j],160*R(),-1);if(!BL[j]&&R()<.3)setH(j,H[j]+pick([-1,-1,1]))}log('The earth shakes.')}},
+  plague:{n:'Plague',h:'A city falls sick and shrinks.',ic:ic('plague'),rate:500,f:i=>inCity(i,c=>{c.sick=22;log(`Plague spreads through ${c.name}.`)})},
+  clear:{n:'Erase',h:'Remove buildings, trees and creatures.',ic:ic('clear'),br:1,rate:60,f:i=>{area(i,j=>{if(BL[j])hurt(BL[j],99999,-1);O[j]=0;fires.delete(j);dirty(j)});near(i%N+.5,(i/N|0)+.5,brush,u=>{u.hp=0})}}}};
+/* ---------- blocs ---------- */
+const clean=s=>String(s).replace(/[<>&"'`]/g,'').trim().slice(0,24),hexOk=s=>/^#[0-9a-f]{6}$/i.test(s);
+const bn=(b,c)=>/^[A-Z0-9]+$|^the /i.test(b.name)&&b.name===b.name.toUpperCase()?b.name:(c?'The ':'the ')+b.name;
+const blocOf=id=>blocs.find(b=>b.m.includes(id)),sameBloc=(a,b)=>{const p=blocOf(a);return!!p&&p.m.includes(b)};
+const BNAMES=['Northern Pact','Iron Treaty','Free Alliance','Golden League','Ocean Union','Eastern Accord','Shield Pact','Sun Coalition','Silver Circle','Grand Union'];
+function newBloc(name,col){const b={id:nid++,name:name||BNAMES.find(n=>!blocs.some(b=>b.name===n))||'New bloc',col:col||COL[(blocs.length*5+1)%COL.length],m:[],sh:true,rv:[]};blocs.push(b);return b}
+function joinBloc(id,b,quiet){if(b.m.includes(id))return;leaveBloc(id,true);for(const m of b.m)setRel(m,id,2,0,true);b.m.push(id);if(!quiet)log(`${civs[id].name} joins ${bn(b)}.`);redrawAll()}
+function leaveBloc(id,quiet){const b=blocOf(id);if(!b)return;b.m=b.m.filter(m=>m!==id);for(const m of b.m)if(getRel(m,id).s===2)setRel(m,id,0,0,true);if(!quiet)log(`${civs[id].name} leaves ${bn(b)}.`);redrawAll()}
+function endBloc(b){for(const m of[...b.m])leaveBloc(m,true);blocs=blocs.filter(x=>x!==b);for(const o of blocs)o.rv=o.rv.filter(i=>i!==b.id);log(`${bn(b,1)} breaks up.`)}
+function setRival(a,b,on){a.rv=a.rv.filter(i=>i!==b.id);b.rv=b.rv.filter(i=>i!==a.id);if(on){a.rv.push(b.id);b.rv.push(a.id);log(`${bn(a,1)} and ${bn(b)} are now rivals.`)}}
+const MOODS={peaceful:.7,normal:0,aggressive:-.7};
+function moodOf(p,q){const a=blocOf(p.id),b=blocOf(q.id);return(MOODS[laws.mood]||0)+(MOODS[p.mood]||0)*.8+(MOODS[q.mood]||0)*.8-(a&&b&&a!==b&&a.rv.includes(b.id)?1.4:0)}
+/* war and peace; with "Attack one, fight all" on, each side brings its whole bloc */
+function setRel(a,b,s,god,quiet){if(a===b)return;const r=getRel(a,b);if(r.s===s)return;const was=r.s,A=civs[a],Z=civs[b];if(s===1&&sameBloc(a,b))leaveBloc(a);
+  const one=(x,y)=>{const q=getRel(x,y);q.s=s;q.t=time;q.o=s===1?-80:s===2?80:25};one(a,b);
+  if(!quiet)log(s===1?`${A.name} and ${Z.name} are at war.`:s===2?`${A.name} and ${Z.name} become allies.`:was===1?`${A.name} and ${Z.name} make peace.`:`${A.name} and ${Z.name} end their alliance.`);
+  if(laws.pact&&(s===1||(s===0&&was===1))){const p=blocOf(a),q=blocOf(b);let n=0;for(const x of p?p.m:[a])for(const y of q?q.m:[b]){if((x===a&&y===b)||x===y||sameBloc(x,y))continue;const k=getRel(x,y).s;if(s===1?k===0:k===1){one(x,y);n++}}
+    if(n&&!quiet){if(s===1){if(q&&q.m.length>1)log(`${bn(q,1)} fights as one against ${p&&p.m.length>1?bn(p):A.name}.`);else log(`${bn(p,1)} fights as one against ${Z.name}.`);if(p&&q&&p.m.length>1&&q.m.length>1)floats.push({x:N/2,y:N/2,z:60,txt:'World war!',col:'#ff7352',t:0})}else log('The whole bloc lays down its weapons.')}}
+  asks=asks.filter(q=>getRel(q.a,q.b).s===(q.t==='war'?0:1)&&rkey(q.a,q.b)!==rkey(a,b));showAsk();if(s===1&&god)snd('horn')}
+function alarm(e,x,y){civs[e].al={x,y,t:time};const b=blocOf(e);if(b&&b.sh)for(const m of b.m)if(m!==e&&(!civs[m].al||time-civs[m].al.t>5||civs[m].al.far))civs[m].al={x,y,t:time,far:1}}
+/* shared armies: members attack the same city as the bloc's strongest nation */
+function jointTarget(c,best){const b=blocOf(c.id);if(!b||!b.sh||b.m.length<2)return best;for(const m of b.m){const t=m!==c.id&&CM.get(civs[m].wt);if(t&&atWar(c.id,t.civ)&&(!best||m<c.id))return t}return best}
+function baseFor(c){const b=blocOf(c.civ);if(b&&b.sh&&b.m.length>1&&R()<.3){const l=cities.filter(t=>t.civ!==c.civ&&b.m.includes(t.civ));if(l.length)return pick(l).id}return c.id}
+function autoBloc(L){if(!laws.autob||R()>.05)return;const p=pick(L),q=pick(L);if(!p||p===q||getRel(p.id,q.id).s!==2)return;const a=blocOf(p.id),b=blocOf(q.id);if(a&&!b)joinBloc(q.id,a);else if(!a&&!b&&blocs.length<6){const n=newBloc();joinBloc(p.id,n,true);joinBloc(q.id,n,true);log(`${p.name} and ${q.name} create ${bn(n)}.`)}}
+
+/* ---------- changing nations ---------- */
+const edgeCol=o=>{if(laws.blocv){const b=blocOf(o);if(b)return b.col}return civs[o].col};
+function civGone(c){leaveBloc(c.id,true);for(let i=0;i<N*N;i++)if(OW[i]===c.id+1){OW[i]=0;dirty(i)}}
+function giveCity(c,to){const old=c.civ;if(old===to)return;c.civ=to;const mates=cities.filter(o=>o.civ===old);for(const[a,b,d]of OFF){if(d>13)break;const x=c.x+a,y=c.y+b;if(!inb(x,y))continue;const i=I(x,y);if(OW[i]===old+1&&!mates.some(o=>Math.hypot(o.x-x,o.y-y)<d)){OW[i]=to+1}dirty(i)}for(const b of c.b)dirty(b.i);for(const u of units)if(u.home===c.id&&u.c===old){if(u.k==='vil')u.c=to;else u.home=0}ver++}
+function splitCiv(id,list,name,war){const o=civs[id],v=newCiv();if(!v)return null;v.name=name;v.era=o.era;v.tech=o.tech;v.fg=[...o.fg].reverse();v.pat=o.pat;const rest=cities.filter(c=>c.civ===id&&!list.includes(c)),ids=new Set(list.map(c=>c.id));
+  for(let i=0;i<N*N;i++)if(OW[i]===id+1){const x=i%N,y=i/N|0;let a=1e9,b=1e9;for(const c of list)a=Math.min(a,(c.x-x)**2+(c.y-y)**2);for(const c of rest)b=Math.min(b,(c.x-x)**2+(c.y-y)**2);if(a<b){OW[i]=v.id+1;dirty(i)}}
+  for(const c of list){c.civ=v.id;for(const b of c.b)dirty(b.i)}for(const u of units)if(u.c===id&&ids.has(u.home))u.c=v.id;ver++;if(war)setRel(id,v.id,1,1);uiWho();return v}
+function halve(id,war){const l=cities.filter(c=>c.civ===id).sort((a,b)=>b.pop-a.pop);if(l.length<2){toast('It needs at least two cities to split.');return}const m=l[0];l.sort((a,b)=>Math.hypot(b.x-m.x,b.y-m.y)-Math.hypot(a.x-m.x,a.y-m.y));const v=splitCiv(id,l.slice(0,l.length>>1),clean('New '+civs[id].name.replace(/^New /,'')),war);if(v)log(war?`Civil war! ${v.name} rises against ${civs[id].name}.`:`${civs[id].name} splits, and ${v.name} is born.`);else toast('There are too many nations already.')}
+function merge(a,b){const A=civs[a],Z=civs[b];leaveBloc(b,true);if(getRel(a,b).s===1)setRel(a,b,0,0,true);for(const c of cities)if(c.civ===b)c.civ=a;for(const u of units)if(u.c===b)u.c=a;for(let i=0;i<N*N;i++)if(OW[i]===b+1)OW[i]=a+1;Z.alive=false;A.era=Math.max(A.era,Z.era);A.tech=Math.max(A.tech,Z.tech);asks=asks.filter(q=>q.a!==b&&q.b!==b);showAsk();if(selCiv===b)selCiv=a;redrawAll();log(`${Z.name} becomes part of ${A.name}.`);uiWho()}
+function flagOf(c){const[a,b,d]=c.fg||[c.col,'#fff',c.col],p=c.pat;const g={h:`linear-gradient(${a} 33%,${b} 33% 67%,${d} 67%)`,v:`linear-gradient(90deg,${a} 33%,${b} 33% 67%,${d} 67%)`,s:`linear-gradient(90deg,${d} 40%,#0000 40%),repeating-linear-gradient(${a} 0 2px,${b} 2px 4px)`,x:`linear-gradient(90deg,#0000 32%,${b} 32% 48%,#0000 48%),linear-gradient(#0000 40%,${b} 40% 60%,#0000 60%),linear-gradient(${a},${a})`,o:`radial-gradient(circle,${b} 32%,${a} 34%)`,d:`linear-gradient(145deg,${a} 42%,${b} 42% 58%,${d} 58%)`,p:`linear-gradient(${a},${a})`}[p]||a;return`<i class="fg" style="background:${g}"></i>`}
+const FAV={mix:'Balanced',inf:'Infantry',arm:'Tanks',air:'Air force',sea:'Navy'},PATS={h:'Three stripes',v:'Three bars',x:'Cross',o:'Circle',d:'Diagonal',s:'Many stripes',p:'Plain'};
+const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+function editHtml(c,L){const f=c.fg||[c.col,'#ffffff',c.col],o=L.filter(x=>x.c!==c);return`<details id="ed${c.id}"${edOpen===c.id?' open':''}><summary data-ed="${c.id}">Edit nation</summary>
+  <div class="law"><label for="xn">Name</label><input id="xn" data-x="name" maxlength="24" value="${c.name}"></div>
+  <div class="law"><label for="xc">Colour</label><input id="xc" type="color" data-x="col" value="${c.col}"></div>
+  <div class="law"><label for="xp">Flag</label><select id="xp" data-x="pat">${opt(PATS,c.pat)}</select></div>
+  <div class="law"><span>Flag colours</span><span class="row">${[0,1,2].map(i=>`<input id="xf${i}" aria-label="Flag colour ${i+1}" type="color" data-x="fg${i}" value="${six(f[i])}">`).join('')}</span></div>
+  <div class="law"><label for="xm">Character</label><select id="xm" data-x="mood">${opt({peaceful:'Peaceful',normal:'Normal',aggressive:'Warlike'},c.mood||'normal')}</select></div>
+  <div class="law"><label for="xa">Favourite army</label><select id="xa" data-x="fav">${opt(FAV,c.fav||'mix')}</select></div>
+  <div class="law"><label for="xe">Age</label><select id="xe" data-x="era">${opt(Object.fromEntries(ERA.map((e,i)=>[i,e])),String(c.era))}</select></div>
+  ${o.length?`<div class="law"><label for="xg">Merge in</label><select id="xg" data-x="merge"><option value="">Pick a nation</option>${o.map(x=>`<option value="${x.c.id}">${x.c.name}</option>`).join('')}</select></div>`:''}
+  <div class="acts"><button id="xs" data-split="${c.id}">Split in two</button><button id="xw" data-cwar="${c.id}">Civil war</button></div></details>`}
+const six=h=>h.length===4?'#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3]:h;let edOpen=-1,blOpen=0;
+function blocHtml(){const L=alive();return blocs.map(b=>{const op=blOpen===b.id,free=L.filter(c=>!b.m.includes(c.id));return`<button class="nat ${op?'on':''}" id="b${b.id}" data-bo="${b.id}" aria-expanded="${op}"><b><i class="flag" style="--c:${b.col}"></i>${b.name}</b><small>${b.m.length} ${b.m.length===1?'member':'members'}${b.sh?', shared army':''}</small></button>`+(op?`<div class="det">
+  <div class="law"><label for="bn">Name</label><input id="bn" data-b="name" maxlength="24" value="${b.name}"></div><div class="law"><label for="bc">Colour</label><input id="bc" type="color" data-b="col" value="${b.col}"></div>
+  ${b.m.map(m=>`<div class="rel"><span>${flagOf(civs[m])}&nbsp;${civs[m].name}</span><button id="bx${m}" data-bx="${m}">Remove</button></div>`).join('')||'<p>No members yet. Add the first one below.</p>'}
+  ${free.length?`<div class="law"><label for="ba">Add member</label><select id="ba" data-b="add"><option value="">Pick a nation</option>${free.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>`:''}
+  <div class="law"><span>Shared army</span><button id="bs1" data-bs="${b.id}" class="${b.sh?'on':''}" aria-pressed="${b.sh}">${b.sh?'On':'Off'}</button></div>
+  ${blocs.filter(o=>o!==b).map(o=>`<div class="rel"><span><i class="flag" style="--c:${o.col}"></i>${o.name}</span><button id="bv${o.id}" data-bv="${o.id}" class="${b.rv.includes(o.id)?'on':''}" aria-pressed="${b.rv.includes(o.id)}">Rivals</button><button id="bw${o.id}" data-bw="${o.id}">War</button><button id="bp${o.id}" data-bp="${o.id}">Peace</button></div>`).join('')}
+  <div class="acts"><button id="bd" data-bd="${b.id}">Break up bloc</button></div></div>`:'')}).join('')+`<button id="bnew" data-bnew="1" class="wide">Create a bloc</button><p>Members are allies and never attack each other. Under Laws you can turn "Attack one, fight all" on or off.</p>`}
+function xClick(d){const b=blocs.find(b=>b.id===blOpen),all=(o,s)=>{for(const x of b.m)for(const y of o.m)if(getRel(x,y).s!==s)setRel(x,y,s,0,true);log(s?`${bn(b,1)} goes to war with ${bn(o)}.`:`${bn(b,1)} makes peace with ${bn(o)}.`);if(s)snd('horn')},o=k=>blocs.find(b=>b.id===+d[k]);
+  if(d.split)halve(+d.split,false);else if(d.cwar)halve(+d.cwar,true);else if(d.bo)blOpen=blOpen===+d.bo?0:+d.bo;else if(d.bnew){blOpen=newBloc().id}else if(d.bx)leaveBloc(+d.bx);else if(d.bs)b.sh=!b.sh;else if(d.bv)setRival(b,o('bv'),!b.rv.includes(+d.bv));else if(d.bw)all(o('bw'),1);else if(d.bp)all(o('bp'),0);else if(d.bd)endBloc(b);else return false;return true}
+function xChange(t){const c=civs[openCiv],b=blocs.find(b=>b.id===blOpen),x=t.dataset.x,k=t.dataset.b,v=t.value;if(!x&&!k&&t.id!=='l_mood')return;
+  if(t.id==='l_mood')laws.mood=v;
+  if(x&&c){if(x==='name'){const n=clean(v);if(n)c.name=n}else if(x==='col'&&hexOk(v)){c.col=v;redrawAll()}else if(x==='pat'&&PATS[v])c.pat=v;else if(x.startsWith('fg')&&hexOk(v)){c.fg=[...(c.fg||[c.col,'#ffffff',c.col])];c.fg[+x[2]]=v}else if(x==='mood')c.mood=v;else if(x==='fav')c.fav=v;else if(x==='era'){c.era=+v;c.tech=NEED[c.era]}else if(x==='merge'&&v!=='')merge(c.id,+v);uiWho()}
+  if(k&&b){if(k==='name'){const n=clean(v);if(n)b.name=n}else if(k==='col'&&hexOk(v)){b.col=v;redrawAll()}else if(k==='add'&&v!=='')joinBloc(+v,b)}
+  t.blur();pHtml='';uiPanel()}
+$('pbody').addEventListener('click',e=>{const s=e.target.closest('summary');if(s)edOpen=edOpen===+s.dataset.ed?-1:+s.dataset.ed});
+
+/* ---------- armies and defences ---------- */
+const DEF={tower:{r:6.5,d:14,p:'arrow'},bunker:{r:7.5,d:26,n:3,p:'ball'},aa:{r:12,d:80,air:1,p:'rocket',s:.5},shield:{},wall:{},mine:{}};
+const defGun=b=>{const D=DEF[b.t];return D&&D.d?{d:D.d+(b.e||0)*8,p:b.t==='tower'?(b.e>3?'rocket':b.e>2?'ball':'arrow'):D.p,s:D.s||0}:{d:0,p:'ball',s:0}};
+function guard(b,c){const D=DEF[b.t];if(!D||!D.r||b.hp<=0)return;let t=null,bd=99;near(b.x,b.y,D.r,(u,d)=>{if((u.c<0?u.k!=='sheep':atWar(u.c,c.civ))&&(D.air?UT[u.k].fly:1)&&d<bd){bd=d;t=u}});if(t)for(let k=0;k<(D.n||1);k++)shoot(b,t)}
+function wantDef(c,e,p){if(p<20||R()<.5)return null;const w=civs[c.civ].wt||laws.mood==='aggressive';if(e>=1&&e<4&&p>26&&cnt(c,'wall')<rad(c)*(w?5:2.5))return'wall';if(e>=3&&w&&cnt(c,'bunker')<p/70)return'bunker';if(e>=4&&cnt(c,'aa')<p/130)return'aa';if(e>=5&&p>90&&!cnt(c,'shield'))return'shield';return null}
+function roster(c,v,e){const l=[['spear'],['sword','sword','archer'],['sword','archer','knight','cata'],['musket','musket','cannon'],['rifle','rifle','sniper','medic'],['rifle','sniper','medic']][e].slice(),f=v.fav,ta=cnt(c,'fact'),ai=cnt(c,'air');
+  if(ta){l.push('tank','tank','mlrs');if(e>4)l.push('mech')}if(ai){l.push('heli','drone');if(e>4)l.push('jet','jet')}
+  if(f==='arm'){if(ta)l.push('tank','tank','tank','tank','mlrs',e>4?'mech':'tank');else if(e===2)l.push('knight','knight','knight');else if(e===3)l.push('cannon','cannon')}if(f==='air'&&ai)l.push('heli','heli','drone','drone',...(e>4?['jet','jet','jet']:['heli']));if(f==='inf')l.push(...l.filter(k=>!UT[k].m&&!UT[k].fly),...l.filter(k=>!UT[k].m&&!UT[k].fly));return l}
+const shipKind=(c,e)=>pick(e>4?['ship','sub','carrier']:e>3?['ship','sub']:['ship']);
+function mend(u){let b=null;near(u.x,u.y,3.2,t=>{if(t!==u&&t.c===u.c&&t.hp<UT[t.k].hp&&!UT[t.k].m&&(!b||t.hp<b.hp))b=t});if(b){b.hp=Math.min(UT[b.k].hp,b.hp+7);for(let k=0;k<3;k++)parts.push({x:b.x+R()*.5-.25,y:b.y+R()*.5-.25,z:b.z+6,vx:0,vy:0,vz:9,l:.6,col:'#7dff9a',s:2,g:0})}return null}
+const hostB=(u,b)=>{const k=cityOf(b);return!!k&&(u.c<0||atWar(u.c,k.civ))};
+function groundRules(u,T){const i=I(clamp(u.x|0,0,N-1),clamp(u.y|0,0,N-1)),b=BL[i];if(b&&b.t==='mine'&&hostB(u,b)&&u.k!=='sheep'){const c=cityOf(b);BL[i]=null;c.b=c.b.filter(o=>o!==b);dirty(i);boom(u.x,u.y,1.5,130,c.civ)}}
+function paraTick(u,dt){const t=CM.get(civs[u.c]&&civs[u.c].wt);if(u.done){const h=cities.find(c=>c.civ===u.c);if(!h||step(u,h.x+.5,h.y+.5,dt)){u.hp=0;u.gone=1}return}if(!t){const h=CM.get(u.home)||cities.find(c=>c.civ===u.c);if(h)roam(u,h.x,h.y,8,dt);else roam(u,u.x,u.y,8,dt);return}
+  if(step(u,t.x+u.jx*6,t.y+u.jy*6,dt)){u.done=1;for(let k=0;k<7;k++){const q=addUnit('rifle',u.c,clamp(u.x+R()*4-2,1,N-1),clamp(u.y+R()*4-2,1,N-1),{role:true,go:1,chute:1});if(q)q.z=u.z-R()*8}log(`${civs[u.c].name} drops paratroopers on ${t.name}.`)}}
+function shielded(s){for(const c of cities)if(s.src!==c.civ&&(c.civ!==undefined)&&Math.hypot(c.x-s.bx,c.y-s.by)<16)for(const b of c.b)if(b.t==='shield'&&b.hp>0&&Math.hypot(b.x-s.bx,b.y-s.by)<10&&R()<.8){boom(s.x,s.y,2.4,0,-2,s.z);rings.push({x:b.x,y:b.y,z:gz(b.i)+16,r:8,t:0,L:1.1,c:'#7de3ff',air:1});floats.push({x:b.x,y:b.y,z:gz(b.i)+50,txt:'Intercepted!',col:'#7de3ff',t:0});log(`${c.name} shoots down a nuclear bomb.`);return true}return false}
+function carriers(c){if(!c.wt)return;for(const u of units)if(u.k==='carrier'&&u.c===c.id&&R()<.1&&milOf(c.id)<75){addUnit('jet',c.id,u.x,u.y,{home:u.home,role:true,go:1});return}}
+function placeDef(t){return i=>{const c=mine();if(c<0){toast('Pick which nation gets it first.');return}const l=cities.filter(q=>q.civ===c);if(!l.length){toast('That nation has no city yet.');return}
+  area(i,j=>{if(wet(j)||BL[j]||B[j]===LAVA)return;if(OW[j]&&OW[j]!==c+1&&!atWar(c,OW[j]-1))return;const x=j%N,y=j/N|0,q=l.reduce((a,b)=>Math.hypot(a.x-x,a.y-y)<=Math.hypot(b.x-x,b.y-y)?a:b);OW[j]=c+1;addB(q,j,t)})}}
+
+/* ---------- more god powers ---------- */
+const SX={
+ beam(){},freeze(){},
+ shower(s,dt){if(R()<dt*4){const a=R()*6.3,m=Math.sqrt(R())*7,x=clamp(s.x+Math.cos(a)*m,1,N-1),y=clamp(s.y+Math.sin(a)*m,1,N-1),z=groundAt(x,y);shots.push({p:'rockfall',ax:x-6,ay:y-2.5,az:z+140,x:x-6,y:y-2.5,z:z+140,bx:x,by:y,bz:z,t:0,T:.9,src:-1})}},
+ wave(s,dt){const o=s.r;s.r+=5.5*dt;for(const[a,b,q]of OFF){if(q>s.r)break;if(q<=o)continue;const x=(s.x|0)+a,y=(s.y|0)+b;if(!inb(x,y))continue;const i=I(x,y);if(H[i]>SEA+2)continue;fires.delete(i);if(BL[i])hurt(BL[i],150,-1);else if(O[i]&&!wet(i)){O[i]=0;dirty(i)}}near(s.x,s.y,s.r,(u,q)=>{if(q>s.r-1&&!UT[u.k].fly&&!UT[u.k].sea&&u.z<(SEA+3)*HS)hurt(u,60,-1)})},
+ hole(s,dt){near(s.x,s.y,11,(u,q)=>{if(q<1.1){hurt(u,9999,-1);return}const f=Math.min(q,9*dt/Math.max(1,q*.35));u.x+=(s.x-u.x)/q*f;u.y+=(s.y-u.y)/q*f});if(R()<dt*20){const o=OFF[ri(Math.min(OFF.length,20+Math.floor((s.L-s.t)*24)))],x=(s.x|0)+o[0],y=(s.y|0)+o[1];if(inb(x,y)){const i=I(x,y);if(BL[i])hurt(BL[i],260,-1);if(!BL[i]){O[i]=0;if(R()<.3)setH(i,H[i]-1);dirty(i)}parts.push({x:x+.5,y:y+.5,z:gz(i),vx:(s.x-x)*1.1,vy:(s.y-y)*1.1,vz:42,l:.8,col:pick(['#b99162','#8d8997','#74c24a']),s:4,g:0})}}if(s.t<=dt){boom(s.x,s.y,3,300,-1);crater(s.x,s.y,3,3)}}};
+function drawStorms(g){for(const s of storms){const[x,y]=scr(s.x,s.y,groundAt(s.x,s.y));
+  if(s.k==='beam'){for(const[c,w]of[['#ff5d4a66',9],['#ff8c5a',4.5],['#fff3d0',1.8]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y-400);g.lineTo(x,y);g.stroke()}g.fillStyle='#fff3d0';oval(g,x,y,7,3.6)}
+  else if(s.k==='freeze'){g.fillStyle='#9be4ff55';oval(g,x,y,s.r*14,s.r*7);g.strokeStyle='#e6f8ff';g.lineWidth=1.4;g.stroke()}
+  else if(s.k==='wave'){const a=s.r*14,f=clamp(s.t,0,1);g.globalAlpha=f;for(const[c,w,o]of[['#2a6fb3',11,0],['#4db8e6',8,-5],['#ffffff',3,-10]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y+o,a,a/2,0,0,7);g.stroke()}g.globalAlpha=1}
+  else if(s.k==='hole'){const r=11+Math.sin(time*7)*.8,q=clamp((s.L-s.t)*2,0,1);for(let k=0;k<3;k++){g.strokeStyle=['#ff8c3d','#ffd84f','#b98aff'][k];g.lineWidth=3-k*.7;g.beginPath();g.ellipse(x,y-48,(r+9+k*5)*q,(r*.42+4+k*2)*q,.25,time*(5-k),time*(5-k)+5);g.stroke()}g.fillStyle='#0b0612';oval(g,x,y-48,r*q)}}}
+/* big creatures: 60 by 60 box, feet at (30,56) */
+const XA={titan:1,ufo:1};
+function artX(k,fl,fr){return memo('x'+k+(fl?1:0)+fr,()=>{const c=mk(60,60),g=c.g;if(fl){g.translate(60,0);g.scale(-1,1)}const S=(col,d,lw=1.2)=>{const p=new Path2D(d);g.fillStyle=col;g.fill(p);if(lw){g.strokeStyle=INK;g.lineWidth=lw;g.stroke(p)}};
+  if(k==='ufo'){S('#9be4ff','M20 28a10 11 0 0 1 20 0z');S('#b9c0cf','M6 32q24-12 48 0-24 13-48 0z');for(const x of[15,25,35,45]){g.fillStyle=fr?'#ffd84f':'#7dff9a';oval(g,x,33,2,1.4)}return c}
+  const a=fr?2:-1;S('#3f8a5c',`M14 46Q2 50 1 40q6 5 13-2z`);S('#3f8a5c',`M${19-a} 42h9v14h-11z`);S('#3f8a5c',`M${32+a} 42h9l2 14h-11z`);S('#4fa56e','M17 44q-4-16 8-26 6-6 14-4 6 8 4 20 0 14-13 14-10 0-13-4z');S('#d9e29a','M31 44q8-2 9-14l-1-10q-8 6-8 24z',0);
+  S('#4fa56e','M27 17q0-13 13-13 13 1 14 9-2 7-14 7-9 1-13-3z');S('#fff','M44 16l2 4 2-4 2 3.500 2-4.500z',.6);S('#ffd84f','M39 8a2.500 2.500 0 1 0 .01 0z',.7);S(INK,'M40 9.500a1 1 0 1 0 .01 0z',0);S('#4fa56e','M38 28q8 0 10 6l-3 2q-3-4-8-3z');
+  for(const[x,y]of[[24,14],[18,21],[14,30],[13,38]])S('#e8703a',`M${x+4} ${y+1}l-7-5 1 9z`,.8);return c})}
+Object.assign(IC,{laser:[['M12 1v15','none','#ff5d4a',5],['M12 1v15','none','#fff3d0',1.800],['M12 14l3 4 5-1-3 4H7l-3-4 5 1z','#ffd84f']],shower:[['M22 1l-8 9 3 3zM13 2L6 10l3 3zM21 12l-6 6 3 3z','#ffb13d'],['M13 9a3 3 0 1 0 .01 0zM5 9a3 3 0 1 0 .01 0zM15 17a2.500 2.500 0 1 0 .01 0z','#8d6e63']],
+ wave:[['M1 20Q3 5 14 4q8 1 8 8-3-4-7-2-4 3 2 6 3 2 6 1v5H1z','#4db8e6'],['M7 11q3-5 8-5','none','#fff',1.800]],hole:[['M12 5a7 7 0 1 0 .01 0z','#0b0612','#b98aff',2],['M2 15q10 5 20-6','none','#ffb13d',2.500]],freeze:[['M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 3l3 3 3-3M9 21l3-3 3 3','none','#9be4ff',2.200]],
+ mind:[['M12 3a8 8 0 0 1 5 14v4H8v-4a8 8 0 0 1 4-14z','#ff8fb0'],['M9 11q3-5 6 0t-6 0q-2-6 5-6','none','#5a2f7a',1.800]],giant:[['M12 2a3 3 0 1 0 .01 0zM7 9h10v7h-2v6h-6v-6H7z','#ffd84f'],['M3 10V3M1 5l2-2 2 2M21 10V3M19 5l2-2 2 2','none','#7dff9a',2]],heart:[['M12 21Q1 13 3 7q3-5 9 0 6-5 9 0 2 6-9 14z','#ff6b8a']],swords:[['M4 3l13 14M20 3L7 17','none','#e6ebf0',2.800],['M4 17l4 4M20 17l-4 4','none','#ffb13d',2.800]],dice:[['M4 4h16v16H4z','#fff3d6'],['M8 6.500a1.500 1.500 0 1 0 .01 0zM16 6.500a1.500 1.500 0 1 0 .01 0zM12 10.500a1.500 1.500 0 1 0 .01 0zM8 14.500a1.500 1.500 0 1 0 .01 0zM16 14.500a1.500 1.500 0 1 0 .01 0z','#c73a37']],
+ plant:[['M5 2h2v20H5z','#fff3d6'],['M7 3h13l-3 4 3 4H7z','#ff7352']],brushb:[['M3 18l3 3L20 8l-4-4z','#fff3d6'],['M2 22l1-5 4 4z','#ff7352']],give:[['M3 21V10l5-4 5 4v11z','#fff3d6'],['M13 7h6l-2-3M19 7l-2 3','none','#ffd84f',2.200]],free:[['M5 11h14v10H5z','#ffd84f'],['M8 11V7a4 4 0 0 1 8-1','none','#fff3d6',2.400]],cwar:[['M3 5h8l-2 5 3 4-2 6H3z','#e2483d'],['M14 4h7v16h-9l2-6-3-4z','#3b7ddd']],party:[['M3 21L9 8l7 7z','#ffd84f'],['M14 6l2-4M17 9l5-2M18 13l4 2M11 4l0-2','none','#ff8fb0',2.200]]});
+const cityAt=i=>{let c=BL[i]&&cityOf(BL[i]);if(!c){const x=i%N,y=i/N|0;for(const q of cities)if(Math.hypot(q.x-x,q.y-y)<4&&(!c||Math.hypot(q.x-x,q.y-y)<Math.hypot(c.x-x,c.y-y)))c=q}return c};
+CATS.Nations={
+ country:{n:'New nation',h:'Click land to start a nation there. On the Earth map it becomes the country you click.',ic:ic('plant'),rate:500,f:i=>{if(wet(i)){toast('Click on land.');return}const x=i%N,y=i/N|0;if(OW[i]){toast(`That land belongs to ${civs[OW[i]-1].name}.`);return}
+   const n=CR&&CR[i]?NATIONS[CR[i]-1]:null;if(n&&civs.some(c=>c.alive&&c.ci===n.i)){toast(`${n.name} already exists.`);return}if(BL[i]||H[i]>11){toast('Pick a flatter, empty spot.');return}const v=newCiv(n);if(!v){toast('There are too many nations already.');return}const L=alive().filter(c=>c!==v);v.era=L.length?Math.round(L.reduce((s,c)=>s+c.era,0)/L.length):0;v.tech=NEED[v.era];
+   if(n)placeCountry(v,true,[x,y]);else found(v.id,x,y,10+v.era*4);selCiv=v.id;log(`${v.name} is born.`);uiWho()}},
+ borders:{n:'Borders',h:'Paint land for the chosen nation. Paint over a town hall to hand over the whole city.',ic:ic('brushb'),br:1,civ:3,rate:30,f:i=>{const c=mine();area(i,j=>{if(wet(j)||OW[j]===c+1)return;const b=BL[j];if(c>=0&&b&&b.t==='hall')giveCity(cityOf(b),c);OW[j]=c+1;dirty(j)})}},
+ give:{n:'Give city',h:'Hand a city to the chosen nation.',ic:ic('give'),civ:1,rate:400,f:i=>{const c=cityAt(i),v=mine();if(!c||v<0){toast('Click on a city.');return}if(c.civ===v)return;const o=civs[c.civ].name;giveCity(c,v);log(`${o} hands ${c.name} to ${civs[v].name}.`)}},
+ free:{n:'Free city',h:'Turn one city into its own nation.',ic:ic('free'),rate:400,f:i=>{const c=cityAt(i);if(!c){toast('Click on a city.');return}if(cities.filter(q=>q.civ===c.civ).length<2){toast('That is its only city.');return}const o=civs[c.civ].name,v=splitCiv(c.civ,[c],clean(c.name),false);if(v)log(`${c.name} breaks free from ${o}.`)}},
+ cwar:{n:'Civil war',h:'Click a nation to split it in two and start a civil war.',ic:ic('cwar'),rate:600,f:i=>{const c=cityAt(i),o=c?c.civ:OW[i]-1;if(o<0){toast('Click on a nation.');return}halve(o,true)}}};
+Object.assign(CATS.Army,Object.fromEntries([['sniper','Hits hard from very far away.'],['medic','Heals wounded soldiers nearby.'],['cata','Throws rocks at castle walls.'],['mlrs','Fires a storm of rockets.'],['mech','A huge walking robot.'],['drone','Flies into its target and explodes.'],['para','Once at war, drops soldiers behind enemy lines.'],['sub','Hunts ships from below. Place it on water.'],['carrier','A floating airbase that launches jets in wartime. Place it on water.']].map(([k,h])=>[k,army(k,h)])));
+const bi=t=>g=>at(g,bldSpr(t,t==='wall'?2:4,0,civs[mine()]?.col||'#ff7352'),1.05,10,t==='mine'?66:t==='wall'?62:58);
+CATS.Defence=Object.fromEntries([['wall','Wall','Drag to build. Enemies must break through; friends pass.'],['tower','Guard tower','Shoots enemies that come close.'],['bunker','Bunker','Very tough, with machine guns.'],['aa','Anti-air','Shoots down planes, helicopters and drones.'],['mine','Minefield','Blows up the first enemy that steps on it.'],['shield','Missile shield','Usually stops nukes that nations drop nearby. It cannot stop yours.']].map(([t,n,h])=>['d_'+t,{n,h,ic:bi(t),civ:1,br:t==='wall'||t==='mine'?1:0,rate:t==='wall'||t==='mine'?40:300,f:i=>{const b=brush;brush=1;try{placeDef(t)(i)}finally{brush=b}}}]));
+for(const k in CATS.Defence)CATS.Defence[k].br=0;
+Object.assign(CATS.Destroy,{
+ laser:{n:'Laser',h:'Hold and drag to burn a line from space.',ic:ic('laser'),rate:45,f:i=>{const x=i%N+.5,y=(i/N|0)+.5;storms.push({k:'beam',x,y,t:.09});near(x,y,1.2,u=>hurt(u,90,-1));if(BL[i])hurt(BL[i],90,-1);if(!wet(i)&&!BL[i]){if(B[i]!==LAVA)B[i]=SCORCH;O[i]=0;dirty(i);burn(i)}puff(x,y,gz(i),'#ffb13d',3)}},
+ shower:{n:'Meteor storm',h:'Rocks rain down over a wide area.',ic:ic('shower'),rate:900,f:i=>storms.push({k:'shower',x:i%N+.5,y:(i/N|0)+.5,t:9})},
+ wave:{n:'Tsunami',h:'A wall of water that floods low ground.',ic:ic('wave'),rate:900,f:i=>{storms.push({k:'wave',x:i%N+.5,y:(i/N|0)+.5,r:.5,t:2.6});snd('nuke');log('A tsunami rolls in.')}},
+ hole:{n:'Black hole',h:'Swallows people, buildings and the ground itself.',ic:ic('hole'),rate:900,f:i=>{storms.push({k:'hole',x:i%N+.5,y:(i/N|0)+.5,t:11,L:11});log('A black hole opens.')}}});
+CATS.Fun={
+ titan:{n:'Titan',h:'A giant monster. It takes an army to stop it.',ic:g=>at(g,artX('titan',false,0),.4,30,30),rate:900,f:i=>{addUnit('titan',-1,i%N+.5,(i/N|0)+.5);snd('nuke');log('A Titan rises!')}},
+ ufo:{n:'UFO',h:'Aliens with a laser. They want everything.',ic:g=>at(g,artX('ufo',false,0),.44,30,30),rate:500,f:i=>addUnit('ufo',-1,i%N+.5,(i/N|0)+.5)},
+ giant:{n:'Make giant',h:'Turn anyone into a giant with eight times the health.',ic:ic('giant'),rate:300,f:i=>{let b=null,bd=2;near(i%N+.5,(i/N|0)+.5,2,(u,d)=>{if(d<bd&&!u.big){bd=d;b=u}});if(!b){toast('Click on a person, animal or machine.');return}b.big=1;b.hp*=8;puff(b.x,b.y,b.z+8,'#ffd84f',20,1.4)}},
+ mind:{n:'Mind control',h:'Fighters and monsters under your brush join the chosen nation.',ic:ic('mind'),br:1,civ:1,rate:150,f:i=>{const c=mine();if(c<0)return;near(i%N+.5,(i/N|0)+.5,brush,u=>{if(u.c!==c&&u.k!=='vil'&&u.k!=='settler'){u.c=c;u.home=0;u.tgt=null;u.go=0;puff(u.x,u.y,u.z+8,'#ff8fb0',6)}})}},
+ freeze:{n:'Freeze time',h:'Everyone in the area stops moving for a while.',ic:ic('freeze'),br:1,rate:400,f:i=>{const r=brush+1;storms.push({k:'freeze',x:i%N+.5,y:(i/N|0)+.5,r,t:12});near(i%N+.5,(i/N|0)+.5,r,u=>{u.fz=time+12})}},
+ peace:{n:'World peace',h:'Click anywhere to end every war.',ic:ic('heart'),rate:900,f:()=>{const L=alive();for(const a of L)for(const b of L)if(a.id<b.id&&getRel(a.id,b.id).s===1)setRel(a.id,b.id,0,0,true);log('You bring peace to the whole world.')}},
+ chaos:{n:'All-out war',h:'Click anywhere to make everyone fight. Blocs and allies stay together.',ic:ic('swords'),rate:900,f:()=>{const L=alive();for(const a of L)for(const b of L)if(a.id<b.id&&getRel(a.id,b.id).s===0)setRel(a.id,b.id,1,0,true);snd('horn');log('Every nation is at war!')}},
+ party:{n:'Fireworks',h:'Throw a party in the sky.',ic:ic('party'),rate:250,f:i=>cheer(i%N+.5,(i/N|0)+.5,gz(i)+34,pick(COL),pick(['Hooray!','Party!','Woohoo!']))},
+ dice:{n:'Surprise',h:'Something random happens right here.',ic:ic('dice'),rate:700,f:i=>{const k=pick(['tornado','volcano','meteor','titan','ufo','dragon','shower','wave','rain','party','sheep','hole','quake']);if(k==='sheep')for(let n=0;n<14;n++)addUnit('sheep',-1,clamp(i%N+R()*5-2,1,N-1),clamp((i/N|0)+R()*5-2,1,N-1));else TL[k].f(i);toast('Surprise: '+(TL[k]?TL[k].n:k)+'!')}}};
+const ORD=['Look','Nations','Land','Life','Army','Defence','Bless','Destroy','Fun'];
+
+/* ---------- small map ---------- */
+const mini=$('mini'),mg=mini.getContext('2d');let mT=9;
+const rgb=h=>{const k='#'+h;if(sc[k])return sc[k];h=six(h);const n=parseInt(h.slice(1),16);return sc[k]=[n>>16,n>>8&255,n&255]};
+function drawMini(){const el=$('mapbox');el.hidden=!laws.mini;if(!laws.mini)return;const w=2*N,h=N;if(mini.width!==w){mini.width=w;mini.height=h}const im=mg.createImageData(w,h),d=im.data;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=I(x,y),c=OW[i]?rgb(edgeCol(OW[i]-1)):wet(i)?rgb(WAT[H[i]]):rgb(TOP[B[i]]),f=BL[i]?1.25:1,X=x-y+N-1,Y=(x+y)>>1,o=(Y*w+X)*4;for(let k=0;k<8;k+=4){d[o+k]=c[0]*f;d[o+k+1]=c[1]*f;d[o+k+2]=c[2]*f;d[o+k+3]=255}}
+  mg.putImageData(im,0,0);mg.fillStyle='#ff4d3d';for(const f of fights)if(f.h>4)oval(mg,f.x-f.y+N,(f.x+f.y)/2,N/40);mg.strokeStyle='#ffffff';mg.lineWidth=N/60;mg.strokeRect(cam.x/10+N-W/20,cam.y/10-HH/20,W/10,HH/10)}
+const mapGo=e=>{const r=mini.getBoundingClientRect();setFollow(false);cam.x=((e.clientX-r.left)/r.width*2-1)*N*10;cam.y=(e.clientY-r.top)/r.height*N*10;mT=9};
+mini.addEventListener('pointerdown',e=>{mini.setPointerCapture(e.pointerId);mapGo(e)});mini.addEventListener('pointermove',e=>{if(e.buttons)mapGo(e)});
+const dockRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+28+'px'));dockRO.observe($('dock'));
+
+/* ---------- new world menu ---------- */
+let picks=new Set(),picBloc=null;const PRE={
+ powers:{n:'World powers',l:['United States','Russia','China','United Kingdom','France','Germany','India','Japan','Brazil','Australia']},
+ cold:{n:'Cold War',age:4,l:['United States','Canada','United Kingdom','France','Germany','Italy','Norway','Turkey','Russia','Poland','Hungary','Romania','Bulgaria','Czechia'],blocs:[{name:'NATO',col:'#3b7ddd',m:['United States','Canada','United Kingdom','France','Germany','Italy','Norway','Turkey']},{name:'Eastern Bloc',col:'#e2483d',m:['Russia','Poland','Hungary','Romania','Bulgaria','Czechia']}]},
+ euro:{n:'Europe',l:['United Kingdom','France','Germany','Spain','Italy','Poland','Ukraine','Sweden','Norway','Finland','Turkey','Greece','Romania','Portugal','Russia']},
+ africa:{n:'Africa',l:['Egypt','Morocco','Algeria','Nigeria','Ethiopia','Kenya','DR Congo','South Africa','Angola','Sudan','Mali','Madagascar']},
+ america:{n:'Americas',l:['United States','Canada','Mexico','Cuba','Brazil','Argentina','Peru','Chile','Colombia','Venezuela']},
+ asia:{n:'Asia',l:['China','India','Japan','South Korea','North Korea','Vietnam','Thailand','Indonesia','Iran','Saudi Arabia','Kazakhstan','Mongolia','Pakistan']},
+ none:{n:'Clear',l:[]}};
+$('epre').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-pre="${k}">${p.n}</button>`).join('');
+const em=$('emap'),eg=em.getContext('2d'),eReg={};
+function menuUI(){const k=$('mtype').value,e=k==='earth'||k==='europe';$('ebox').hidden=!e;$('cbox').hidden=e;if(!e)return;const m=landMask(k),w=em.width,h=em.height,d=eReg[k]||(eReg[k]=(()=>{const a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x+.5)/w,v=(y+.5)/h;if(m.at(u,v)){const[lo,la]=unproj(PROJ[k],u,v);a[y*w+x]=countryAt(lo,la,k)+1}}return a})()),im=eg.createImageData(w,h);
+  for(let i=0;i<w*h;i++){const n=d[i],o=i*4;let c=[56,140,190];if(n){c=picks.has(n-1)?rgb(COL[NATIONS[n-1].k.charCodeAt(0)-97]):[214,205,184];if(d[i+1]!==n||d[i+w]!==n)c=[c[0]*.72,c[1]*.72,c[2]*.72]}im.data.set([c[0],c[1],c[2],255],o)}eg.putImageData(im,0,0);
+  const l=[...picks].map(i=>NATIONS[i]).filter(n=>k!=='europe'||inEurope(n)).map(n=>n.name);$('ecount').textContent=l.length?`${l.length} chosen: ${l.join(', ')}`:'Click countries on the map to choose who exists.'}
+em.onclick=e=>{const r=em.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*em.width|0,y=(e.clientY-r.top)/r.height*em.height|0,n=(eReg[$('mtype').value]||[])[y*em.width+x];if(!n)return;if(picks.has(n-1))picks.delete(n-1);else if(picks.size>=30){$('ecount').textContent='Thirty nations is the limit.';return}else picks.add(n-1);menuUI()};
+em.onmousemove=e=>{const r=em.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*em.width|0,y=(e.clientY-r.top)/r.height*em.height|0,n=(eReg[$('mtype').value]||[])[y*em.width+x];em.title=n?NATIONS[n-1].name:''};
+$('epre').onclick=e=>{const p=PRE[e.target.dataset.pre];if(!p)return;picks=new Set(p.l.map(n=>NATIONS.findIndex(q=>q.name===n)));picBloc=p.blocs||null;if(p.age)$('mage').value=p.age;menuUI()};
+$('mtype').onchange=()=>{const t=$('mtype').value;if(t==='earth'&&+$('msize').value<256)$('msize').value='256';if(t==='europe'&&+$('msize').value<128)$('msize').value='192';if(!picks.size&&(t==='earth'||t==='europe'))picks=new Set(PRE[t==='earth'?'powers':'euro'].l.map(n=>NATIONS.findIndex(q=>q.name===n)));menuUI()};
+$('mgo').onclick=()=>{const b=$('mgo'),v=i=>$(i).value;b.textContent='Creating';b.disabled=true;setTimeout(()=>{try{const e=v('mtype')==='earth'||v('mtype')==='europe';laws.mood=v('mmood');newWorld({type:v('mtype'),size:+v('msize'),nc:+v('mciv'),age:+v('mage'),climate:v('mclim'),sea:+v('msea'),mount:+v('mmount'),trees:+v('mtree'),animals:+v('manim'),full:$('mfull').checked,countries:e?[...picks].filter(i=>v('mtype')!=='europe'||inEurope(NATIONS[i])):[],blocs:e?picBloc:null});$('menu').hidden=true}finally{b.textContent='Create world';b.disabled=false}},40)};
+const TL=Object.assign({},...Object.values(CATS));let cat='Look';
+function nextAge(id){const c=civs[id];if(c.era<5){c.tech=Math.max(c.tech,NEED[c.era+1]);c.era++;log(`${c.name} enters the ${ERA[c.era]}.`);snd('horn')}else toast(c.name+' is already in the last age.')}
+let last=0;
+function use(i,t,first){const T=TL[tool];if(i<0||!T.f)return;if(!first&&t-last<T.rate)return;last=t;regrid();T.f(i);if(first)snd('pop')}
+
+/* ---------- sound ---------- */
+let ac,lastS={};
+function snd(k,x,y,r=1){if(!sound||!ac||ac.state!=='running')return;const n=performance.now();if(n-(lastS[k]||0)<(k==='pop'?40:110))return;lastS[k]=n;let v=1;if(x!==undefined){const p=scr(x,y,20);if(p[0]<-80||p[1]<-80||p[0]>W+80||p[1]>HH+80)v=.15}
+  const t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+  if(k==='clash'){const o=ac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(1500+R()*900,t);o.frequency.exponentialRampToValueAtTime(700,t+.08);g.gain.setValueAtTime(.035*v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.12);o.connect(g);o.start(t);o.stop(t+.13);return}
+  if(k==='pop'||k==='horn'){const o=ac.createOscillator();o.type='square';o.connect(g);o.start(t);if(k==='pop'){o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(700,t+.06);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.stop(t+.1)}else{o.frequency.setValueAtTime(196,t);o.frequency.setValueAtTime(262,t+.16);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.stop(t+.6)}return}
+  const L=k==='nuke'?3:k==='gun'?.07:k==='shot'?.18:.35+r*.12,b=ac.createBuffer(1,ac.sampleRate*L,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(R()*2-1)*Math.pow(1-i/a.length,2);const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=k==='nuke'?260:k==='gun'?2400:k==='shot'?1100:700;s.buffer=b;s.connect(f);f.connect(g);g.gain.value=(k==='nuke'?.7:k==='gun'?.05:.14)*v;s.start()}
+addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}},true);
+
+/* ---------- controls ---------- */
+const ptr=new Map();let pinch=0,moved=0,panning=false,painting=false;
+view.addEventListener('contextmenu',e=>e.preventDefault());
+view.addEventListener('pointerdown',e=>{view.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;hover=pickTile(e.clientX,e.clientY);
+  if(ptr.size>1){painting=false;panning=true;const p=[...ptr.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);return}
+  panning=tool==='look'||e.button>0;painting=!panning;if(painting){if(e.pointerType==='mouse')use(hover,e.timeStamp,true);else painting='wait'}});
+view.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);hover=pickTile(e.clientX,e.clientY);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(panning){if(moved>6)setFollow(false);const k=dpr()/zoom/ptr.size;pan(-dx*k,-dy*k);if(ptr.size===2){const q=[...ptr.values()],d=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);if(d>pinch*1.3){zoomBy(1,(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2);pinch=d}else if(d<pinch/1.3){zoomBy(-1,(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2);pinch=d}}}
+  else if(painting==='wait'){if(moved>8){painting=true;use(hover,e.timeStamp,true)}}});
+const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(e.type==='pointerup'){if(painting==='wait')use(hover,e.timeStamp,true);else if(panning&&moved<6&&e.button===0&&tool==='look')inspect(hover)}if(!ptr.size){painting=panning=false;if(e.pointerType!=='mouse')hover=-1}};
+view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);view.addEventListener('pointerleave',()=>{if(!ptr.size)hover=-1});
+function pan(x,y){cam.x=clamp(cam.x+x,-N*10,N*10);cam.y=clamp(cam.y+y,-40,N*10+40)}
+function zoomBy(s,cx,cy){const d=dpr(),o=zoom;zoom=clamp(s>0?(zoom<1?zoom*2:zoom+1):(zoom<=1?zoom/2:zoom-1),N>150?.25:.5,6);const a=(cx-vw()/2)*d,b=(cy-vh()/2)*d;pan(a/o-a/zoom,b/o-b/zoom)}
+let wa=0;view.addEventListener('wheel',e=>{e.preventDefault();wa+=e.deltaY;if(Math.abs(wa)>40){zoomBy(-wa,e.clientX,e.clientY);wa=0}},{passive:false});
+const keys=new Set();
+addEventListener('keydown',e=>{if(e.target.matches('select,input')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '&&!e.target.matches('button')){e.preventDefault();setSpeed(speed?0:lastSp)}else if(k==='='||k==='+')zoomBy(1,vw()/2,vh()/2);else if(k==='-')zoomBy(-1,vw()/2,vh()/2);else if(k==='['||k===']'){brush=clamp(brush+(k==='['?-1:1),1,6);$('brush').value=brush}else if(k==='escape'){if(!$('menu').hidden)$('menu').hidden=true;else{cat='Look';setTool('look');uiTools()}}keys.add(k)});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+
+/* ---------- panels ---------- */
+let lastSp=1,cardFor=null;
+function setSpeed(s){if(s)lastSp=s;speed=s;document.querySelectorAll('#speed button').forEach(b=>{b.classList.toggle('on',+b.dataset.s===s);b.setAttribute('aria-pressed',+b.dataset.s===s)})}
+$('speed').onclick=e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.s)};
+function setTool(t){tool=t;const T=TL[t];$('tools').style.display=cat==='Look'?'none':'';view.classList.toggle('look',t==='look');$('hint').textContent=T.h;$('bwrap').style.display=T.br?'':'none';document.querySelectorAll('#tools button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-pressed',b.dataset.t===t)});uiWho()}
+function uiTools(){$('tabs').innerHTML=ORD.map(c=>`<button data-c="${c}" class="${c===cat?'on':''}">${c}</button>`).join('');
+  $('tools').innerHTML=Object.entries(CATS[cat]).map(([k,t])=>`<button data-t="${k}" class="${k===tool?'on':''}"><canvas width="96" height="96" aria-hidden="true"></canvas>${t.n}</button>`).join('');icons()}
+function icons(){document.querySelectorAll('#tools button').forEach(b=>{const g=b.firstChild.getContext('2d');g.setTransform(4,0,0,4,0,0);g.clearRect(0,0,24,24);const k=K;K=4;TL[b.dataset.t].ic(g);K=k})}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;setTool(Object.keys(CATS[cat])[0]);uiTools()}};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)};
+$('brush').oninput=e=>brush=+e.target.value;
+function uiWho(){const T=TL[tool],w=$('who');w.style.display=T.civ?'':'none';if(!T.civ)return;if(T.civ===1&&mine()<0&&alive().length&&!w.dataset.n){selCiv=alive()[0].id;icons()}w.innerHTML=(T.civ>1?`<button data-w="-1" class="${mine()<0?'on':''}">${T.civ===2?'New nation':'Nobody'}</button>`:'')+alive().map(c=>`<button data-w="${c.id}" class="${c.id===selCiv?'on':''}"><i style="--c:${c.col}"></i>${c.name}</button>`).join('')}
+$('who').onclick=e=>{const b=e.target.closest('button');if(b){selCiv=+b.dataset.w;uiWho();icons()}};
+function showAsk(){const q=asks[0],a=$('ask');a.hidden=!q;if(!q)return;const A=civs[q.a].name,Z=civs[q.b].name;a.innerHTML=q.t==='war'?`<p>${A} wants to go to war with ${Z}. Will you allow it?</p><div class="row"><button class="war" data-a="1">Let them fight</button><button data-a="0">Keep the peace</button></div>`:`<p>${A} and ${Z} are tired of fighting. End their war?</p><div class="row"><button data-a="1">Make peace</button><button class="war" data-a="0">Fight on</button></div>`}
+$('ask').onclick=e=>{const b=e.target.closest('button'),q=asks[0];if(!b||!q)return;asks.shift();const y=b.dataset.a==='1',r=getRel(q.a,q.b);if(q.t==='war'){if(y)setRel(q.a,q.b,1,1);else{r.o=0;r.t=time;r.f=R()*2-1;log(`You forbid war between ${civs[q.a].name} and ${civs[q.b].name}.`)}}else if(y){r.f=R()*2-1;setRel(q.a,q.b,0)}else r.t=time;showAsk();uiPanel()};
+let pHtml='',pDown=false;
+function uiPanel(){if($('panel').hidden||pDown)return;const ae=document.activeElement;if(ae&&ae.closest('#pbody')&&ae.matches('input,select'))return;let h='';if(ptab==='blocs')h=blocHtml();
+  if(ptab==='nat'){const L=alive().map(c=>{const t=cities.filter(t=>t.civ===c.id);return{c,n:t.length,p:Math.round(t.reduce((s,t)=>s+t.pop,0)),m:milOf(c.id)}}).sort((a,b)=>b.p-a.p);
+    h=L.map(({c,n,p,m})=>`<button class="nat ${openCiv===c.id?'on':''}" id="n${c.id}" data-n="${c.id}" aria-expanded="${openCiv===c.id}"><b><i class="flag" style="--c:${c.col}"></i>${c.name}${flagOf(c)}</b><small>${blocOf(c.id)?blocOf(c.id).name+'. ':''}${ERA[c.era]}. ${p} people, ${n} ${n===1?'city':'cities'}, ${m} troops</small></button>`+(openCiv===c.id?`<div class="det">${L.filter(o=>o.c!==c).map(({c:o})=>{const s=getRel(c.id,o.id).s;return`<div class="rel"><span><i class="flag" style="--c:${o.col}"></i>${o.name}</span>${[['War',1],['Peace',0],['Ally',2]].map(([l,k])=>`<button id="r${c.id}_${o.id}_${k}" data-r="${c.id},${o.id},${k}" class="${s===k?'on':''}" aria-pressed="${s===k}">${l}</button>`).join('')}</div>`}).join('')||'<p>No other nations yet.</p>'}<div class="acts"><button id="g${c.id}" data-go="${c.id}">Find</button><button id="e${c.id}" data-era="${c.id}">Next age</button></div>${editHtml(c,L)}</div>`:'')).join('')||'<p>Nobody lives here yet. Open Life, choose People and click on some land.</p>'}
+  if(ptab==='law'){const tg=(k,l)=>`<div class="law"><span>${l}</span><button id="l_${k}" data-l="${k}" class="${laws[k]?'on':''}" aria-pressed="${laws[k]}">${laws[k]?'On':'Off'}</button></div>`;h=`<div class="law"><label for="l_war">New wars</label><select id="l_war"><option value="ask"${laws.war==='ask'?' selected':''}>Ask me first</option><option value="free"${laws.war==='free'?' selected':''}>They decide</option><option value="never"${laws.war==='never'?' selected':''}>Never</option></select></div>`+`<div class="law"><label for="l_mood">Mood of the world</label><select id="l_mood">${opt({peaceful:'Peaceful',normal:'Normal',aggressive:'Aggressive'},laws.mood)}</select></div>`+tg('pact','Attack one, fight all')+tg('autob','Nations form blocs')+tg('blocv','Colour borders by bloc')+tg('mini','Small map')+tg('nuke','Nations may use nukes')+tg('grow','Cities grow and expand')+tg('night','Day and night')+tg('border','Borders')+tg('label','City names')}
+  if(ptab==='log')h=history.map(l=>`<p><b>Year ${l[0]}</b> ${l[1]}</p>`).join('');
+  document.querySelectorAll('#ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===ptab));
+  if(h!==pHtml){const id=document.activeElement?.id;if(id==='l_war'&&ptab==='law')return;pHtml=h;$('pbody').innerHTML=h;if(id&&$('pbody').querySelector('#'+CSS.escape(id)))$(id).focus()}}
+$('pbody').addEventListener('pointerdown',()=>pDown=true);for(const k of['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>pDown=false,0));
+$('pbody').onclick=e=>{pDown=false;const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(xClick(d)){pHtml='';uiPanel();return}if(d.n){openCiv=openCiv===+d.n?-1:+d.n}else if(d.r){const[a,c,s]=d.r.split(',').map(Number);setRel(a,c,s,1)}else if(d.go){const c=cities.find(c=>c.civ===+d.go);if(c)look(c.x,c.y)}else if(d.era)nextAge(+d.era);else if(d.l){laws[d.l]=!laws[d.l];if(d.l==='border'||d.l==='blocv')redrawAll();mT=9}uiPanel()};
+$('pbody').onchange=e=>{xChange(e.target);if(e.target.id==='l_war'){laws.war=e.target.value;if(laws.war!=='ask'){asks=[];showAsk()}e.target.blur()}};
+$('ptabs').onclick=e=>{const b=e.target.closest('button');if(b){ptab=b.dataset.p;uiPanel()}};
+$('bp').onclick=()=>{$('panel').hidden=!$('panel').hidden;$('bp').classList.toggle('on',!$('panel').hidden);pHtml='';uiPanel()};
+$('bs').onclick=()=>{sound=!sound;$('bs').classList.toggle('on',sound);$('bs').setAttribute('aria-pressed',sound)};
+$('bm').onclick=()=>{$('menu').hidden=false;menuUI();$('mtype').focus()};$('mno').onclick=()=>$('menu').hidden=true;
+function setFollow(v){if(follow===v)return;follow=v;if(v&&zoom<3*dpr())zoom=clamp(Math.round(3*dpr()),3,6);uiFight()}
+$('fw').onclick=()=>setFollow(!follow);
+function uiFight(){fight=fights.includes(fight)&&fight.h>2?fight:fights.reduce((a,f)=>f.h>5&&(!a||f.h>a.h)?f:a,null);const el=$('fight');el.hidden=!fight&&!follow;$('fw').textContent=follow?'Stop':'Watch';$('fb').style.display=fight?'':'none';if(!fight){$('ft').textContent='Waiting for the next battle';return}
+  const n=c=>c<0?'Wild beasts':civs[c].name,cl=c=>c<0?'#8fc275':civs[c].col,ct=c=>units.reduce((s,u)=>s+(u.c===c&&u.d!==0&&UT[u.k].d&&u.k!=='sheep'&&Math.hypot(u.x-fight.x,u.y-fight.y)<11?UT[u.k].hp/50+.5:0),0);
+  let bc=null,bd=12;for(const c of cities){const d=Math.hypot(c.x-fight.x,c.y-fight.y);if(d<bd){bd=d;bc=c}}
+  $('ft').textContent=`${bc?'Battle for '+bc.name:'Battle in the field'}: ${n(fight.a)} against ${n(fight.b)}`;const[p,q]=$('fb').children;p.style.background=cl(fight.a);q.style.background=cl(fight.b);p.style.flexGrow=ct(fight.a)+.3;q.style.flexGrow=ct(fight.b)+.3}
+function look(x,y){setFollow(false);cam.x=(x-y)*10;cam.y=(x+y)*5-10;if(zoom<2)fit()}
+function toast(t){feed.unshift({t,l:4});feed.length=Math.min(feed.length,4);feedDirty=1}
+function inspect(i){cardFor=null;if(i>=0){let u=null,bd=1.3;regrid();near(i%N+.5,(i/N|0)+.5,1.3,(q,d)=>{if(d<bd){bd=d;u=q}});cardFor=BL[i]?{b:BL[i]}:u?{u}:{i};const c=BL[i]&&cityOf(BL[i]);if(c){openCiv=c.civ;ptab='nat';uiPanel()}}uiCard()}
+function uiCard(){const k=$('card');let h='';const q=cardFor;if(q){const fl=c=>`<i class="flag" style="--c:${civs[c].col}"></i>`;
+  if(q.b&&BL[q.b.i]===q.b){const c=cityOf(q.b),BNM={hall:'Town hall',house:'Homes',farm:'Farm',work:'Workshop',barr:'Barracks',fact:'Tank factory',air:'Airfield',silo:'Missile silo',temple:'Temple',tower:'Guard tower',wall:'Wall',bunker:'Bunker',aa:'Anti-air',mine:'Minefield',shield:'Missile shield'};h=`<b>${fl(c.civ)}${c.name}</b>${civs[c.civ].name}, ${ERA[civs[c.civ].era]}<br>${Math.round(c.pop)} people, ${c.b.length} buildings<br>Here: ${BNM[q.b.t]}${c.sick>0?'<br>Suffering a plague':c.bless>0?'<br>Blessed by you':''}`}
+  else if(q.u&&q.u.hp>0){const u=q.u;h=`<b>${u.c>=0?fl(u.c):''}${UN[u.k]}</b>${u.c>=0?'Loyal to '+civs[u.c].name:'Wild'}<br>Health ${Math.ceil(u.hp)} of ${UT[u.k].hp}`}
+  else if(q.i!==undefined){const i=q.i;h=`<b>${wet(i)?'Sea':BN[B[i]]}</b>${wet(i)?'Depth '+(SEA-H[i]):'Height '+(H[i]-SEA+1)}${OW[i]?'<br>Land of '+civs[OW[i]-1].name:CR&&CR[i]&&!wet(i)?'<br>'+NATIONS[CR[i]-1].name+' (no nation yet)':''}`}}
+  k.hidden=!h;if(h)k.innerHTML=h}
+function uiAll(){uiTools();setTool(tool);pHtml='';uiPanel();showAsk();$('wname').textContent=wname;setSpeed(speed);cardFor=null;uiCard()}
+
+/* ---------- saving ---------- */
+const enc=a=>{let s='';for(const v of a)s+=String.fromCharCode(v+48);return s},dec=s=>Uint8Array.from(s,c=>c.charCodeAt(0)-48);
+function pack(){return{v:1,N,earth,blocs,wname,time,H:enc(H),B:enc(B),O:enc(O),OW:enc(OW),civs,cities:cities.map(c=>({...c,b:c.b.map(b=>[b.t,b.e,Math.round(b.hp),b.v,b.i])})),units:units.map(u=>({...u,tgt:undefined})),rel,history,laws,nid,cam,zoom,speed,asks}}
+function unpack(s){if(!s||s.v!==1||s.H.length!==(s.N||80)**2)return false;setN(s.N||80);blank();earth=s.earth||'';H=dec(s.H);B=dec(s.B);O=dec(s.O);OW=dec(s.OW);({wname,time,civs,rel,history,laws,nid,cam,zoom,asks}=s);speed=s.speed??1;zoom=clamp(zoom,.25,6);laws={...LAWD,...laws};blocs=s.blocs||[];regions();units=s.units;
+  cities=s.cities.map(c=>{const o={...c};o.b=c.b.map(([t,e,hp,v,i])=>BL[i]={t,e,hp,v,i,c:c.id,d:DEF[t]?1:0,x:i%N+.5,y:(i/N|0)+.5});CM.set(o.id,o);return o});redrawAll();uiAll();return true}
+function save(){try{localStorage.setItem('pocket-planet',JSON.stringify(pack()))}catch{}}
+addEventListener('visibilitychange',()=>{if(document.hidden&&H)save()});
+
+/* ---------- main loop ---------- */
+let prev=0,uiT=0,saveT=0,fT=0;
+function frame(now){requestAnimationFrame(frame);const rd=Math.min(.1,(now-prev)/1000||0);prev=now;
+  const paused=!$('menu').hidden;if(speed&&!paused){let a=rd*speed,n=Math.max(1,Math.ceil(a/.07));const t0=performance.now();for(let k=0;k<n&&performance.now()-t0<28;k++)tick(a/n)}
+  const pd=speed?rd*Math.min(speed,3):0;for(const p of parts){p.l-=pd;p.x+=p.vx*pd;p.y+=p.vy*pd;p.z+=p.vz*pd;p.vz-=p.g*pd*2}parts=parts.filter(p=>p.l>0);if(parts.length>2200)parts.splice(0,parts.length-2200);
+  flash=Math.max(0,flash-rd*.6);shake*=Math.pow(.12,rd);
+  const m=260*rd*dpr()/zoom*2;if(keys.has('a')||keys.has('arrowleft'))pan(-m,0);if(keys.has('d')||keys.has('arrowright'))pan(m,0);if(keys.has('w')||keys.has('arrowup'))pan(0,-m);if(keys.has('s')||keys.has('arrowdown'))pan(0,m);
+  if(m&&['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].some(k=>keys.has(k)))setFollow(false);
+  if(follow&&fight){const q=Math.min(1,rd*2.4);cam.x+=((fight.x-fight.y)*10-cam.x)*q;cam.y+=((fight.x+fight.y)*5-groundAt(fight.x,fight.y)+70/zoom*dpr()-cam.y)*q}
+  for(const r of rings)r.t+=pd;rings=rings.filter(r=>r.t<r.L);if(rings.length>120)rings.splice(0,rings.length-120);for(const f of floats)f.t+=rd;floats=floats.filter(f=>f.t<2.6);
+  fT+=rd;if(fT>.35){fT=0;uiFight()}mT+=rd;if(mT>1.6){mT=0;drawMini()}
+  if(painting===true)use(hover,now,false);
+  render(now);
+  for(const f of feed)f.l-=rd;const L=feed.length;feed=feed.filter(f=>f.l>0);if(L!==feed.length||feedDirty){feedDirty=0;$('feed').innerHTML=feed.map(f=>`<div>${f.t}</div>`).join('')}
+  uiT+=rd;if(uiT>.7){uiT=0;$('year').textContent='Year '+yearNow();uiPanel();uiCard();const n=alive().length;if(TL[tool].civ&&$('who').childElementCount!==n+(TL[tool].civ>1?1:0))uiWho()}
+  saveT+=rd;if(saveT>20){saveT=0;save()}
+}
+function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('pocket-planet'))}catch{}
+  if(vw()<=800)$('panel').hidden=true;$('bp').classList.toggle('on',!$('panel').hidden);$('bs').classList.add('on');
+  let ok=false;try{ok=unpack(s)}catch(e){console.warn(e)}if(!ok)newWorld({type:'isles',size:128,nc:6,age:1,warm:130});requestAnimationFrame(frame)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>pack());
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>

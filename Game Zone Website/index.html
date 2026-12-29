@@ -16,7 +16,7 @@
 <script src="gz-app.js"></script>
 <script src="news.js"></script>
 <!-- Each card uses its game's own fonts. Without internet they fall back to normal fonts. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Barlow+Semi+Condensed:wght@400;500&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&family=Grenze+Gotisch:wght@800&family=Figtree:wght@600;700&family=Londrina+Solid:wght@400;900&family=Patrick+Hand&family=Six+Caps&family=B612+Mono:wght@400;700&family=B612:wght@400;700&family=Lilita+One&family=Caprasimo&family=Grandstander:wght@500;700&family=Bowlby+One&family=Jersey+20&family=Pixelify+Sans:wght@700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Barlow:wght@400;500&family=Rajdhani:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&family=Limelight&family=Monoton&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@500;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700&family=Barlow+Semi+Condensed:wght@400;500&family=Orbitron:wght@800;900&family=Press+Start+2P&family=Unbounded:wght@700;900&family=Teko:wght@500;600&family=Special+Elite&family=Bungee&family=Rubik:wght@500;700&family=Grenze+Gotisch:wght@800&family=Figtree:wght@600;700&family=Londrina+Solid:wght@400;900&family=Patrick+Hand&family=Six+Caps&family=B612+Mono:wght@400;700&family=B612:wght@400;700&family=Lilita+One&family=Caprasimo&family=Grandstander:wght@500;700&family=Bowlby+One&family=Jersey+20&family=Yeseva+One&family=Literata:ital,wght@0,400;0,600;1,400&family=Outfit:wght@400;600&family=Pixelify+Sans:wght@700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
   :root {
     --bg: #07040f;
@@ -803,6 +803,85 @@
   .bo-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; white-space: nowrap; font: 700 36px "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.85); }
   .bo-pop.go { animation: ff-big 1.7s ease-out forwards; } .bo-pop.gold { color: #ffd257; }
 
+  .art-light canvas, .art-planet canvas, .art-main canvas, .art-dj canvas, .art-once canvas, .art-bart canvas { width: 100%; height: 100%; display: block; }
+
+  /* ================= LIGHTHOUSE 9: something moves whenever the light looks away ================= */
+  .t-light {
+    --c: #f0705a; --card-bg: linear-gradient(180deg, #0a2b2f, #03100f); --card-fg: #f3efe0; --card-muted: #a9cbc4;
+    --font-title: "Yeseva One", Georgia, serif; --font-body: "Literata", Georgia, serif;
+    --btn-bg: #f0705a; --btn-fg: #24100c; --btn-r: 10px; --btn-shadow: 0 0 26px -6px rgba(240,112,90,.8);
+  }
+  .t-light h2 { font-size: 2rem; font-weight: 400; line-height: 1; }
+  .t-light .tag { color: #f0907c; }
+  .t-light .play { font-family: "Literata", Georgia, serif; font-weight: 600; letter-spacing: .04em; }
+  .art-light { background: #020a0d; }
+  .l9-sub { position: absolute; left: 14px; right: 100px; bottom: 13px; pointer-events: none; font: italic 400 14px/1.25 "Literata", Georgia, serif; color: #f3efe0; text-shadow: 0 0 7px #000, 0 1px 2px #000; }
+  .l9-sub.bad { color: #ff9a86; }
+
+  /* ================= POCKET PLANET: a little block world, and you are its god ================= */
+  .t-planet {
+    --c: #ffd257; --card-bg: linear-gradient(180deg, #3b2d54, #2a1f3d); --card-fg: #fff3d6; --card-muted: #cdbfdc;
+    --font-title: "Fredoka", "Trebuchet MS", sans-serif; --font-body: "Fredoka", "Trebuchet MS", sans-serif;
+    --btn-bg: #ff7352; --btn-fg: #2a1f3d; --btn-r: 12px; --btn-shadow: none;
+  }
+  .t-planet h2 { font-size: 1.95rem; font-weight: 700; line-height: 1; }
+  .t-planet .play { font-weight: 700; letter-spacing: .04em; }
+  .art-planet { background: #3fa9d6; }
+  .pp-box { position: absolute; pointer-events: none; background: #2a1f3d; color: #fff3d6; border-radius: 10px; padding: 5px 11px; font: 600 14px/1.15 "Fredoka", "Trebuchet MS", sans-serif; white-space: nowrap; }
+  .pp-box small { display: block; font-size: 11.5px; color: #ffd257; }
+  .pp-year { left: 10px; top: 10px; } .pp-tool { left: 10px; bottom: 10px; transition: background .2s, color .2s; } .pp-tool.on { background: #ff7352; color: #2a1f3d; }
+
+  /* ================= MAINSTAGE: beams, lasers, flames and a very happy crowd ================= */
+  .t-main {
+    --c: #ff5140; --card-bg: linear-gradient(180deg, #351c2d, #1b0d17); --card-fg: #fff4e4; --card-muted: #d3b8c4;
+    --font-title: "Bungee", Impact, sans-serif; --font-body: "Outfit", system-ui, sans-serif;
+    --btn-bg: #ffc840; --btn-fg: #1b0d17; --btn-r: 12px; --btn-shadow: none;
+  }
+  .t-main h2 { font-size: 2.05rem; font-weight: 400; line-height: 1; text-shadow: 0 3px 0 #ff5140; }
+  .t-main .tag { color: #ffc840; }
+  .t-main .play { font-weight: 400; font-size: .95rem; letter-spacing: .02em; }
+  .art-main { background: #080409; }
+  .ms-pop { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; white-space: nowrap; font: 400 36px "Bungee", Impact, sans-serif; color: #fff4e4; text-shadow: 0 4px 0 #ff5140, 0 0 26px rgba(255,81,64,.9); }
+  .ms-pop.go { animation: ff-big 1.3s ease-out forwards; }
+
+  /* ================= HEADLINER: two decks, one mixer and a crowd that notices ================= */
+  .t-dj {
+    --c: #ff5436; --card-bg: linear-gradient(180deg, #251b18, #120e0d); --card-fg: #f6f1ea; --card-muted: #b9b0a6;
+    --font-title: "Barlow Condensed", "Arial Narrow", sans-serif; --font-body: "Barlow", system-ui, sans-serif;
+    --btn-bg: #ff5436; --btn-fg: #1c0b06; --btn-r: 6px; --btn-shadow: none;
+  }
+  .t-dj h2 { font-size: 2.6rem; font-weight: 700; line-height: .85; }
+  .t-dj .play { font-weight: 700; font-size: 1.12rem; letter-spacing: .04em; }
+  .art-dj { background: #120e0d; }
+  .hl-vibe { position: absolute; left: 11px; top: 10px; width: 118px; padding: 5px 9px 7px; border-radius: 6px; background: rgba(24,18,17,.9); color: #f6f1ea; pointer-events: none; font: 700 14px/1.2 "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .hl-vibe div { height: 5px; margin-top: 4px; border-radius: 3px; background: #43362f; overflow: hidden; } .hl-vibe i { display: block; height: 100%; width: 20%; background: #ff5436; }
+
+  /* ================= GOING ONCE: ten seconds with a flashlight, then the bidding starts ================= */
+  .t-once {
+    --c: #ffc845; --card-bg: linear-gradient(180deg, #1d4c50, #12383c); --card-fg: #fff3dc; --card-muted: #bcd6d2;
+    --font-title: "Bowlby One", Impact, sans-serif; --font-body: "Figtree", system-ui, sans-serif;
+    --btn-bg: #e8501f; --btn-fg: #ffffff; --btn-r: 8px; --btn-shadow: none;
+  }
+  .t-once h2 { font-size: 1.75rem; font-weight: 400; line-height: 1; }
+  .t-once .play { font-weight: 400; font-size: .92rem; letter-spacing: .02em; }
+  .art-once { background: #ffc845; }
+  .go-say { position: absolute; left: 12px; bottom: 11px; pointer-events: none; padding: 5px 11px; border-radius: 8px; background: #1c2b2d; color: #ffc845; font: 400 15px/1.2 "Bowlby One", Impact, sans-serif; white-space: nowrap; }
+  .go-say.sold { background: #e8501f; color: #fff; }
+
+  /* ================= ROOM 9: BART: a test dummy with a bad feeling (no gore on the card on purpose: everybody sees it) ================= */
+  .t-bart {
+    --c: #d4551a; --card-bg: linear-gradient(180deg, #1c2322, #0b0f0f); --card-fg: #e8e0cd; --card-muted: #a9a591;
+    --font-title: "Barlow Condensed", "Arial Narrow", sans-serif; --font-body: "Barlow", system-ui, sans-serif;
+    --btn-bg: #d4551a; --btn-fg: #14100c; --btn-r: 2px; --btn-shadow: none;
+  }
+  .t-bart h2 { font-size: 2.7rem; font-weight: 700; line-height: .85; } .t-bart h2 small { font-size: 1.25rem; font-weight: 600; color: #a9a591; margin-right: 9px; }
+  .t-bart .tag { color: #f07a3c; }
+  .t-bart .play { font-weight: 700; font-size: 1.1rem; letter-spacing: .04em; }
+  .art-bart { background: #0b0f0f; }
+  .rb9-age { position: absolute; right: 34px; top: 11px; pointer-events: none; padding: 1px 9px 2px; border-radius: 3px; background: #e8e0cd; color: #0b0f0f; font: 700 25px/1.15 "Barlow Condensed", "Arial Narrow", sans-serif; }
+  .rb9-vit { position: absolute; left: 13px; top: 10px; pointer-events: none; color: #e8e0cd; font: 700 20px/1 "Barlow Condensed", "Arial Narrow", sans-serif; text-shadow: 0 1px 3px #000; } .rb9-vit span { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 500; color: #a9a591; }
+  .rb9-say { position: absolute; left: 60%; top: 25%; max-width: 32%; pointer-events: none; padding: 5px 10px; border-radius: 9px 9px 9px 0; background: #e8e0cd; color: #14100c; font: 500 13px/1.2 "Barlow", system-ui, sans-serif; opacity: 0; transition: opacity .2s; } .rb9-say.on { opacity: 1; }
+
   /* ================= AFTER HOURS: a dark office corridor, and something in it ================= */
   .t-hours {
     --c: #ff3b2c; --card-bg: linear-gradient(180deg, #0d0c0b, #040405); --card-fg: #e6e1d3; --card-muted: #8c897d;
@@ -1440,6 +1519,19 @@ const GAMES = [
     description: "Twelve heroes, one hundred locations and a boss at the end of every region. Dodge the red ground, combine upgrades, unlock skins and take down the Devourer of Worlds." },
   { title: "Backyard to Orbit", file: "backyard-to-orbit.html", theme: "orbit", tag: "Rocket Building Sandbox",
     description: "Start with a soda bottle on the lawn and end up in space. Design your own rocket, launch it, fly it and bring it home by parachute or on its engines. Even the Moon is an option." },
+  { title: "Lighthouse 9", file: "lighthouse-9.html", theme: "light", tag: "Space Horror · 1–4 Players",
+    description: "A lighthouse in deep space, a ship that was lost forty years ago, and something that only moves when you look away. Eight chapters and six endings, alone or with friends. Contains jumpscares." },
+  { title: "Pocket Planet", file: "pocket-planet.html", theme: "planet", tag: "God Game Sandbox",
+    description: "Drop people on a block world and watch huts grow into cities with tanks and helicopters. Make alliances, start wars, or send in a meteor, a dragon or a volcano. Play on made-up islands or on Earth." },
+  { title: "Mainstage", file: "mainstage.html", theme: "main", tag: "Festival Simulator",
+    description: "Run the lights, lasers, flames and fireworks of a giant festival, in time with your own music. Play a free show on 24 stages, or grow a back garden party into a stage in space. Has flashing lights." },
+  { title: "Headliner", file: "headliner.html", theme: "dj", tag: "3D DJ Simulator",
+    description: "Mix your own MP3s on decks, mixers and turntables you can really grab. Scratch, sync, swap the bass and play your way from a bedroom to the main stage while the crowd reacts." },
+  { title: "Going Once", file: "going-once.html", theme: "once", tag: "Storage Auctions",
+    description: "The door rolls up and you get ten seconds with a flashlight. Then bid against four rivals, unpack what you won, spot the fakes, sell it all and make rent before the day is over." },
+  // mature: true keeps a game out of the Random button
+  { title: "Room 9: Bart", file: "room-9-bart.html", theme: "bart", tag: "17+ · Extreme Gore Sandbox", mature: true,
+    description: "Bart is a test dummy who can always be put back together. A dark physics sandbox with ragdolls, tools, traps and Bart fights. Very bloody: only for players aged 17 and up." },
   // everything else, from newest to oldest
   { title: "Passive-Aggressive Chess", file: "passive-aggressive-chess.html", theme: "pac", tag: "Chess · 1–4 Players",
     description: "Chess, but the pieces have opinions. They refuse, run off, take naps and go on strike. Beg, bribe or yell, against the bot or up to 3 friends online. Normal chess included." },
@@ -1716,6 +1808,43 @@ const THEMES = {
       <div class="bo-hud bo-t"></div><div class="bo-hud bo-h"></div>
       <div class="bo-pop"></div>
     </div>`, init: orbitCard },
+
+  light: { color: "#f0705a", art: () => `
+    <div class="art art-light">
+      <canvas width="640" height="400"></canvas>
+      <div class="l9-sub"></div>
+    </div>`, init: lightCard },
+
+  planet: { color: "#ffd257", art: () => `
+    <div class="art art-planet">
+      <canvas width="640" height="400"></canvas>
+      <div class="pp-box pp-year">Braulon<small>Year 1 · Tribal age</small></div><div class="pp-box pp-tool">Look</div>
+    </div>`, init: planetCard },
+
+  main: { color: "#ff5140", art: () => `
+    <div class="art art-main">
+      <canvas width="640" height="400"></canvas>
+      <div class="ms-pop"></div>
+    </div>`, init: mainCard },
+
+  dj: { color: "#ff5436", art: () => `
+    <div class="art art-dj">
+      <canvas width="640" height="400"></canvas>
+      <div class="hl-vibe"><span>Warming up</span><div><i></i></div></div>
+    </div>`, init: djCard },
+
+  once: { color: "#ffc845", art: () => `
+    <div class="art art-once">
+      <canvas width="640" height="400"></canvas>
+      <div class="go-say"></div>
+    </div>`, init: onceCard },
+
+  bart: { color: "#d4551a", titleHTML: "<small>Room 9:</small>Bart", art: () => `
+    <div class="art art-bart">
+      <canvas width="640" height="400"></canvas>
+      <div class="rb9-vit">Bart<span>Fine</span></div><div class="rb9-age">17+</div>
+      <div class="rb9-say"></div>
+    </div>`, init: bartCard },
 };
 
 const $ = s => document.querySelector(s);
@@ -2879,7 +3008,8 @@ function cardLoop(cv, frame) {
   (function loop(now) {
     if (!cv.isConnected) return;
     requestAnimationFrame(loop);
-    if (!cv.getBoundingClientRect().width || now - last < 15) return;
+    if (now - last < 15) return;
+    const r = cv.getBoundingClientRect(); if (!r.width || r.bottom < -60 || r.top > innerHeight + 60) return;   // scrolled away: take a break
     last = now; frame();
   })(0);
 }
@@ -4049,6 +4179,239 @@ function orbitCard(card) {
   next(); fade = 0; cardLoop(cv, () => { step(); draw(); });
 }
 
+/* shared by the six cards below: short names for the shapes they draw all the time */
+function artKit(c) {
+  const path = pts => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); };
+  return {
+    rect: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); },
+    round: (x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); },
+    oval: (x, y, a, b, col, r = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fill(); },
+    poly: (pts, col) => { path(pts); c.closePath(); c.fillStyle = col; c.fill(); },
+    line: (pts, w, col) => { path(pts); c.lineCap = c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = col; c.stroke(); },
+    glow: (x, y, R, rgb, k) => { const g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(${rgb},${k})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - R, y - R, R * 2, R * 2); },
+    down: (h, ...cols) => { const g = c.createLinearGradient(0, 0, 0, h); cols.forEach((q, i) => g.addColorStop(i / (cols.length - 1), q)); return g; },
+    noise: i => { const s = Math.sin(i * 91.3 + 4.7) * 43758.5453; return s - Math.floor(s); },
+  };
+}
+
+/* ---------- Lighthouse 9: it only moves when the beam is pointing somewhere else ---------- */
+function lightCard(card) {
+  const art = card.querySelector(".art-light"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, sub = art.querySelector(".l9-sub"), { rect, oval, poly, line, glow, down, noise } = artKit(c);
+  let W = 320, f = 0, a = 2.2, steps = 0, lit = false, dark = 0, seen = 0, power = 1, wait = 0;
+  const say = (s, bad) => { sub.textContent = s; sub.className = "l9-sub" + (bad ? " bad" : ""); };
+  const LX = () => W * .3, LY = 58, spot = () => LX() + Math.cos(a) * W * .6, its = () => W * (.93 - steps * .135);
+  const LINES = ["Keep it in sight.", "It was further away before.", "Do not turn off the light.", "It is at the door."];
+  say("Something is calling.");
+  function step() {
+    f++;
+    if (dark) { dark++; power = dark < 14 ? (dark % 5 < 2 ? .7 : .1) : dark > 190 ? (dark % 6 < 3 ? .9 : .3) : 0; if (dark === 16) say("You looked away.", true); if (dark > 210) { dark = 0; power = 1; steps = 0; a = 2.2; say("Something is calling."); } return; }
+    a += .024; if (wait) wait--; const on = Math.sin(a) > -.35 && Math.abs(spot() - its()) < 40;
+    if (on && !lit) { seen++; say(LINES[Math.min(3, steps)], steps > 2); }
+    if (!on && lit && !wait) { steps++; wait = 150; if (steps > 4) dark = 1; }
+    lit = on;
+  }
+  function it(x, y, s, bright) {   // tall, pale, arms too long, never caught moving
+    c.save(); c.translate(x, y); c.scale(s, s); const SK = `rgb(${[178, 196, 186].map(q => Math.round(q * bright + 6)).join()})`, DK = `rgb(${[70, 88, 86].map(q => Math.round(q * bright + 5)).join()})`; const odd = [0, -.25, .3, -.4, .15][steps % 5];
+    line([[-4, -24], [-6, 0]], 4.4, DK); line([[4, -24], [7, 0]], 4.4, DK); poly([[-9, -57], [9, -57], [6, -22], [-6, -22]], SK); for (let k = 0; k < 3; k++) line([[-5, -49 + k * 6], [5, -48 + k * 6]], 1, DK);
+    line([[-8, -55], [-15, -34], [-13 - odd * 8, -9]], 3.6, SK); line([[8, -55], [15 + odd * 9, -39], [17 + odd * 16, -14 - Math.abs(odd) * 26]], 3.6, SK); for (const q of [-3, 0, 3]) { line([[-13 - odd * 8, -9], [-13 - odd * 8 + q, -2]], 1.4, SK); line([[17 + odd * 16, -14 - Math.abs(odd) * 26], [17 + odd * 16 + q, -7 - Math.abs(odd) * 26]], 1.4, SK); }
+    c.translate(0, -58); c.rotate(odd); oval(0, -9, 6.6, 10, SK); oval(-2.7, -11, 1.7, 2.7, "#040606"); oval(2.7, -11, 1.7, 2.7, "#040606"); oval(0, -4, 2, 3.6, "#040606"); c.restore();
+  }
+  function draw() {
+    W = fitSharp(cv, c); c.fillStyle = down(H, "#02070c", "#062027"); c.fillRect(0, 0, W, H);
+    for (let k = 0; k < 90; k++) { c.globalAlpha = .3 + noise(k + 300) * .6 * (.7 + Math.sin(f * .03 + k) * .3); const s = noise(k + 60) > .9 ? 1.9 : 1; rect(noise(k) * W, noise(k + 200) * 165, s, s, "#e9f3e6"); } c.globalAlpha = 1;
+    const px = W * .7, py = 70, R = 57, ring = (from, to) => { for (let k = 0; k < 7; k++) { c.beginPath(); c.ellipse(px, py, R * 1.42 + k * 5.4, (R * 1.42 + k * 5.4) * .25, -.2, from, to); c.lineWidth = k % 3 === 1 ? 1.6 : 4; c.strokeStyle = ["#8a3f24", "#d98a4e", "#6b2f1e", "#c4643a", "#e8a868", "#7a3822", "#a9522f"][k]; c.globalAlpha = .8; c.stroke(); } c.globalAlpha = 1; };
+    glow(px, py, R * 1.9, "240,112,70", .3); ring(Math.PI, Math.PI * 2); c.save(); c.beginPath(); c.arc(px, py, R, 0, 7); c.clip(); c.fillStyle = down(py + R, "#f0a878", "#e8805a", "#b8452e"); c.fillRect(px - R, py - R, R * 2, R * 2); for (let k = 0; k < 16; k++) oval(px - R + ((noise(k) * R * 3 + f * .06) % (R * 3)) - 15, py - R + noise(k + 20) * R * 2, 13 + noise(k + 4) * 20, 2 + noise(k + 7) * 4, k % 2 ? "rgba(150,48,30,.45)" : "rgba(255,214,170,.3)"); const sh = c.createRadialGradient(px - 22, py - 20, 10, px, py, R * 1.12); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(3,8,14,.86)"); c.fillStyle = sh; c.fillRect(px - R, py - R, R * 2, R * 2); c.restore(); ring(0, Math.PI);
+    for (let k = 0; k < 5; k++) { const x = ((noise(k + 80) * W + f * .1 * (k + 1)) % (W + 40)) - 20, y = 24 + noise(k + 90) * 92; oval(x, y, 4 + k % 3, 3 + k % 2, "#1c4a4e", k); oval(x - 1, y - 1, 2.4, 1.6, "#3a7a78", k); }
+    // rock the lighthouse stands on
+    const lx = LX(), sx = spot(), g = y => y; c.fillStyle = "#071a1d"; c.beginPath(); c.moveTo(-5, H); c.lineTo(-5, 176); for (let x = 0; x <= W + 10; x += 12) c.lineTo(x, 166 - 11 * Math.exp(-(((x - lx) / 78) ** 2)) + noise(x) * 5); c.lineTo(W + 10, H); c.fill();
+    for (let k = 0; k < 26; k++) poly([[noise(k + 40) * W, 178 + noise(k) * 18], [noise(k + 40) * W + 8, 172 + noise(k) * 18], [noise(k + 40) * W + 19, 180 + noise(k) * 18]], "rgba(60,120,120,.16)");
+    if (power > .05) { c.globalCompositeOperation = "lighter"; const near = Math.sin(a), w = 17 + Math.max(0, near) * 20, ey = 150 + near * 22; const b = c.createLinearGradient(lx, LY, sx, ey); b.addColorStop(0, `rgba(255,240,179,${.62 * power})`); b.addColorStop(1, `rgba(255,240,179,${.07 * power})`); c.fillStyle = b; c.beginPath(); c.moveTo(lx, LY - 3); c.lineTo(sx + w, ey - 9); c.lineTo(sx - w, ey + 9); c.lineTo(lx, LY + 3); c.fill();
+      if (near > -.35) { const e = c.createRadialGradient(sx, 178, 2, sx, 178, 56); e.addColorStop(0, `rgba(255,240,179,${.5 * power})`); e.addColorStop(1, "rgba(255,240,179,0)"); c.save(); c.translate(0, 178); c.scale(1, .3); c.translate(0, -178); c.fillStyle = e; c.fillRect(sx - 60, 118, 120, 120); c.restore(); } c.globalCompositeOperation = "source-over"; }
+    if (!dark && steps < 5) it(its(), 179, .72 + steps * .06, lit ? 1 : .13);
+    // the tower
+    const T = [[lx - 15, 158], [lx - 9, 74], [lx + 9, 74], [lx + 15, 158]]; poly(T, "#b9c4bb"); poly([[lx - 11.8, 114], [lx - 9.6, 84], [lx + 9.6, 84], [lx + 11.8, 114]], "#b8483a"); poly([[lx + 2, 158], [lx + 2, 74], [lx + 9, 74], [lx + 15, 158]], "rgba(4,18,22,.55)"); for (const y of [95, 124, 141]) rect(lx - 2, y, 3.4, 6, "#ffe9a8"); rect(lx - 14, 70, 28, 4.5, "#23383a"); for (let k = -13; k <= 13; k += 5.2) rect(lx + k, 64, 1, 7, "#5a7a78"); rect(lx - 14, 63, 28, 1.2, "#5a7a78"); rect(lx - 7, 51, 14, 19, power > .3 ? "#fff3c4" : "#1a2b2c"); rect(lx - .7, 51, 1.4, 19, "#23383a"); poly([[lx - 10, 51], [lx, 39], [lx + 10, 51]], "#8e3428"); line([[lx, 39], [lx, 29]], 1.4, "#5a7a78"); rect(lx - 4, 146, 8, 12, "#3a1c18");
+    poly([[lx - 47, 163], [lx - 47, 149], [lx - 34, 140], [lx - 19, 149], [lx - 19, 163]], "#132a2c"); poly([[lx - 51, 150], [lx - 34, 137], [lx - 16, 150]], "#7a2f24"); rect(lx - 38, 151, 7, 6, power > .3 ? "#f0a35a" : "#0c1a1b");
+    if (power > .05) glow(lx, 60, 44 + Math.max(0, Math.sin(a)) * 46, "255,240,179", (.55 + Math.max(0, Math.sin(a)) * .4) * power);
+    if (dark > 13 && power < .2) { rect(0, 0, W, H, "rgba(1,5,7,.93)"); const u = Math.min(1, (dark - 30) / 130); if (u > 0) { const s = .8 + u * u * 2.6, y = 104; c.save(); c.translate(W / 2 + Math.sin(f * .05) * 2, y); c.scale(s, s); c.globalAlpha = Math.min(1, u * 3); for (const d of [-1, 1]) { glow(d * 8.5, 0, 12, "240,112,90", .5); oval(d * 8.5, 0, 3.1, 1.9 + u * .8, "#ffd9c2"); oval(d * 8.5, 0, .9, 1.7, "#1a0806"); } if (u > .5) { c.globalAlpha = (u - .5) * 1.2; oval(0, 14, 5 + u * 3, 3 + u * 7, "#2a0b08"); } c.restore(); } }
+    const v = c.createRadialGradient(W / 2, 92, 90, W / 2, 92, W * .68); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,4,6,.72)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  }
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Pocket Planet: two nations grow on a block island, until you get bored ---------- */
+function planetCard(card) {
+  const art = card.querySelector(".art-planet"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, yearEl = art.querySelector(".pp-year"), toolEl = art.querySelector(".pp-tool"), { rect, oval, poly, line, glow, noise } = artKit(c);
+  const N = 17, TX = 11.6, TY = 5.8, Z = 6, ERAS = ["Tribal age", "Village age", "Castle age", "Industrial age", "Atomic age"], NAT = [["#e8402e", "#a82a20"], ["#8a4fc4", "#5f3290"]], TOPS = { sand: ["#f2da97", "#d2b678", "#b89a60"], grass: ["#7cc653", "#5fa83f", "#4c8a34"], rock: ["#a5a1ae", "#85818f", "#6c6876"], snow: ["#f3f8fc", "#c9d8e6", "#a9b8c8"], burnt: ["#5e5154", "#483d40", "#382f32"], field: ["#e8c94e", "#c4a43c", "#a4872e"] };
+  let W = 320, f = 0, year = 1, map, homes, folk, plan = 0, ev = null, t = 0, bits = [], shake = 0, ground = null, gw = 0;
+  const iso = (x, y, z) => [W / 2 + (x - y) * TX, 27 + (x + y) * TY - z * Z + (N < 18 ? 0 : 0)];
+  function fresh() {
+    map = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = (x - 8) / 8.4, dy = (y - 8) / 8.4, d = Math.hypot(dx, dy) + (noise(x * 7 + y * 31 + plan) - .5) * .17 + Math.sin(x * .9 + plan) * .07, m = Math.hypot(x - 8.5, y - 3.8); let h = d > .93 ? 0 : d > .77 ? 1 : 2, k = h === 1 ? "sand" : "grass"; if (h && m < 3.1) { h = m < 1.3 ? 6 : m < 2.2 ? 4 : 3; k = h > 4 ? "snow" : "rock"; } map.push({ h, k, tree: k === "grass" && noise(x * 13 + y * 5 + plan * 3) > .74 }); }
+    homes = []; folk = []; year = 1; ground = null; for (const [n, x, y] of [[0, 4, 10], [1, 12, 11]]) add(n, x, y); t = 0; ev = null; tool("Look", false);
+  }
+  const at = (x, y) => map[y * N + x], tool = (s, on) => { toolEl.textContent = s; toolEl.classList.toggle("on", on); };
+  function add(n, x, y) { const q = at(x, y); if (!q || !q.h || q.k !== "grass" || homes.some(o => o.x === x && o.y === y)) return false; q.tree = false; ground = null; homes.push({ n, x, y, l: 0, b: f }); if (folk.length < 22) folk.push({ n, x, y, tx: x, ty: y, s: Math.random() * 9 }); return true; }
+  function wreck(x, y, r) { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (Math.hypot(i - x, j - y) < r) { const q = at(i, j); if (q.h) { q.k = "burnt"; q.tree = false; if (Math.hypot(i - x, j - y) < r * .55) q.h = Math.max(1, q.h - 1); } } homes = homes.filter(o => Math.hypot(o.x - x, o.y - y) >= r); folk = folk.filter(o => Math.hypot(o.x - x, o.y - y) >= r); ground = null; }
+  function boom(x, y, z, n, cols) { const [a, b] = iso(x, y, z); for (let k = 0; k < n; k++) { const q = Math.random() * 6.3, v = .5 + Math.random() * 2.6; bits.push({ x: a, y: b, vx: Math.cos(q) * v, vy: Math.sin(q) * v * .6 - 1.6, c: pick(cols), l: 26 + Math.random() * 26, s: 2 + Math.random() * 3.4 }); } }
+  function step() {
+    f++; t++; if (shake > .2) shake *= .9; if (f % 9 === 0) year++;
+    if (!ev && f % 15 === 0 && homes.length) { const o = pick(homes), g = 3; add(o.n, o.x + (Math.random() * g | 0) - 1, o.y + (Math.random() * g | 0) - 1); const u = pick(homes); if (u.l < Math.min(3, year / 26 | 0)) u.l++; if (Math.random() < .25) { const x = o.x + (Math.random() * 3 | 0) - 1, y = o.y + (Math.random() * 3 | 0) - 1, q = at(x, y); if (q && q.k === "grass" && !homes.some(w => w.x === x && w.y === y)) { q.k = "field"; q.tree = false; ground = null; } } }
+    if (f % 8 === 0) yearEl.innerHTML = `Braulon<small>Year ${year} · ${ERAS[Math.min(4, year / 24 | 0)]}</small>`;
+    for (const p of folk) { const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy); if (d < .1) { const x = Math.max(0, Math.min(N - 1, Math.round(p.x + Math.random() * 5 - 2.5))), y = Math.max(0, Math.min(N - 1, Math.round(p.y + Math.random() * 5 - 2.5))); if (at(x, y).h && at(x, y).h < 3) { p.tx = x; p.ty = y; } } else { const nx = p.x + dx / d * .03, ny = p.y + dy / d * .03, q = at(Math.round(nx), Math.round(ny)); if (q.h && q.h < 3) { p.x = nx; p.y = ny; } else { p.tx = p.x; p.ty = p.y; } } }
+    if (t === 620) { tool(["☄️ Meteor", "🐉 Dragon"][plan % 2], true); } if (t === 680) { const o = pick(homes.filter(q => q.n === plan % 2)) || { x: 8, y: 11 }; ev = { k: plan % 2, x: o.x, y: o.y, t: 0 }; }
+    if (ev) { ev.t++; if (ev.k === 0) { if (ev.t === 46) { shake = 12; wreck(ev.x, ev.y, 3.3); boom(ev.x, ev.y, 2, 60, ["#ff7a26", "#ffd257", "#5e5154", "#ff7352"]); } } else { const dx = -3 + ev.t * .105, dy = ev.y + Math.sin(ev.t * .05) * .8; ev.dx = dx; ev.dy = dy; if (ev.t > 30 && ev.t % 17 === 0 && dx > 1 && dx < N - 1) { wreck(Math.round(dx), Math.round(dy), 1.6); boom(dx, dy, 2, 16, ["#ff7a26", "#ffd257", "#ff7352"]); shake = 4; } } if (ev.t > 235) { plan++; fresh(); } }
+    for (let k = bits.length; k--;) { const b = bits[k]; b.x += b.vx; b.y += b.vy; b.vy += .09; if (--b.l < 0) bits.splice(k, 1); }
+  }
+  function box(g, x, y, z, w, h, top, left, right) { g.fillStyle = left; g.beginPath(); g.moveTo(x - w, y - z); g.lineTo(x, y + w / 2 - z); g.lineTo(x, y + w / 2 - z + h); g.lineTo(x - w, y - z + h); g.fill(); g.fillStyle = right; g.beginPath(); g.moveTo(x + w, y - z); g.lineTo(x, y + w / 2 - z); g.lineTo(x, y + w / 2 - z + h); g.lineTo(x + w, y - z + h); g.fill(); g.fillStyle = top; g.beginPath(); g.moveTo(x, y - w / 2 - z); g.lineTo(x + w, y - z); g.lineTo(x, y + w / 2 - z); g.lineTo(x - w, y - z); g.fill(); }
+  function paint() {   // the land only gets redrawn when it changes
+    ground = document.createElement("canvas"); ground.width = W * 2; ground.height = H * 2; gw = W; const g = ground.getContext("2d"); g.scale(2, 2);
+    for (let s = 0; s < N * 2 - 1; s++) for (let x = Math.max(0, s - N + 1); x <= Math.min(N - 1, s); x++) { const y = s - x, q = at(x, y); if (!q.h) { let near = false; for (const [i, j] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) if (at(x + i, y + j)?.h && x + i >= 0 && x + i < N) near = true; if (near) { const [a, b] = iso(x, y, 0); box(g, a, b, 0, TX + .3, 0, "#62cbdd", "#62cbdd", "#62cbdd"); } continue; }
+      const [a, b] = iso(x, y, q.h), T = TOPS[q.k]; box(g, a, b, 0, TX + .3, q.h * Z + 2, T[0], T[1], T[2]); if (q.k === "field") for (let k = -1; k < 2; k++) { g.strokeStyle = "#b8962e"; g.lineWidth = 1; g.beginPath(); g.moveTo(a - 6 + k * 3, b + k * 1.5 + 1); g.lineTo(a + 3 + k * 3, b - 3.5 + k * 1.5); g.stroke(); } }
+  }
+  function draw() {
+    W = fitSharp(cv, c); if (!ground || gw !== W) paint(); c.fillStyle = "#328bc6"; c.fillRect(0, 0, W, H); oval(W / 2, 124, W * .57, 92, "#3fa9d6"); for (let k = 0; k < 13; k++) { const x = (noise(k) * W + f * .13) % W, y = noise(k + 30) * H; line([[x - 6, y], [x, y - 2.4], [x + 6, y]], 1.4, "rgba(255,255,255,.4)"); }
+    c.save(); if (shake > .3 && !reduceMotion) c.translate(Math.sin(f * 2.2) * shake * .5, Math.cos(f * 1.8) * shake * .4); c.drawImage(ground, 0, 0, W, H);
+    const all = []; map.forEach((q, i) => { if (q.tree) all.push([i % N + (i / N | 0), () => { const [a, b] = iso(i % N, i / N | 0, q.h); rect(a - 1.2, b - 5, 2.4, 6, "#7a5230"); box(c, a, b - 5, 6, 6, 7, "#5fb043", "#489434", "#38782a"); box(c, a, b - 12, 3, 3.6, 4, "#74c454", "#54a03e", "#428632"); }]); });
+    for (const o of homes) all.push([o.x + o.y + .1, () => { const q = at(o.x, o.y), [a, b] = iso(o.x, o.y, q.h), C = NAT[o.n], u = Math.min(1, (f - o.b) / 14); c.save(); c.translate(a, b); c.scale(u, u); if (o.l < 2) { box(c, 0, 0, 6, 6.6, 7, "#d8b488", "#c89a68", "#a87c4e"); c.fillStyle = C[0]; c.beginPath(); c.moveTo(-8, -6); c.lineTo(-1, -14 - o.l * 2); c.lineTo(8.5, -6.4); c.lineTo(0, -1.6); c.fill(); c.fillStyle = C[1]; c.beginPath(); c.moveTo(-1, -14 - o.l * 2); c.lineTo(8.5, -6.4); c.lineTo(0, -1.6); c.fill(); } else { const h = o.l === 2 ? 15 : 24; box(c, 0, 0, h, 7, h + 1, C[0], o.l === 2 ? "#bcb6c4" : "#dfe6ee", o.l === 2 ? "#928c9c" : "#a8b4c4"); for (let k = 5; k < h - 2; k += 5) { c.fillStyle = "#ffd257"; c.fillRect(-4.6, -k + 1, 2, 2.4); c.fillRect(2.6, -k + 1, 2, 2.4); } } c.restore(); }]);
+    for (const p of folk) all.push([p.x + p.y + .2, () => { const q = at(Math.round(p.x), Math.round(p.y)), [a, b] = iso(p.x, p.y, q.h), j = Math.abs(Math.sin(f * .2 + p.s)) * 1.6; c.save(); c.translate(a, b - j); rect(-1.9, -7, 3.8, 5, NAT[p.n][0]); rect(-1.7, -2, 1.3, 2.4, "#2a1f3d"); rect(.4, -2, 1.3, 2.4, "#2a1f3d"); oval(0, -9, 2, 2, "#f3c39a"); if (p.s > 5) line([[3, -3], [4.6, -10]], 1, "#e9eef4"); c.restore(); }]);
+    all.sort((p, q) => p[0] - q[0]); for (const o of all) o[1]();
+    if (ev && ev.k === 0 && ev.t < 47) { const [a, b] = iso(ev.x, ev.y, 2), u = ev.t / 46, x = a + (1 - u) * 170, y = b - (1 - u) * 210; oval(a, b, 24 * u, 12 * u, "rgba(42,31,61,.35)"); for (let k = 9; k--;) oval(x + k * 9, y - k * 11, 10 - k, 10 - k, k < 3 ? "#ffd257" : "rgba(255,115,82,.55)"); oval(x, y, 11, 11, "#6a4a4e"); oval(x - 3, y - 2, 4, 4, "#8a666a"); } if (ev && ev.k === 0 && ev.t >= 47 && ev.t < 78) { const [a, b] = iso(ev.x, ev.y, 2), u = (ev.t - 46) / 31; c.globalAlpha = 1 - u; c.lineWidth = 5; c.strokeStyle = "#fff3d6"; c.beginPath(); c.ellipse(a, b, 20 + u * 110, 10 + u * 55, 0, 0, 7); c.stroke(); c.globalAlpha = 1; if (u < .3) glow(a, b, 120, "255,220,140", .9 - u * 3); }
+    if (ev && ev.k === 1) { const [a, b0] = iso(ev.dx, ev.dy, 0), b = b0 - 48, w = Math.sin(f * .22) * 15; oval(a, b0, 22, 7, "rgba(42,31,61,.3)"); line([[a - 6, b], [a - 25, b - 9], [a - 40, b - 14 + w * .2]], 6, "#3f9a4e"); poly([[a - 3, b - 3], [a - 22, b - 27 - w], [a + 9, b - 20 - w * .6], [a + 7, b - 2]], "#2f7a3c"); poly([[a - 2, b + 2], [a - 9, b + 12 + w], [a + 14, b + 10 + w * .5], [a + 8, b + 1]], "#54b862"); oval(a + 2, b, 15, 7.4, "#54b862", .25); line([[a + 12, b + 2], [a + 23, b + 1]], 7, "#54b862"); oval(a + 27, b + 3, 7, 5.4, "#54b862", .3); poly([[a + 24, b - 2], [a + 20, b - 10], [a + 28, b - 2]], "#fff3d6"); oval(a + 28, b + 1, 1.5, 1.5, "#2a1f3d"); if (ev.t % 17 < 11 && ev.t > 25) for (let k = 0; k < 5; k++) oval(a + 32 + k * 4 + Math.random() * 3, b + 8 + k * 9, 3 + k * 1.7, 3 + k * 1.7, k % 2 ? "rgba(255,210,87,.85)" : "rgba(255,115,38,.85)"); }
+    for (const b of bits) { c.globalAlpha = Math.min(1, b.l / 14); rect(b.x - b.s / 2, b.y - b.s / 2, b.s, b.s, b.c); } c.globalAlpha = 1; c.restore();
+  }
+  W = 320; fresh(); cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Mainstage: build-up, build-up, DROP ---------- */
+function mainCard(card) {
+  const art = card.querySelector(".art-main"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, popEl = art.querySelector(".ms-pop"), { rect, oval, poly, line, glow, down, noise } = artKit(c), BEAT = 28;
+  const LOOKS = [["255,81,64", "255,200,64", "255,244,228"], ["80,150,255", "230,80,255", "200,240,255"], ["60,240,170", "255,90,170", "230,255,240"]];
+  let W = 320, f = 0, look = 0, fire = [], conf = [], last = false;
+  const pop = s => { popEl.textContent = s; popEl.classList.remove("go"); void popEl.offsetWidth; popEl.classList.add("go"); };
+  function step() {
+    f++; const p = f % (BEAT * 44), b = p / BEAT | 0, drop = b >= 14; if (p === 0) look = (look + 1) % 3; if (p === BEAT * 11) pop("Hands up!"); if (drop && !last) pop("DROP!"); last = drop;
+    if (drop && p % (BEAT * 2) === 0) for (let k = 0; k < 2; k++) { const x = W * (.12 + Math.random() * .76), y = 18 + Math.random() * 42, q = pick(LOOKS[look]); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, v = 1.1 + Math.random() * .9; fire.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 40, q }); } }
+    if (b === 14 || b === 30) for (let k = 0; k < 5; k++) conf.push({ x: Math.random() * W, y: -4, a: Math.random() * 6, v: .7 + Math.random(), q: pick(LOOKS[look]), l: 260 });
+    for (let k = fire.length; k--;) { const o = fire[k]; o.x += o.vx; o.y += o.vy; o.vx *= .965; o.vy = o.vy * .965 + .025; if (--o.l < 0) fire.splice(k, 1); } for (let k = conf.length; k--;) { const o = conf[k]; o.x += Math.sin(o.a) * .6; o.y += o.v; o.a += .07; if (--o.l < 0) conf.splice(k, 1); }
+  }
+  function draw() {
+    W = fitSharp(cv, c); const p = f % (BEAT * 44), b = p / BEAT, drop = b >= 14, hit = Math.exp(-(b % 1) * 3.4), build = drop ? 1 : b / 14, [A, B, L] = LOOKS[look], rgb = (q, k) => `rgba(${q},${k})`, mid = W / 2, FL = 138;
+    c.fillStyle = down(H, "#0a0610", "#1f0d1f", "#0a0509"); c.fillRect(0, 0, W, H); for (let k = 0; k < 40; k++) rect(noise(k) * W, noise(k + 50) * 60, 1, 1, "rgba(255,255,255,.4)"); glow(mid, 92, W * .5, A, .12 + hit * (drop ? .34 : .13));
+    c.globalCompositeOperation = "lighter"; const n = 12; for (let k = 0; k < n; k++) { const u = (k + .5) / n, x = W * .1 + W * .8 * u, on = drop || (b * 4 | 0) % n === k || build > .75, q = k % 2 ? A : B, a = drop ? Math.sin(f * .045 + k * .55) * .75 : (u - .5) * -1.3 + Math.sin(f * .02) * .4 * build; if (!on) continue; const len = 170, s = .07; const g = c.createLinearGradient(x, 40, x + Math.sin(a) * len, 40 - Math.cos(a) * len * .2 + 100); g.addColorStop(0, rgb(q, .5 + hit * .3)); g.addColorStop(1, rgb(q, 0)); c.fillStyle = g; const up = k % 3 === 0 ? -1 : 1; c.beginPath(); c.moveTo(x, 40); c.lineTo(x + Math.sin(a - s) * len, 40 + up * Math.cos(a - s) * len); c.lineTo(x + Math.sin(a + s) * len, 40 + up * Math.cos(a + s) * len); c.fill(); }
+    if (drop) for (const [ox, d] of [[W * .2, 1], [W * .8, -1]]) for (let k = 0; k < 11; k++) { const a = -.15 - k * .115 - Math.sin(f * .05) * .16; line([[ox, FL - 8], [ox + Math.cos(a) * d * W, FL - 8 + Math.sin(a) * W]], 1.2, rgb(k % 2 ? L : B, .5)); } c.globalCompositeOperation = "source-over";
+    // the stage: arch, screens, booth and towers
+    const sw = Math.min(W * .3, 128); for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const x = mid + s * (sw + 16 + k * 31), h = 58 - k * 13; rect(x - 13, FL - h, 26, h, "#150c18"); for (let j = 0; j < h / 9 - 1; j++) for (let i = 0; i < 3; i++) rect(x - 10.5 + i * 7.4, FL - h + 4 + j * 9, 5.8, 6.4, rgb((i + j + (b * 2 | 0)) % 3 ? A : B, .2 + hit * .5 * (drop ? 1 : build))); line([[x - 13, FL], [x - 13, FL - h], [x + 13, FL - h], [x + 13, FL]], 1.6, "#4a3550"); }
+    c.beginPath(); c.moveTo(mid - sw, FL); c.lineTo(mid - sw, 82); c.quadraticCurveTo(mid - sw, 28, mid, 26); c.quadraticCurveTo(mid + sw, 28, mid + sw, 82); c.lineTo(mid + sw, FL); c.closePath(); c.fillStyle = "#0d0711"; c.fill(); c.save(); c.clip(); for (let k = 0; k < 9; k++) { const r = ((k * 20 + f * (drop ? 1.7 : .5)) % 180); c.globalAlpha = Math.max(0, 1 - r / 175) * (.35 + hit * .55); c.lineWidth = 7; c.strokeStyle = rgb(k % 2 ? A : B, 1); c.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283 + (drop ? f * .012 : 0), R = r * (i % 2 ? .72 : 1); i ? c.lineTo(mid + Math.cos(a) * R, 92 + Math.sin(a) * R * .8) : c.moveTo(mid + Math.cos(a) * R, 92 + Math.sin(a) * R * .8); } c.stroke(); } c.globalAlpha = 1; c.restore();
+    c.lineWidth = 5; c.strokeStyle = "#3a2740"; c.beginPath(); c.moveTo(mid - sw, FL); c.lineTo(mid - sw, 82); c.quadraticCurveTo(mid - sw, 28, mid, 26); c.quadraticCurveTo(mid + sw, 28, mid + sw, 82); c.lineTo(mid + sw, FL); c.stroke(); for (let k = 0; k <= 22; k++) { const u = k / 22, v = 1 - u, x = v * v * v * (mid - sw) + 3 * v * v * u * (mid - sw) + 3 * v * u * u * (mid + sw) + u * u * u * (mid + sw), y = v * v * v * FL + 3 * v * v * u * -8 + 3 * v * u * u * -8 + u * u * u * FL; if ((k + (b * 4 | 0)) % 2) oval(x, y, 2.2, 2.2, rgb(L, .95)); }
+    rect(mid - 28, 116, 56, 22, "#1b0d17"); rect(mid - 25, 119, 50, 15, rgb(A, .35 + hit * .55)); const bob = hit * 3, arm = drop ? 1 : 0; oval(mid, 101 + bob * .5, 5, 5.6, "#0a0509"); poly([[mid - 9, 117], [mid - 7, 107 + bob * .5], [mid + 7, 107 + bob * .5], [mid + 9, 117]], "#0a0509"); line([[mid + 7, 109], [mid + 13, arm ? 97 - bob : 112], [mid + 15, arm ? 86 - bob * 2 : 116]], 3.2, "#0a0509"); line([[mid - 7, 109], [mid - 13, 113], [mid - 14, 117]], 3.2, "#0a0509"); rect(0, FL, W, 4, "#2a1826");
+    if (drop && (b | 0) % 4 < 2) for (const u of [.13, .27, .73, .87]) { const h = (30 + Math.sin(f * .7 + u * 40) * 9) * (1 - (b % 1) * .5), x = W * u; glow(x, FL - 14, 46, "255,150,50", .5); poly([[x - 7, FL], [x - 5, FL - h * .55], [x + Math.sin(f * .5 + u) * 4, FL - h * 1.35], [x + 5, FL - h * .5], [x + 7, FL]], "#ff8a2c"); poly([[x - 3.6, FL], [x, FL - h * .8], [x + 3.6, FL]], "#fff0b0"); }
+    c.globalCompositeOperation = "lighter"; for (const o of fire) { c.globalAlpha = o.l / 40; oval(o.x, o.y, 1.7, 1.7, rgb(o.q, 1)); line([[o.x, o.y], [o.x - o.vx * 4, o.y - o.vy * 4]], 1.2, rgb(o.q, .7)); } c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; for (const o of conf) { c.save(); c.translate(o.x, o.y); c.rotate(o.a); rect(-2.5, -1.3, 5, 2.6, rgb(o.q, .95)); c.restore(); }
+    for (let r = 0; r < 4; r++) { const y = 152 + r * 14, s = .78 + r * .22, gap = 13 * s; for (let k = -1; k < W / gap + 1; k++) { const id = k + r * 71, x = k * gap + noise(id) * 6, j = (drop ? Math.abs(Math.sin((b + noise(id) * .12) * Math.PI)) * 6 : Math.sin(f * .06 + id) * 1.2) * s, col = r === 3 ? "#050206" : `rgb(${[26, 12, 24].map(q => Math.round(q * (1.5 - r * .32) + hit * 16)).join()})`; oval(x, y - j, 4.6 * s, 5.2 * s, col); c.fillStyle = col; c.fillRect(x - 6 * s, y + 4 * s - j, 12 * s, 30); if ((drop || build > .76) && noise(id + 9) > .42) { const w = Math.sin(f * .16 + id) * 3; line([[x + 5 * s, y + 6 * s - j], [x + (8 + w) * s, y - 13 * s - j]], 2.7 * s, col); if (noise(id + 3) > .6) line([[x - 5 * s, y + 6 * s - j], [x - (8 - w) * s, y - 12 * s - j]], 2.7 * s, col); } else if (noise(id + 5) > .93) { rect(x + 2, y - 10 * s - j, 5 * s, 8 * s, "rgba(200,230,255,.8)"); } } }
+    if (drop && b < 14.5) { c.fillStyle = rgb(L, (14.5 - b) * .7); c.fillRect(0, 0, W, H); }
+  }
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Headliner: a blend from deck 1 to deck 2, and back again ---------- */
+function djCard(card) {
+  const art = card.querySelector(".art-dj"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, vibeEl = art.querySelector(".hl-vibe span"), barEl = art.querySelector(".hl-vibe i"), { rect, round, oval, poly, line, glow, down, noise } = artKit(c), BEAT = 28, HOT = "#ff5436", ICE = "#6fd3ff";
+  let W = 320, f = 0, x = 0, vibe = .2, spin = [0, 0], scratch = 0;
+  const SK = ["#8a5a3b", "#c98d5f", "#f0c49c", "#5a3a26", "#e0a878"], TOP = ["#d8432f", "#e8b84a", "#3f7fb8", "#7a5cc9", "#e8e0d0", "#2f8a6a", "#d86a9a"];
+  // one lap: play 1, blend to 2, play 2, scratch, blend back
+  const LAP = 1120, where = () => { const p = f % LAP, e = u => u * u * (3 - 2 * u); return p < 260 ? 0 : p < 440 ? e((p - 260) / 180) : p < 860 ? 1 : p < 1040 ? 1 - e((p - 860) / 180) : 0; };
+  function step() { f++; const p = f % LAP; x = where(); scratch = p > 600 && p < 700 ? Math.sin((p - 600) * .32) : 0; spin[0] += x < .98 ? .052 : 0; spin[1] += scratch ? scratch * .2 : x > .02 ? .052 : 0; const goal = x > .02 && x < .98 ? 1 : scratch ? .92 : .58; vibe += (goal - vibe) * .012; if (f % 6 === 0) { barEl.style.width = Math.round(vibe * 100) + "%"; const s = x > .02 && x < .98 ? "Clean blend" : scratch ? "Showing off" : vibe > .75 ? "On fire" : vibe > .45 ? "Dancing" : "Warming up"; if (vibeEl.textContent !== s) vibeEl.textContent = s; } }
+  function knob(a, b, r, v, col) { oval(a, b + 1.4, r + 1.2, r + 1.2, "#050404"); oval(a, b, r, r, "#3a3330"); const q = -2.3 + v * 4.6 - Math.PI / 2; line([[a + Math.cos(q) * r * .25, b + Math.sin(q) * r * .25], [a + Math.cos(q) * r * .85, b + Math.sin(q) * r * .85]], 1.6, col); }
+  function wave(a, b, w, h, k, col, live) { round(a, b, w, h, 3, "#050607"); c.save(); c.beginPath(); c.rect(a + 2, b + 2, w - 4, h - 4); c.clip(); for (let i = 0; i < w / 2; i++) { const n = Math.floor(i + (live ? spin[k] * 24 : 0)), beat = n % 16, v = (beat < 3 ? 1 : .28 + noise(n + k * 500) * .5) * h * .42; rect(a + i * 2, b + h / 2 - v, 1.5, v * 2, beat < 3 ? "#fff4e8" : col); } c.restore(); rect(a + w / 2 - .7, b + 1, 1.4, h - 2, "#fff"); }
+  function deck(a, k) {
+    const b = 158, R = 34, lvl = k ? x : 1 - x, on = lvl > .02, col = k ? ICE : HOT, hit = Math.exp(-(f / BEAT % 1) * 3); round(a - 58, 100, 116, 106, 6, "#1d1817"); round(a - 58, 100, 116, 3, 2, "#3a302c"); wave(a - 50, 105, 100, 17, k, col, on);
+    oval(a, b + 2, R + 4, R * .9 + 4, "#080606"); oval(a, b, R + 2.6, (R + 2.6) * .92, "#4a413c"); for (let i = 0; i < 28; i++) { const q = i / 28 * 6.283 + spin[k]; oval(a + Math.cos(q) * (R + .4), b + Math.sin(q) * (R + .4) * .92, 1, 1, "#1a1514"); } oval(a, b, R - 2.4, (R - 2.4) * .92, "#15110f"); for (const q of [27, 22, 17]) { c.beginPath(); c.ellipse(a, b, q, q * .92, 0, 0, 7); c.lineWidth = .8; c.strokeStyle = "rgba(255,255,255,.08)"; c.stroke(); } c.beginPath(); c.ellipse(a, b, 13.4, 12.4, 0, 0, 7); c.lineWidth = 2.6; c.strokeStyle = on ? col : "#4a413c"; c.stroke(); oval(a, b, 10.6, 9.8, "#0a0808"); line([[a + Math.cos(spin[k]) * 3, b + Math.sin(spin[k]) * 3], [a + Math.cos(spin[k]) * 9, b + Math.sin(spin[k]) * 8.4]], 2.2, "#fff"); line([[a + Math.cos(spin[k]) * 20, b + Math.sin(spin[k]) * 18.4], [a + Math.cos(spin[k]) * 30, b + Math.sin(spin[k]) * 27.6]], 2.4, on ? col : "#6a5f58");
+    const s = k ? 1 : -1; for (let i = 0; i < 3; i++) round(a + s * 46 - 6, 131 + i * 14, 12, 10, 2, on && (f / BEAT * 2 | 0) % 3 === i ? col : "#38302c"); if (on) glow(a, b, 52, k ? "111,211,255" : "255,84,54", .1 + hit * .16 * lvl);
+  }
+  function draw() {
+    W = fitSharp(cv, c); const mid = W / 2, beat = f / BEAT, hit = Math.exp(-(beat % 1) * 3.2); c.fillStyle = down(110, "#0c0808", "#241412"); c.fillRect(0, 0, W, H); c.globalCompositeOperation = "lighter"; for (let k = 0; k < 7; k++) { const a = Math.sin(f * .02 + k * 1.3) * .6, X = W * (k + .5) / 7, col = k % 2 ? "255,84,54" : "111,140,255"; const g = c.createLinearGradient(0, 0, 0, 115); g.addColorStop(0, `rgba(${col},${.18 + vibe * .34})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(X, -4); c.lineTo(X + Math.sin(a) * 90 - 14, 115); c.lineTo(X + Math.sin(a) * 90 + 14, 115); c.fill(); } c.globalCompositeOperation = "source-over";
+    for (let r = 0; r < 3; r++) { const s = .74 + r * .27, gap = 21 * s, y = 47 + r * 17; for (let k = -1; k < W / gap + 1; k++) { const id = k + r * 53 + 7, X = k * gap + noise(id) * 8, j = Math.abs(Math.sin((beat + noise(id) * .1) * Math.PI)) * 9 * vibe * s, sk = SK[id % 5 < 0 ? 0 : id % 5], tp = TOP[Math.abs(id * 3) % 7]; c.save(); c.translate(X, y - j); c.scale(s, s); round(-7.4, 7, 14.8, 40, 5, tp); if (noise(id + 4) < vibe * .72) { const w = Math.sin(f * .15 + id) * 3; line([[6, 12], [10 + w, -8]], 4, sk); if (noise(id + 8) > .5) line([[-6, 12], [-10 + w, -7]], 4, sk); } oval(0, 0, 5.8, 6.6, sk); c.fillStyle = ["#1a1210", "#4a2c1a", "#c99a4a", "#2a1c2a"][Math.abs(id) % 4]; c.beginPath(); c.arc(0, -1.6, 6.2, 3.1, 6.3); c.fill(); if (id % 4 === 0) rect(-4.6, -1.4, 9.2, 2.6, "#0a0808"); else { oval(-2, .4, .8, .9, "#140c0a"); oval(2, .4, .8, .9, "#140c0a"); } c.restore(); } if (r < 2) rect(0, 20, W, 80, r ? "rgba(14,9,9,.3)" : "rgba(14,9,9,.42)"); }
+    rect(0, 96, W, 110, "#0d0a09"); const far = Math.min(W * .325, 146); deck(mid - far, 0); deck(mid + far, 1);
+    const mw = Math.min(41, far - 62); round(mid - mw, 98, mw * 2, 108, 5, "#262020"); round(mid - mw, 98, mw * 2, 3, 2, "#4a3e39"); for (const s of [-1, 1]) { const lvl = s < 0 ? 1 - x : x, q = mid + s * mw * .52; knob(q, 111, 5.6, .5 + Math.sin(f * .01 + s) * .1, "#f6f1ea"); knob(q, 126, 5.6, .5, "#f6f1ea"); knob(q, 141, 5.6, .12 + lvl * .5, s < 0 ? HOT : ICE); rect(q - 1, 152, 2, 24, "#050404"); round(q - 5, 154 + (1 - Math.max(.25, lvl)) * 17, 10, 5, 1.4, "#e8e0d6"); }
+    for (let k = 0; k < 9; k++) { const on = k < 3 + hit * 6 * vibe + 1; rect(mid - 4, 169 - k * 7.4, 3, 5, on ? (k > 6 ? HOT : k > 4 ? "#ffc840" : "#58d68a") : "#38302c"); rect(mid + 1, 169 - k * 7.4, 3, 5, on ? (k > 6 ? HOT : k > 4 ? "#ffc840" : "#58d68a") : "#38302c"); } rect(mid - mw * .7, 187, mw * 1.4, 2.4, "#050404"); round(mid - mw * .62 + x * mw * 1.24 - 4, 181, 8, 14, 1.6, "#f6f1ea"); rect(mid - mw * .62 + x * mw * 1.24 - .7, 182, 1.4, 12, HOT);
+    // the hand: rides the crossfader, or scratches
+    const p = f % LAP, busy = x > .02 && x < .98 || (p > 225 && p < 260) || (p > 825 && p < 860); if (busy || scratch) { const hx = scratch ? mid + far + scratch * 9 - 9 : mid - mw * .62 + x * mw * 1.24, hy = scratch ? 160 : 194; c.save(); c.translate(hx, hy); if (scratch) c.rotate(scratch * .1); for (let i = 0; i < 4; i++) line([[-6 + i * 4.4, 9], [-5 + i * 3.4, -1 - (i === 1 || i === 2 ? 3 : 0)]], 4.4, "#c98d5f"); line([[-9, 15], [-11, 6]], 4.6, "#b87c50"); round(-9.4, 8, 19, 17, 7, "#c98d5f"); poly([[-8, 21], [9, 21], [17, 62], [-3, 62]], "#1c1615"); c.restore(); }
+  }
+  cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Going Once: door up, ten seconds of flashlight, then four paddles ---------- */
+function onceCard(card) {
+  const art = card.querySelector(".art-once"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, sayEl = art.querySelector(".go-say"), { rect, round, oval, poly, line, noise } = artKit(c), INK = "#1c2b2d", GD = "#f2b632", GD2 = "#c98518", WD = "#8a4b2a", WD2 = "#6a3420", RD = "#d8382b", TL = "#1fa39a", ST = "#aebfc4", ST2 = "#74898f", CR = "#fbe9c8";
+  const UNITS = [[114, ["clock", "jukebox", "armor", "lamp"], 380], [200, ["guitar", "arcade", "globe", "box"], 610], [87, ["lamp", "box", "clock", "guitar"], 240]], RIV = [["#d86a9a", "#6a2d73", 7], ["#e8501f", "#4a2c1a", 22], ["#4a7a94", "#aebfc4", 3], ["#ffc845", "#c98518", 41]];
+  let W = 320, f = 0, n = -1, t = 0, U, door = 0, bid = 0, who = -1, up = 0, light = 0;
+  const say = (s, sold) => { sayEl.textContent = s; sayEl.className = "go-say" + (sold ? " sold" : ""); };
+  function next() { n = (n + 1) % UNITS.length; U = UNITS[n]; t = 0; bid = 0; who = -1; light = 0; say("Unit " + U[0]); }
+  function step() {
+    f++; t++; door = t < 60 ? 0 : t < 100 ? ((t - 60) / 40) ** 2 : t > 800 ? Math.max(0, 1 - ((t - 800) / 34) ** 2) : 1; if (up > 0) up--;
+    if (t > 100 && t <= 400 && (t - 101) % 30 === 0) say(`${10 - (t - 101) / 30 | 0} seconds left`);
+    if (t > 400 && t < 640 && (t - 404) % 34 === 0) { const k = (t - 404) / 34; bid = Math.round(U[2] * (.3 + k * .1) / 5) * 5; who = (k * 3 + n) % 4; up = 30; say("$" + bid); }
+    if (t === 644) say("Going once…"); if (t === 690) say("Going twice…"); if (t === 736) { say("Sold! $" + bid, true); light = 1; } if (t > 850) next();
+  }
+  const ITEM = {
+    clock() { rect(-9, -58, 18, 48, WD); c.fillStyle = WD2; c.beginPath(); c.moveTo(-12, -56); c.quadraticCurveTo(0, -78, 12, -56); c.fill(); rect(-12, -10, 24, 10, WD2); oval(0, -48, 7, 7, CR); line([[0, -48], [0, -53]], 1.4, INK); line([[0, -48], [3, -46]], 1.4, INK); rect(-5.4, -36, 10.8, 21, WD2); const s = Math.sin(f * .07) * 2.6; line([[0, -36], [s, -21]], 1.4, GD); oval(s, -20, 3, 3, GD); },
+    jukebox() { c.fillStyle = RD; c.beginPath(); c.moveTo(-20, 0); c.lineTo(-20, -36); c.quadraticCurveTo(-20, -58, 0, -58); c.quadraticCurveTo(20, -58, 20, -36); c.lineTo(20, 0); c.fill(); c.fillStyle = GD; c.beginPath(); c.moveTo(-15.5, -3); c.lineTo(-15.5, -35); c.quadraticCurveTo(-15, -53, 0, -53); c.quadraticCurveTo(15, -53, 15.5, -35); c.lineTo(15.5, -3); c.fill(); c.fillStyle = "#7de0e0"; c.beginPath(); c.arc(0, -36, 11, Math.PI, 0); c.fill(); rect(-11, -33, 22, 5, CR); rect(-11, -25, 22, 19, WD2); for (let k = 0; k < 4; k++) rect(-8.6 + k * 5, -23, 1.8, 15, GD); },
+    armor() { rect(-9, -24, 7, 24, ST); rect(2, -24, 7, 24, ST2); poly([[-14, -46], [14, -46], [9, -23], [-9, -23]], ST); poly([[0, -46], [14, -46], [9, -23], [0, -23]], ST2); round(-20, -46, 6, 21, 3, ST2); round(14, -46, 6, 21, 3, ST); poly([[-6, -64], [6, -64], [8, -49], [-8, -49]], ST); rect(-6.6, -58, 13.2, 2.6, INK); poly([[0, -64], [9, -71], [13, -62], [5, -61]], RD); },
+    lamp() { rect(-1.8, -30, 3.6, 30, GD2); poly([[-9, 0], [0, -6], [9, 0]], GD2); c.fillStyle = TL; c.beginPath(); c.moveTo(-18, -27); c.quadraticCurveTo(-14, -48, 0, -49); c.quadraticCurveTo(14, -48, 18, -27); c.fill(); c.fillStyle = GD; c.beginPath(); c.moveTo(-7, -27); c.quadraticCurveTo(-6, -45, 0, -49); c.quadraticCurveTo(6, -45, 7, -27); c.fill(); rect(-18, -30, 36, 3.4, RD); },
+    guitar() { c.save(); c.rotate(.12); rect(-1.6, -66, 3.2, 38, WD2); rect(-4, -71, 8, 9, CR); oval(0, -25, 12, 9, RD); oval(0, -11, 15, 12, RD); rect(-6, -26, 12, 17, "#fff"); rect(-5, -23, 10, 2.4, INK); rect(-5, -17, 10, 2.4, INK); c.restore(); },
+    arcade() { poly([[-15, 0], [-15, -60], [13, -60], [18, -53], [14, -47], [14, -31], [20, -26], [20, 0]], "#6a2d73"); rect(-13, -58, 25, 7, GD); rect(-12, -49, 22, 15, INK); rect(-10, -47, 18, 11, "#38d5c7"); oval(-3 + Math.sin(f * .1) * 4, -41, 2, 2, GD); poly([[-14, -31], [16, -31], [19, -26], [-14, -26]], ST); oval(-7, -30, 2.2, 2.2, RD); rect(-5, -20, 13, 10, INK); },
+    globe() { line([[0, -8], [0, 0]], 3, WD2); poly([[-11, 0], [0, -7], [11, 0]], WD); oval(0, -25, 16, 16, "#2b7fb8"); oval(-5, -29, 7, 5, "#5fae5a", .4); oval(6, -19, 6, 7, "#5fae5a"); c.lineWidth = 2; c.strokeStyle = GD2; c.beginPath(); c.arc(0, -25, 18.4, -1.2, 2); c.stroke(); },
+    box() { rect(-16, -25, 32, 25, "#b8824a"); rect(-16, -25, 32, 6, "#d09a5c"); rect(-3, -25, 6, 25, "#e0b478"); line([[-11, -11], [-6, -11]], 1.6, WD2); },
+  };
+  function person(x, k) {
+    const [shirt, hair, no] = RIV[k], me = who === k && up > 0, y = H + 6 - (me ? 5 : 0) + Math.sin(f * .05 + k * 2) * 1; c.save(); c.translate(x, y); if (me) { line([[14, -22], [21, -47]], 7, shirt); rect(20, -76, 3.4, 30, WD); oval(21.6, -80, 13, 13, "#fff"); c.fillStyle = INK; c.font = "800 13px Figtree, sans-serif"; c.textAlign = "center"; c.fillText(no, 21.6, -75.4); }
+    round(-19, -29, 38, 44, 12, shirt); rect(-4, -36, 8, 10, "#d99a6c"); oval(0, -46, 12, 13, ["#f3b88f", "#c98d5f", "#e8b088", "#8a5a3b"][k]); c.fillStyle = hair; c.beginPath(); c.arc(0, -49, 12.6, 3.1, 6.32); c.fill(); if (k === 0) oval(0, -62, 6.4, 5.4, hair); if (k === 2) { rect(-14, -53, 28, 3.6, "#2e4a58"); round(-10, -62, 20, 11, 4, "#2e4a58"); } if (k === 1) rect(-6, -41, 12, 3, hair); c.restore();
+  }
+  function draw() {
+    W = fitSharp(cv, c); const mid = W / 2, uw = Math.min(W * .3, 142), T = 38, B = 164; rect(0, 0, W, H, "#ffc845"); rect(0, 16, W, 9, "#1fa39a"); rect(0, 24, W, 5, "#f8ecd0"); rect(0, 29, W, B - 29, "#f3e2b8"); rect(0, B, W, H, "#12383c"); rect(0, B, W, 4, "#1d4c50");
+    const slats = (a, w, top, h) => { c.save(); c.beginPath(); c.rect(a, top, w, h); c.clip(); for (let y = top + h - 150; y < top + h; y += 9) { rect(a, y, w, 9, "#e8501f"); rect(a, y + 6.6, w, 2.4, "#b83c14"); rect(a, y, w, 1.6, "#ff7a48"); } c.restore(); }; const gap = 24, side = mid - uw - gap; slats(side - 300, 300, T, B - T); slats(mid + uw + gap, 300, T, B - T); rect(side, T, 4, B - T, "#d9bd84"); rect(mid + uw + gap - 4, T, 4, B - T, "#d9bd84");
+    rect(mid - uw - 5, T - 5, uw * 2 + 10, B - T + 5, "#8a6a42"); c.save(); c.beginPath(); c.rect(mid - uw, T, uw * 2, B - T); c.clip(); rect(mid - uw, T, uw * 2, B - T, "#33454a"); poly([[mid - uw, B], [mid - uw * .8, 138], [mid + uw * .8, 138], [mid + uw, B]], "#4a5c60"); rect(mid - uw * .8, T, uw * 1.6, 100, "#3d5156");
+    U[1].forEach((k, i) => { c.save(); c.translate(mid + (i - 1.5) * uw * .47, 156 + (i % 2) * 3); c.scale(1.12, 1.12); c.fillStyle = "rgba(8,20,22,.35)"; c.beginPath(); c.ellipse(0, 1, 19, 3.6, 0, 0, 7); c.fill(); ITEM[k](); c.restore(); });
+    if (!light) { const q = Math.min(1, Math.max(0, t - 100) / 300), lx = mid + Math.sin(q * 11 + n) * uw * .74, ly = 112 + Math.sin(q * 17) * 21, on = t > 100 && t < 402; const g = c.createRadialGradient(lx, ly, 8, lx, ly, 47); if (on) { g.addColorStop(0, "rgba(9,20,22,.05)"); g.addColorStop(.62, "rgba(9,20,22,.2)"); g.addColorStop(1, "rgba(9,20,22,.94)"); c.fillStyle = g; } else c.fillStyle = "rgba(9,20,22,.9)"; c.fillRect(mid - uw, T, uw * 2, B - T); if (on) { const w = c.createRadialGradient(lx, ly, 2, lx, ly, 40); w.addColorStop(0, "rgba(255,246,210,.28)"); w.addColorStop(1, "rgba(255,246,210,0)"); c.fillStyle = w; c.fillRect(mid - uw, T, uw * 2, B - T); } }
+    else for (let k = 0; k < 12; k++) { const a = k * .524 + t * .012; c.fillStyle = "rgba(255,226,130,.13)"; c.beginPath(); c.moveTo(mid, 100); c.lineTo(mid + Math.cos(a) * 300, 100 + Math.sin(a) * 300); c.lineTo(mid + Math.cos(a + .25) * 300, 100 + Math.sin(a + .25) * 300); c.fill(); }
+    const dh = (B - T) * (1 - door); if (dh > 1) { slats(mid - uw, uw * 2, T, dh); rect(mid - uw, T + dh - 4, uw * 2, 4, "#7a2a10"); rect(mid - 12, T + dh - 10, 24, 4, "#f8ecd0"); } c.restore();
+    round(mid - 38, 25, 76, 18, 4, INK); c.fillStyle = "#ffc845"; c.font = '400 13px "Bowlby One", Impact, sans-serif'; c.textAlign = "center"; c.fillText("Unit " + U[0], mid, 38.6);
+    if (t > 396 && t < 850) { const s = Math.min(1, (t - 396) / 16) * Math.min(1, (850 - t) / 16); c.save(); c.translate(0, (1 - s) * 70); for (let k = 0; k < 4; k++) person(W * .4 + k * Math.min(W * .165, 78), k); c.restore(); }
+  }
+  next(); cardLoop(cv, () => { step(); draw(); });
+}
+
+/* ---------- Room 9: Bart: he would like to talk about this first ---------- */
+function bartCard(card) {
+  const art = card.querySelector(".art-bart"), cv = art.querySelector("canvas"), c = cv.getContext("2d"), H = 200, sayEl = art.querySelector(".rb9-say"), stEl = art.querySelector(".rb9-vit span"), { rect, round, oval, poly, line, glow, noise } = artKit(c);
+  const ACTS = [["hammer", "Is that… for me?", "Nervous"], ["saw", "We can talk about this!", "Very nervous"], ["hands", "Oh. Just hands. Good.", "Relieved"], ["box", "What's in the box?", "Suspicious"]];
+  let W = 320, f = 0, n = 0, t = 0, off = 0, look = 0, fear = 0, beatX = 0; const trace = new Array(90).fill(0);
+  const say = s => { sayEl.textContent = s || sayEl.textContent; sayEl.classList.toggle("on", !!s); };
+  function step() {
+    f++; t++; const [, line1, mood] = ACTS[n]; if (t === 70) { say(line1); stEl.textContent = mood; } if (t === 190) say(""); if (t === 214) off = 46; if (off) { off--; if (off === 30) stEl.textContent = "…"; if (off === 0) { n = (n + 1) % ACTS.length; t = 0; stEl.textContent = "Fine"; } }
+    const goal = t > 60 && !off ? (n === 2 ? .3 : 1) : 0; fear += (goal - fear) * .06; look += ((t > 40 ? -1 : Math.sin(f * .02) * .7) - look) * .07; const rate = 46 - fear * 24, p = f % Math.round(rate); trace.shift(); trace.push(p === 2 ? -3 : p === 4 ? 13 : p === 6 ? -7 : p === 12 ? 3 : 0);
+  }
+  function tool(k, x, y) {
+    c.save(); c.translate(x, y); const s = Math.sin(f * .06) * 2; c.translate(0, s); const SK = "#c98d6a", SL = "#2a3432"; const hand = (a, b) => { line([[a - 62, b + 38], [a, b]], 15, SL); oval(a + 1, b, 8.6, 8, SK); };
+    if (k === "hammer") { hand(-14, 25); c.save(); c.rotate(-.35 + Math.sin(f * .05) * .09); line([[-14, 28], [8, -18]], 5, "#8a5a34"); round(-9, -34, 35, 19, 3, "#7a8482"); round(-9, -34, 35, 5, 3, "#a5aeac"); c.restore(); } if (k === "saw") { hand(-16, 13); poly([[-12, 6], [46, 0], [46, 6], [-10, 23]], "#b4bcba"); for (let i = 0; i < 9; i++) poly([[-8 + i * 6, 22 - i * 1.8], [-5 + i * 6, 25 - i * 1.8], [-2 + i * 6, 20 - i * 1.8]], "#8a9492"); round(-27, 4, 19, 21, 5, "#a8562a"); round(-21, 9, 8, 10, 3, "#1c2322"); }
+    if (k === "hands") { for (const [a, b] of [[8, 22], [20, -6]]) { line([[a - 64, b + 34], [a, b]], 15, SL); oval(a + 4, b, 8.6, 9, SK); for (let i = 0; i < 4; i++) line([[a + 6, b - 6 + i * 4], [a + 17, b - 9 + i * 5]], 4, SK); line([[a, b - 6], [a + 6, b - 14]], 4.2, SK); } } if (k === "box") { round(-24, -12, 48, 38, 2, "#6a4a2e"); rect(-24, -12, 48, 7, "#8a6440"); for (const a of [-15, 0, 15]) rect(a - 1, -5, 2, 31, "#4a331f"); c.fillStyle = "#e8e0cd"; c.font = '700 20px "Barlow Condensed", sans-serif'; c.textAlign = "center"; c.fillText("?", 0, 18); hand(-26, 18); }
+    c.restore();
+  }
+  function draw() {
+    W = fitSharp(cv, c); const sway = Math.sin(f * .028), lx = W / 2 + sway * 26, dead = off > 8 && off < 40 || off > 42, FL = 138; rect(0, 0, W, H, "#141b1b");
+    // tiled walls and concrete floor
+    rect(0, 0, W, FL, "#39494a"); c.strokeStyle = "rgba(8,14,14,.5)"; c.lineWidth = 1; for (let x = (W / 2) % 18; x < W; x += 18) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, FL); c.stroke(); } for (let y = 12; y < FL; y += 18) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } for (let k = 0; k < 30; k++) rect((W / 2) % 18 + Math.floor(noise(k) * W / 18) * 18 + 1, 12 + Math.floor(noise(k + 40) * 7) * 18 + 1, 17, 17, k % 2 ? "rgba(140,170,165,.12)" : "rgba(6,12,12,.2)"); rect(0, 84, W, 4, "#a8562a"); rect(0, FL - 5, W, 5, "#1c2626");
+    rect(0, FL, W, H - FL, "#4a4c46"); for (let k = 0; k < 50; k++) oval(noise(k + 9) * W, FL + noise(k + 70) * 60, 9 + noise(k) * 14, 1.4 + noise(k + 3) * 2, k % 2 ? "rgba(20,22,20,.2)" : "rgba(170,166,150,.08)"); c.fillStyle = "#e8e0cd"; c.globalAlpha = .16; c.font = '700 76px "Barlow Condensed", "Arial Narrow", sans-serif'; c.textAlign = "center"; c.fillText("9", W * .15, 78); c.globalAlpha = 1; round(W * .86, 104, 40, 40, 2, "#54402c"); round(W * .8, 118, 34, 30, 2, "#6a5238"); line([[W * .8, 118], [W * .8 + 34, 148]], 2, "#46351f");
+    const bx = W * .5, shy = fear * 5, sh = Math.sin(f * 1.6) * fear * .8 * (n === 2 ? 0 : 1); oval(bx + sway * -14, 183, 34, 6, "rgba(6,8,8,.5)"); c.save(); c.translate(bx + shy + sh, 184); const J = "#3a5680", JD = "#2a4064", SK = "#d9a07c", SD = "#b87c5a", TE = "#cfccc0", TD = "#a19e92", br = Math.sin(f * (.05 + fear * .12)) * 1; poly([[-15, -58], [-1, -58], [-3, -3], [-15, -3]], J); poly([[1, -58], [15, -58], [15, -3], [3, -3]], JD); round(-19, -6, 17, 7, 3, "#2a2420"); round(3, -6, 17, 7, 3, "#2a2420");
+    const up = fear * (n === 2 ? 3 : 24); line([[-20, -103 - br], [-29, -82 - up * .3], [-25 + up * .34, -61 - up * 1.1]], 9, SK); line([[20, -103 - br], [29, -82 - up * .3], [25 - up * .3, -61 - up * 1.1]], 9, SD); oval(-25 + up * .34, -59 - up * 1.1, 6, 6.6, SK); oval(25 - up * .3, -59 - up * 1.1, 6, 6.6, SD); poly([[-23, -108 - br], [23, -108 - br], [17, -55], [-17, -55]], TE); poly([[5, -108 - br], [23, -108 - br], [17, -55], [8, -55]], TD); round(-29, -110 - br, 15, 21, 6, TE); round(14, -110 - br, 15, 21, 6, TD); rect(-17, -58, 34, 4, "#3a2c20"); for (const [r, q] of [[11, "#2f6a8a"], [8, TE], [5, "#2f6a8a"], [2, TE]]) oval(0, -86 - br, r, r, q);
+    rect(-5.4, -118 - br, 10.8, 13, SD); c.translate(0, -131 - br); c.rotate(look * -.05 - fear * .03); oval(-14.4, 1, 3, 4.6, SD); oval(14.4, 1, 3, 4.6, SD); c.fillStyle = SK; c.beginPath(); c.moveTo(-14, -9); c.quadraticCurveTo(-14, -21, 0, -21); c.quadraticCurveTo(14, -21, 14, -9); c.lineTo(12.6, 8); c.quadraticCurveTo(7, 18, 0, 18); c.quadraticCurveTo(-7, 18, -12.6, 8); c.fill(); c.fillStyle = "#33241a"; c.beginPath(); c.moveTo(-14.6, -6); c.quadraticCurveTo(-16, -25, 0, -24.4); c.quadraticCurveTo(16, -25, 14.6, -6); c.quadraticCurveTo(12, -15, 5, -15); c.lineTo(-7, -14.4); c.quadraticCurveTo(-12, -14, -14.6, -6); c.fill();
+    const open = 2.6 + fear * 1.9, blink = f % 150 < 6 && fear < .5; for (const s of [-1, 1]) { if (blink) line([[s * 5.8 - 3, -2], [s * 5.8 + 3, -2]], 1.4, "#7a4a34"); else { oval(s * 5.8, -2, 3.9, open, "#fbf7ee"); oval(s * 5.8 + look * 1.7, -1.8, 1.6, 1.8, "#33261c"); } line([[s * 5.8 - 3.6 , -7.6 - fear * 2.6 + (s < 0 ? fear * 2 : -fear * .4)], [s * 5.8 + 3.6, -7.6 - fear * 2.6 + (s < 0 ? -fear * .4 : fear * 2)]], 2, "#33241a"); } line([[0, -1], [2, 4], [-1, 5]], 1.5, SD); if (fear > .55 && n !== 2) { round(-4.6, 9, 9.2, 4.4, 2, "#5a2f26"); rect(-3.6, 9.2, 7.2, 1.6, "#f3eee0"); } else line([[-4, 10], [0, 10.8 + (n === 2 ? fear * 6 : 0)], [4, 10]], 1.7, "#8a4a38"); if (fear > .4 && n !== 2) { const q = f % 60 / 60; oval(13, -11 + q * 20, 1.5, 2.3, `rgba(170,215,230,${1 - q})`); } c.restore();
+    if (t > 36 && !off) { const u = Math.min(1, (t - 36) / 40), e = 1 - (1 - u) ** 3; tool(ACTS[n][0], -60 + e * (W * .23 + 60), 118); } else if (off > 40) tool(ACTS[n][0], W * .23, 118);
+    // one swinging lamp does all the lighting
+    line([[W / 2, -4], [lx, 17]], 1.6, "#0b0f0f"); poly([[lx - 15, 26], [lx - 6, 15], [lx + 6, 15], [lx + 15, 26]], "#1c2626"); if (!dead) { oval(lx, 26, 9, 3.6, "#fff6d8"); glow(lx, 27, 42, "255,240,200", .55); const g = c.createRadialGradient(lx, 90, 26, lx, 98, W * .47); g.addColorStop(0, "rgba(255,236,190,.1)"); g.addColorStop(.45, "rgba(5,9,9,.2)"); g.addColorStop(1, "rgba(5,9,9,.86)"); c.fillStyle = g; c.fillRect(0, 0, W, H); } else rect(0, 0, W, H, "rgba(4,7,7,.965)");
+    c.strokeStyle = dead ? "#7a2f1c" : "#d4551a"; c.lineWidth = 1.7; c.lineJoin = "round"; c.beginPath(); trace.forEach((v, i) => { const x = 13 + i * .98, y = 184 - v; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  }
+  cardLoop(cv, () => { step(); draw(); });
+}
+
 /* ---------- Load games in the background so they open instantly ---------- */
 const prefetched = new Set();
 function prefetch(file) {
@@ -4128,8 +4491,8 @@ $("#search").addEventListener("input", e => {
 let rolling = false;
 function randomGame() {
   if (launching || rolling) return;
-  // only cards you can see and open (not locked, not a hidden upcoming release)
-  const cards = CARDS.filter(c => c.isConnected && c.style.display !== "none" && !c.classList.contains("locked") && !c.classList.contains("rel-hidden"));
+  // only cards you can see and open (not locked, not a hidden upcoming release), and never a 17+ game
+  const cards = CARDS.filter((c, i) => !GAMES[i].mature && c.isConnected && c.style.display !== "none" && !c.classList.contains("locked") && !c.classList.contains("rel-hidden"));
   if (!cards.length) return;
   rolling = true;
   const pick = Math.floor(Math.random() * cards.length);
@@ -5680,6 +6043,36 @@ const GAME_INFO = {
       "Use the brush, line, rectangle, circle and fill bucket tools. Colors count too!", "When time runs out you see how close your drawing is to the real logo.",
       "Multiplayer: Create a room and share the code. Everyone draws the same logo, and you can play Red vs Blue in teams."],
     history: [["2026-12-14", "Logo Sketch is out", "Draw over 750 famous logos from memory against the clock, solo or with friends."]] },
+  "lighthouse-9.html": {
+    how: ["WASD walks, the mouse looks, E uses things, Shift runs, C crouches, F is the torch and G throws a flare. On a phone you drag to walk and look.", "The creatures only move when nobody is watching. Keep them in sight and hold the torch on them until they leave.",
+      "Follow the goal in the corner, look for tapes and notes, and keep the lamp burning.", "Play together: Make a room and share the code. Up to four players can go through the story.",
+      "Eight chapters and six endings. Your chapters are saved.", "Contains jumpscares, loud sounds and flashing light. Tick Softer scares on the title screen to tone them down."],
+    history: [["2026-12-29", "Lighthouse 9 is out", "First-person space horror in eight chapters with six endings, for one to four players."]] },
+  "pocket-planet.html": {
+    how: ["Drag to move, scroll or pinch to zoom, and click a city or a person to learn about it.", "Pick a tool from the bar below: change the land, add people and animals, give armies, bless a nation or destroy it.",
+      "Open World to make a new planet: islands, one big continent, Europe or the whole Earth with real countries.", "Nations grow from huts to modern cities by themselves. Under Nations you can follow wars, alliances and laws.",
+      "Speed time up to 20x when it gets quiet. Your world saves itself."],
+    history: [["2026-12-29", "Pocket Planet is out", "A block-world god game with growing nations, wars, alliances, disasters and a playable Earth."]] },
+  "mainstage.html": {
+    how: ["Choose a stage in Free show, or start a festival in Career Mode with a borrowed stage and $2,500.", "Pick your own music files (MP3, WAV, OGG, FLAC or M4A). They stay on your device, and you must have the right to use them.",
+      "The lights follow the music by themselves. You fire the effects: Space bar on the big moments, 1 to 0 and Q to O for the rest, B for a blackout.", "Good shows bring more fans and money for bigger stages, better DJs and a world tour.",
+      "This game has flashing lights. Turn on Softer flashes in Settings if they bother you."],
+    history: [["2026-12-29", "Mainstage is out", "A festival light show simulator with 24 stages, lasers, holograms, fireworks and a career that ends in space."]] },
+  "headliner.html": {
+    how: ["Press play on deck 1. Light Sync on deck 2 and press its play button near the start of a phrase.", "Turn LOW down on deck 2, slide the crossfader to the middle, then swap the bass and finish the slide.",
+      "Drag knobs up and down, grab the top of a jog wheel to scratch, and press an empty pad to set a cue point.", "Six practice tracks are included. Add your own MP3s to the crate: they stay on your device, and you must have the right to use them.",
+      "Play the career from bedroom to main stage, try six challenges, or mix in Free play with all the gear."],
+    history: [["2026-12-29", "Headliner is out", "A 3D DJ booth with decks, turntables, mixers, a drum machine and a crowd that notices every blend."]] },
+  "going-once.html": {
+    how: ["You get ten seconds to look around a dark storage unit with your flashlight. Whatever you light up goes in your notes.", "Then the bidding starts. Learn your rivals: Dot knows antiques, Rex mostly bluffs, Mo only bids when it matters and Sunny overpays.",
+      "Cracks mean damage, white glints mean pristine, and a barcode sticker on an antique means a fake.", "Unpack what you won and sell it to the right collectors. The price book helps.",
+      "Pay the rent, which keeps going up. Save $12,000 to buy the whole yard and win."],
+    history: [["2026-12-29", "Going Once is out", "A storage auction game with a flashlight, four stubborn rivals, fakes, collectors and rising rent."]] },
+  "room-9-bart.html": {
+    how: ["17+ only. This game shows extreme blood and gore. If you are under 17, you may only play it with permission from a parent or guardian.", "WASD walks, Shift runs, Q crouches. The mouse uses the tool in your hands, and the scroll wheel or number keys switch tools.",
+      "B spawns Bart, H fixes him, F pins or releases him, T is slow motion, C cleans up and X resets the room.", "Tab opens the sandbox: other maps, traps, gravity and Bart fights.",
+      "You can turn the amount of blood all the way down in the menu."],
+    history: [["2026-12-29", "Room 9: Bart is out", "A physics sandbox with a test dummy, tools, traps and Bart fights. For players aged 17 and up."]] },
   "dead-miles.html": {
     how: ["Story mode: pick a car, truck, dune buggy or steam train, choose how far home is, and load up what you want to take.", "WASD drives, Space drifts, X starts the engine, L is the lights, H the horn, V changes the view and E gets in or out.",
       "Stop along the road for fuel, parts and scrap. Spend the scrap on upgrades and fresh paint.", "Zombies hear engines, shots and horns. Run them over or shoot them, and watch out for canyons where the bridge is gone.",
@@ -5893,6 +6286,10 @@ const GAME_CREDIT_LINES = {
   "flopfight3d.html": ["3D graphics with three.js", "Online play with PeerJS"],
   "type-or-sink.html": ["Online play with PeerJS"],
   "word-ladder.html": ["Online play with PeerJS"],
+  "lighthouse-9.html": ["3D graphics with three.js", "Online play with PeerJS"],
+  "mainstage.html": ["3D graphics with three.js", "You bring your own music"],
+  "headliner.html": ["3D graphics with three.js", "You bring your own music"],
+  "room-9-bart.html": ["3D graphics with three.js", "17+ · Extreme gore"],
   "dead-miles.html": ["3D graphics with three.js", "Online play with PeerJS", "Radio songs made with Suno"],
   "five-wilds.html": ["3D graphics with three.js", "Music by Droneflyer, OneCinematicStudio, WhatsSmooth and Alex-Morgan (Pixabay)", "Hero voices by PhatPhrogStudio (Pixabay)"],
   "backyard-to-orbit.html": ["3D graphics with three.js"],
@@ -6048,7 +6445,7 @@ document.addEventListener("click", e => { if (BAN.on && !BAN.preview && !e.targe
    on legal.html changes, then everyone is asked once more.
    ===================================================================== */
 const TERMS_KEY = "gz-terms-agreed";
-const TERMS_FALLBACK = "December 28, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
+const TERMS_FALLBACK = "December 29, 2026";   // used if legal.html can't be read (for example when opened straight from a folder)
 let termsVersion = TERMS_FALLBACK, termsTimer = 0;
 const termsOpen = () => !$("#terms").hidden;
 function readAgreed() { try { return localStorage.getItem(TERMS_KEY); } catch (e) { return null; } }

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="gz-lock.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Going Once</title>
+<meta name="claude:search" content="A single-player storage unit auction game. Sweep a flashlight around a dark unit for ten seconds, bid against four rivals with readable habits, unpack what you won, sell it to collectors and pay rising rent. Bright illustrated storage yard with orange roll-up doors. Similar to storage auction TV shows, with roguelike runs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#ffc845;--ink:#1c2b2d;--road:#12383c;--card:#1d4c50;--line:#3a6c6f;--cream:#fff3dc;--orange:#e8501f;--soft:#bcd6d2}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--road);color:var(--cream);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,34px)}h3{margin:0;font-size:18px}p{margin:0;max-width:66ch}
+header{background:var(--sky);color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding:10px max(16px,calc(50vw - 604px))}
+header h1{font-size:22px;margin-right:auto}
+header b{font-size:18px;font-variant-numeric:tabular-nums}
+header button{background:none;color:var(--ink);border:2px solid var(--ink);padding:0 12px}
+button{font:800 16px Figtree,system-ui,sans-serif;min-height:44px;border:0;border-radius:8px;background:var(--sky);color:var(--ink);padding:8px 18px;cursor:pointer}
+button:hover{filter:brightness(1.07)}button:disabled{opacity:.45;cursor:default}
+button.alt{background:none;color:var(--cream);border:2px solid var(--line)}
+button.hot{background:var(--orange);color:#fff;font-size:20px;padding:12px 26px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}header :focus-visible{outline-color:var(--ink)}
+#stage{position:relative;height:min(78vw,56vh,520px);min-height:250px;overflow:hidden;background:var(--sky);user-select:none;-webkit-user-select:none}
+#stage>svg{width:100%;height:100%;display:block}
+#stage.peek{touch-action:none;cursor:none}
+#door{transition:transform .7s cubic-bezier(.3,.8,.4,1)}
+.sheet .art *{fill:#d9d2e2;stroke:#d9d2e2;stroke-width:9;stroke-linejoin:round}
+#crowd{position:absolute;inset:auto 0 0;margin:auto;max-width:760px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;padding:0 8px;pointer-events:none}
+.riv{text-align:center;transition:opacity .3s,transform .3s}.riv svg{width:min(100%,150px);display:block;margin:auto}
+.riv.out{opacity:.45;transform:translateY(16%)}
+.riv .pad{transition:transform .2s;transform:translateY(60px)}.riv.lead .pad{transform:none}
+.say{display:inline-block;background:#fff;color:var(--ink);font-weight:800;font-size:14px;line-height:1.2;border-radius:10px;padding:6px 9px;margin-bottom:4px}.say:empty{visibility:hidden}
+#clock{position:absolute;top:12px;right:16px;background:var(--ink);color:#fff;border-radius:8px;padding:4px 16px;font-size:30px;pointer-events:none}
+main{max-width:1240px;margin:auto;padding:22px 16px 48px;display:grid;gap:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.split{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bid{font-size:clamp(44px,9vw,72px);font-variant-numeric:tabular-nums}
+.chant{font-size:20px;font-weight:800;min-height:1.5em;color:var(--sky)}
+.soft{color:var(--soft)}.good{color:#a6ee9b}.bad{color:#ffab93}
+ul{list-style:none;margin:8px 0 0;padding:0}li{padding:5px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.item{background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:center;font-size:14px;line-height:1.35}
+.item svg{height:92px;width:100%}.item b{font-size:15px}.item button{margin-top:auto;padding:6px 8px;font-size:15px}
+button.item{color:var(--cream);font-weight:400;min-height:172px;align-items:center;justify-content:center}
+.val{font-size:20px;font-weight:800}
+.up{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.up p{font-size:14px;color:var(--soft)}.up button{grid-row:1/3;grid-column:2;min-width:92px}
+dialog{background:var(--road);color:var(--cream);border:3px solid var(--sky);border-radius:14px;width:min(94vw,900px);max-height:86vh;padding:20px}dialog::backdrop{background:#0009}#admin{width:min(94vw,420px)}#admin form{display:grid;gap:14px}label{font-weight:800}input{font:16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;border:2px solid var(--line);border-radius:8px;background:#0b282b;color:var(--cream);padding:8px 12px}
+.unk svg{opacity:.35}.unk .art *{fill:#0b2528;stroke:#0b2528}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.say{font-size:13px;padding:4px 6px}header{gap:2px 14px}header h1{width:100%}header span:last-of-type{margin-right:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Going Once</h1><span>Day <b id="hDay">1</b></span><span>Cash <b id="hCash">$0</b></span><span id="hRent"></span><button id="bookBtn">Price book</button><button id="muteBtn" aria-pressed="false">Sound on</button><button id="adminBtn">Admin</button></header>
+<div id="stage"></div>
+<main id="panel"></main>
+<dialog id="book" aria-label="Price book"></dialog>
+<dialog id="admin" aria-label="Admin panel"></dialog>
+<script>
+// ---------- Art: every item is drawn in a 100 x 100 box standing on y=100 ----------
+const R=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,
+C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
+P=(d,f)=>`<path d="${d}" fill="${f}"/>`,
+L=(d,s,w=3)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
+const wd='#8a4b2a',wd2='#6a3420',gd='#f2b632',gd2='#c98518',st='#aebfc4',st2='#74898f',dk='#26343a',cr='#fbe9c8',rd='#d8382b',bl='#2b7fb8',tl='#1fa39a';
+const gnome=(h=rd,b=bl)=>P('M32 100Q30 66 50 64Q70 66 68 100Z',b)+C(50,58,13,'#f3b88f')+P('M36 60Q50 100 64 60Q50 68 36 60Z','#fff')+P('M33 54L52 12L67 54Q50 46 33 54Z',h)+C(50,59,4,'#e08a63');
+// id: [name, category, usual price, size (stage scale, 0 = fits in a box), art]
+const ITEMS={
+lamp:['Stained glass lamp','antique',420,1.25,()=>R(47,40,6,54,gd2)+P('M30 100Q50 84 70 100Z',gd2)+P('M18 44Q24 10 50 8Q76 10 82 44Z',tl)+P('M36 44Q38 14 50 8Q62 14 64 44Z',gd)+P('M18 44Q20 32 26 24L74 24Q80 32 82 44Z','#d8382b88')],
+clock:['Grandfather clock','antique',520,1.55,()=>R(32,20,36,76,wd)+P('M28 22Q50 -6 72 22Z',wd2)+R(28,92,44,8,wd2)+C(50,34,13,cr)+L('M50 34V26M50 34L56 37',dk,2)+R(40,54,20,34,wd2)+L('M50 54V76',gd,2)+C(50,78,6,gd)],
+dresser:['Carved dresser','antique',260,1.1,()=>R(10,34,80,58,wd,3)+R(6,28,88,9,wd2,3)+R(16,42,32,20,wd2,2)+R(52,42,32,20,wd2,2)+R(16,67,68,19,wd2,2)+[32,68].map(x=>C(x,52,3,gd)+C(x,77,3,gd)).join('')+R(14,92,8,8,wd2)+R(78,92,8,8,wd2)],
+armor:['Suit of armor','antique',820,1.5,()=>P('M40 4H60L64 26H36Z',st)+R(38,13,24,4,dk)+P('M50 4Q60 -8 70 6Q60 2 50 6Z',rd)+P('M26 30H74L66 62H34Z',st)+P('M50 30H74L66 62H50Z',st2)+R(16,30,11,36,st2,5)+R(73,30,11,36,st,5)+R(34,62,14,36,st,4)+R(52,62,14,36,st2,4)+R(28,94,20,6,st2,3)+R(52,94,20,6,st2,3)],
+vase:['Porcelain vase','antique',450,.9,()=>P('M40 8H60L57 24Q84 44 76 72Q70 94 62 100H38Q30 94 24 72Q16 44 43 24Z','#f4f6f3')+P('M57 24Q84 44 76 72Q70 94 62 100H54Q70 70 57 24Z','#c8d6dc')+L('M24 52Q37 42 50 52T76 52M27 76Q38 68 50 76T73 76',bl,4)+C(50,63,6,bl)],
+teapot:['Silver teapot','antique',160,0,()=>P('M24 54Q24 34 50 34Q76 34 76 54Q76 88 50 92Q24 88 24 54Z',st)+P('M60 36Q76 40 76 54Q76 84 54 92Q68 70 60 36Z',st2)+L('M76 52Q98 48 88 78Q82 80 74 76',st2,5)+P('M26 62Q10 58 6 38L14 36Q18 48 28 48Z',st)+C(50,29,5,gd)+R(36,92,28,6,st2,3)],
+watch:['Gold pocket watch','antique',340,0,()=>L('M50 20Q20 -4 12 40Q8 60 16 72',gd2,3)+R(45,20,10,10,gd2)+C(50,62,34,gd)+C(50,62,27,cr)+L('M50 62V44M50 62L63 68',dk,3)+C(50,62,3,dk)],
+typewriter:['Old typewriter','antique',170,0,()=>R(28,8,44,34,'#fff')+L('M34 16H64M34 24H58',st2,2)+R(14,36,72,12,dk,5)+P('M20 48H80L92 92H8Z','#2e6b62')+[60,70,80].map((y,i)=>[0,1,2,3,4].map(k=>C(28-i*3+k*(11+i*1.5),y,3.6,cr)).join('')).join('')],
+painting:['Oil painting','art',620,1.15,()=>R(6,14,88,82,gd2)+R(12,20,76,70,gd)+R(18,26,64,58,'#f59a4a')+C(62,46,9,'#ffe49a')+P('M18 66L38 44L56 68L68 56L82 70V84H18Z','#2b5b74')+P('M18 76Q46 66 82 78V84H18Z','#173d4d')],
+bust:['Marble bust','art',480,1,()=>R(32,86,36,14,st2)+P('M22 86Q24 66 42 62V50H58V62Q76 66 78 86Z','#eee9df')+P('M34 34Q34 12 52 12Q70 14 68 36Q66 58 52 58Q38 56 34 34Z','#fbf7ee')+P('M58 14Q72 18 68 36Q66 58 52 58Q64 40 58 14Z','#cfc8bc')+P('M32 34Q28 8 52 8Q74 8 70 26Q50 18 40 28Q38 34 32 34Z','#ddd6c9')+L('M46 36H50M60 36H63M52 49H59',st2,2)],
+sculpture:['Bronze dancer','art',540,1.2,()=>R(30,92,40,8,dk)+C(50,16,8,'#a8642a')+P('M44 26H56L58 50L72 64H28L44 48Z','#a8642a')+L('M46 30Q26 26 20 6M55 30Q74 30 84 14','#a8642a',5)+L('M48 62V92M54 62L76 80','#7d4419',6)],
+print:['Pop art print','art',210,0,()=>R(14,8,72,88,'#fff')+R(20,14,29,36,'#ff5f8a')+R(51,14,29,36,gd)+R(20,52,29,36,tl)+R(51,52,29,36,bl)+[[34,32],[65,32],[34,70],[65,70]].map(([x,y])=>P(`M${x-8} ${y+10}Q${x-12} ${y-12} ${x} ${y-12}Q${x+12} ${y-12} ${x+8} ${y+10}Z`,'#fff')+R(x-6,y+10,12,5,dk)).join('')],
+jukebox:['Jukebox','music',900,1.3,()=>P('M14 100V42Q14 6 50 6Q86 6 86 42V100Z',rd)+P('M22 96V44Q22 14 50 14Q78 14 78 44V96Z',gd)+P('M30 52V44Q30 22 50 22Q70 22 70 44V52Z','#7de0e0')+R(30,56,40,8,cr)+R(30,68,40,28,wd2,3)+L('M38 72V92M46 72V92M54 72V92M62 72V92',gd,3)],
+guitar:['Electric guitar','music',480,1.3,()=>R(47,4,6,58,wd2)+R(43,0,14,14,cr,2)+P('M50 54Q38 44 30 56Q34 66 28 76Q22 98 50 98Q78 98 72 76Q66 68 72 52Q60 50 50 54Z',rd)+P('M42 62H60L64 84Q50 92 40 82Z','#fff')+R(42,66,16,4,dk)+R(42,76,16,4,dk)+L('M50 6V80',st,1)],
+cello:['Cello','music',660,1.4,()=>R(47,2,6,46,dk)+C(50,5,5,wd2)+P('M50 36Q30 34 32 50Q42 58 32 66Q22 94 50 94Q78 94 68 66Q58 58 68 50Q70 34 50 36Z','#b75a22')+P('M58 36Q70 38 68 50Q58 58 68 66Q78 94 50 94Q66 74 56 60Q62 48 58 36Z','#8c3f16')+L('M42 60Q38 68 42 76M58 60Q62 68 58 76',dk,2)+L('M50 20V84',cr,1)+L('M50 94V100',st2,3)],
+drums:['Drum kit','music',270,1.15,()=>L('M20 34V100M82 30V100',st2,3)+C(50,72,28,rd)+C(50,72,22,cr)+R(18,48,24,18,rd,3)+R(60,44,24,20,rd,3)+R(18,46,24,4,st)+R(60,42,24,4,st)+P('M4 34Q20 24 36 34Z',gd)+P('M66 28Q82 18 98 28Z',gd)],
+records:['Crate of vinyl','music',130,0,()=>[18,32,46,60].map((x,i)=>R(x,22-i%2*6,22,52,[bl,rd,gd,tl][i],2)).join('')+C(56,34,14,dk)+C(56,34,5,rd)+R(10,46,80,50,wd,3)+L('M12 62H88M12 78H88',wd2,3)],
+trumpet:['Brass trumpet','music',190,0,()=>L('M8 46H72M28 46Q18 72 34 72H56Q70 72 64 46',gd2,6)+P('M68 42Q84 40 94 22V70Q84 52 68 50Z',gd)+R(5,41,7,10,gd2,2)+[36,45,54].map(x=>R(x,30,6,46,gd,2)+R(x-1,26,8,5,cr,2)).join('')],
+arcade:['Arcade cabinet','tech',860,1.45,()=>P('M22 100V6H70L80 18L72 28V52L84 60V100Z','#6a2d73')+R(26,9,44,13,gd)+P('M28 26H68V52H28Z',dk)+P('M32 30H64V48H32Z','#38d5c7')+C(42,39,4,gd)+R(54,36,5,5,rd)+P('M24 56H76L82 64H24Z',st)+L('M36 60V53',dk,2)+C(36,52,3,rd)+C(56,60,2.5,rd)+C(64,60,2.5,gd)+R(38,74,24,16,dk,2)],
+tv:['Tube television','tech',45,1,()=>L('M50 24L34 6M50 24L68 4',st2,3)+R(10,24,80,64,wd,6)+R(17,31,52,50,dk,8)+R(20,34,46,44,'#8fb6b2',10)+P('M26 38H42L28 60Z','#c9e2dd')+C(80,42,5,gd)+C(80,56,5,gd)+L('M75 68H85M75 74H85',dk,2)+R(18,88,8,12,wd2)+R(74,88,8,12,wd2)],
+camera:['Film camera','tech',230,0,()=>R(8,34,84,54,dk,6)+R(8,34,84,18,st,6)+P('M36 34L42 20H60L66 34Z',st2)+R(16,27,13,8,st2,2)+C(51,64,23,st2)+C(51,64,18,'#0d1a20')+C(51,64,10,bl)+C(46,58,4,'#cfeefa')+R(76,38,10,7,gd,1)],
+console:['Game console','tech',150,0,()=>P('M10 56H90L84 84H16Z',st)+R(14,44,72,14,'#dfe7e8',3)+R(30,48,40,5,dk)+R(22,66,12,7,rd,2)+R(38,66,12,7,'#6a2d73',2)+L('M70 78Q92 104 70 94',dk,3)+R(48,84,28,14,dk,6)+C(68,91,3,rd)+R(53,89,9,3,st)],
+radio:['Bakelite radio','tech',120,0,()=>P('M12 92V52Q12 24 50 24Q88 24 88 52V92Z','#8c2f1c')+P('M20 84V54Q20 34 40 33V84Z',gd2)+L('M25 44V82M31 40V82M36 38V82','#8c2f1c',2)+C(66,52,14,cr)+L('M66 52L74 44',rd,2)+C(56,78,5,cr)+C(76,78,5,cr)+R(18,92,12,6,dk)+R(70,92,12,6,dk)],
+phone:['Rotary phone','tech',80,0,()=>P('M26 50H74L88 92H12Z',tl)+P('M10 46Q8 26 50 26Q92 26 90 46L74 50Q74 40 50 40Q26 40 26 50Z','#14736d')+C(50,68,17,cr)+[0,1,2,3,4,5,6].map(i=>C(50+11*Math.cos(i*.75),68+11*Math.sin(i*.75),2.5,dk)).join('')+C(50,68,5,tl)],
+bike:['Road bicycle','sport',170,1.1,()=>[22,78].map(x=>C(x,76,21,dk)+C(x,76,17,'#9db6b8')+C(x,76,3,dk)).join('')+L('M22 76L38 46H68L50 76H22M50 76L36 38M78 76L66 34',tl,4)+R(28,34,17,5,dk,2)+L('M66 34H78Q82 40 76 44',dk,4)],
+surf:['Surfboard','sport',190,1.55,()=>P('M50 0Q78 40 64 96Q50 104 36 96Q22 40 50 0Z',tl)+P('M50 0Q78 40 64 96Q56 100 50 100Z','#148079')+P('M29 46H71L71 58H29Z',gd)+R(28,62,44,5,rd)],
+golf:['Golf clubs','sport',180,1.15,()=>L('M40 40L30 8M50 40V4M60 40L70 10',st,3)+P('M20 8L32 4L34 12Z',st2)+P('M42 2H54V10H46Z',st2)+P('M66 10L80 6L76 16Z',wd)+P('M32 34H68L64 100H36Z','#2e6b62')+R(30,32,40,8,cr,3)+R(40,62,20,24,'#1b4a43',4)+L('M66 44Q84 62 66 84',cr,4)],
+gloves:['Signed boxing gloves','sport',240,0,()=>L('M34 24Q50 -4 66 24',cr,3)+[0,42].map(x=>P(`M${12+x} 40Q${12+x} 22 ${28+x} 22Q${48+x} 22 ${46+x} 48L${42+x} 74H${20+x}Z`,rd)+R(18+x,74,26,18,cr,3)+P(`M${12+x} 44Q${4+x} 52 ${16+x} 64Z`,'#a82218')).join('')+L('M62 44Q66 36 70 46T80 42',cr,2)],
+card:['Rookie baseball card','sport',390,0,()=>R(20,6,60,90,'#fff',4)+R(25,11,50,62,bl)+C(50,36,12,'#e9a878')+P('M37 33Q38 20 50 20Q63 20 63 33L72 35H37Z',rd)+P('M30 73Q32 50 50 50Q68 50 70 73Z','#fff')+R(25,77,50,6,rd)+R(32,87,36,4,st)],
+rocking:['Rocking horse','toy',230,1.05,()=>L('M8 84Q50 112 92 84',wd2,6)+L('M34 62L26 90M66 62L74 90',wd,7)+P('M24 46Q50 56 72 44L78 18L92 22L96 36L84 40L78 66Q50 76 26 66Z','#e9ddc6')+P('M72 44L70 16Q82 8 82 20L78 42Z',rd)+P('M26 46Q8 48 12 72Q22 66 28 62Z',rd)+C(86,26,2,dk)+P('M42 48Q52 40 62 48L60 62H44Z',bl)],
+gumball:['Gumball machine','toy',240,1.1,()=>P('M34 60H66L72 100H28Z',rd)+C(50,34,28,'#d5f0ee')+[[36,44,rd],[46,50,gd],[57,48,bl],[64,40,tl],[52,38,rd],[41,34,gd],[60,30,gd],[48,26,bl]].map(a=>C(a[0],a[1],5.5,a[2])).join('')+R(34,2,32,8,rd,3)+C(50,74,7,st)+R(42,86,16,9,dk,2)],
+teddy:['Antique teddy bear','toy',150,0,()=>C(30,16,10,'#a86a32')+C(70,16,10,'#a86a32')+C(50,72,26,'#a86a32')+C(50,32,24,'#bd7c3e')+C(50,40,10,'#e6bd85')+C(41,28,3,dk)+C(59,28,3,dk)+C(50,36,3.5,dk)+C(22,64,10,'#bd7c3e')+C(78,64,10,'#bd7c3e')+C(32,92,10,'#bd7c3e')+C(68,92,10,'#bd7c3e')+P('M50 56L36 50V64ZM50 56L64 50V64Z',rd)],
+robot:['Tin robot','toy',320,0,()=>L('M50 14V4',st2,3)+C(50,4,4,rd)+R(32,12,36,26,st,4)+C(42,24,5,gd)+C(58,24,5,gd)+R(42,32,16,3,dk)+R(24,42,52,34,rd,4)+R(32,48,36,14,cr,2)+C(40,55,4,bl)+C(52,55,4,gd)+R(10,44,12,30,st,5)+R(78,44,12,30,st,5)+R(30,78,16,20,st2,3)+R(54,78,16,20,st2,3)],
+comic:['First issue comic','toy',290,0,()=>P('M18 6H82V96H18Z',gd)+R(18,6,64,20,rd)+L('M26 16H62',"#fff",7)+P('M50 34L56 48L72 44L62 58L74 72L56 70L50 88L43 70L26 74L37 58L27 44L44 48Z','#fff')+C(50,56,9,bl)+P('M41 65H59L64 82H36Z',bl)],
+chair:['Worn armchair','home',75,1.1,()=>P('M22 60V28Q22 14 50 14Q78 14 78 28V60Z','#3a8577')+R(8,46,20,44,'#2c6a5e',8)+R(72,46,20,44,'#2c6a5e',8)+R(26,58,48,18,'#4fa090',5)+R(26,76,48,14,'#2c6a5e')+R(16,90,8,10,wd2)+R(76,90,8,10,wd2)],
+fridge:['Fifties fridge','home',190,1.45,()=>R(22,4,56,92,'#7fcac3',10)+R(66,6,12,88,'#55a39c',6)+L('M22 36H78','#3c837c',3)+R(28,42,5,20,st,2)+R(28,20,5,12,st,2)+R(44,12,16,5,st,2)+R(28,95,8,5,dk)+R(64,95,8,5,dk)],
+washer:['Washing machine','home',120,1.05,()=>R(12,12,76,88,'#e8eeee',5)+R(12,12,76,16,st,5)+C(26,20,4,dk)+R(54,16,26,8,dk,2)+C(50,62,27,st)+C(50,62,21,dk)+P('M30 64Q40 56 50 64T70 64Q66 82 50 82Q34 82 30 64Z',bl)],
+toaster:['Chrome toaster','home',25,0,()=>R(24,16,22,34,'#d99b55',5)+R(54,16,22,34,'#d99b55',5)+P('M10 90V52Q10 36 28 36H72Q90 36 90 52V90Z',st)+L('M22 50H70',"#fff",4)+R(90,54,6,12,dk,2)+R(14,90,14,6,dk)+R(72,90,14,6,dk)],
+plates:['Stack of plates','home',40,0,()=>[86,76,66,56,46].map((y,i)=>P(`M8 ${y}H92Q84 ${y+12} 66 ${y+12}H34Q16 ${y+12} 8 ${y}Z`,i%2?bl:'#fff')).join('')+P('M8 46Q50 30 92 46Q50 58 8 46Z',cr)],
+blender:['Blender','home',30,0,()=>R(34,4,32,8,dk,3)+P('M28 12H72L64 62H36Z','#c8e8e6')+P('M32 34H68L64 62H36Z','#ff7d6b')+P('M34 62H66L74 98H26Z',st)+C(42,82,4,rd)+C(54,82,4,dk)],
+safe:['Locked safe','odd',330,1,()=>R(12,14,76,80,'#3e5359',5)+R(20,22,60,64,'#536c73',3)+C(50,54,16,st)+C(50,54,6,dk)+L('M50 34V74M30 54H70',st,4)+R(18,94,12,6,dk)+R(70,94,12,6,dk)],
+mannequin:['Shop mannequin','odd',90,1.45,()=>C(50,12,9,'#edc9a4')+R(46,20,8,8,'#d9ad82')+P('M32 28H68L62 52L68 70H32L38 52Z','#edc9a4')+P('M50 28H68L62 52L68 70H50Z','#d9ad82')+L('M50 70V94',st2,4)+P('M30 100Q50 88 70 100Z',dk)],
+crystal:['Crystal ball','odd',160,0,()=>P('M26 82H74L82 98H18Z',gd2)+C(50,46,38,'#7a5fc0')+C(50,46,31,'#a792e0')+P('M26 54Q38 40 50 54T74 50Q70 76 50 77Q30 76 26 54Z','#e4dbff')+C(38,28,6,'#fff')],
+hat:['Magician\'s top hat','odd',110,0,()=>P('M40 34Q30 6 38 2Q46 6 46 32ZM54 32Q54 4 62 2Q70 8 60 34Z','#fff')+P('M24 30H76L70 82H30Z',dk)+P('M24 30Q50 40 76 30Q50 20 24 30Z','#0c1417')+P('M29 68H71L70 80H30Z',rd)+P('M6 82Q50 104 94 82Q50 92 6 82Z',dk)],
+ring:['Diamond ring','odd',720,0,()=>C(50,66,30,gd)+C(50,66,21,'#1d4c50')+P('M28 20L38 8H62L72 20L50 44Z','#d9f7ff')+P('M50 44L42 20H58Z','#8edcf2')+L('M28 20H72','#fff',2)],
+gnomes:['400 garden gnomes','odd',240,1.4,()=>`<g transform="translate(-2 40) scale(.6)">${gnome()}</g><g transform="translate(42 40) scale(.6)">${gnome(tl,rd)}</g><g transform="translate(20 40) scale(.6)">${gnome(gd,tl)}</g>`],
+tires:['Bald tires','junk',20,1,()=>[84,66,48].map(y=>R(14,y,72,17,dk,8)+L(`M22 ${y+6}H78`,'#51656c',2)).join('')+P('M14 52Q50 30 86 52Q50 66 14 52Z','#3d4f56')+P('M34 50Q50 42 66 50Q50 56 34 50Z','#0c1417')],
+mags:['Soggy magazines','junk',8,0,()=>[84,74,64,54,44].map((y,i)=>R(12+i%3*4,y,70,9,[bl,cr,rd,tl,gd][i],2)).join('')],
+cables:['Tangle of cables','junk',5,0,()=>L('M12 80Q20 30 50 60T84 40Q92 90 54 84T20 56Q40 20 70 50',dk,6)+L('M20 90Q60 40 80 80Q60 100 30 70',bl,5)+R(78,30,12,14,st,2)]
+};
+const CAT={antique:'Antiques',art:'Art',music:'Music',tech:'Retro tech',sport:'Sports',toy:'Toys',home:'Household',odd:'Oddities',junk:'Junk'};
+const COND={ok:[1,'Good condition'],worn:[.4,'Damaged'],mint:[1.7,'Pristine'],fake:[.1,'A fake']};
+const TELL={worn:'the crack',mint:'the glint',fake:'the barcode sticker'};
+const THEMES=[
+{w:3,hint:'Belonged to an elderly estate owner. Six years unpaid.',c:{antique:5,art:3,home:2,odd:1}},
+{w:3,hint:'The neighbours remember a lot of noise.',c:{music:6,tech:2,home:1,junk:1}},
+{w:3,hint:'Rented by someone who never left the house.',c:{tech:5,toy:4,junk:1,home:1}},
+{w:3,hint:'A failed gym owner signed the lease.',c:{sport:7,home:2,junk:1}},
+{w:3,hint:'A family moved overseas and left it.',c:{home:4,toy:3,sport:2,antique:1}},
+{w:2,hint:'Last tenant: a small gallery that closed overnight.',c:{art:6,antique:2,odd:2},fake:.35},
+{w:2,hint:'The manager says "good luck" and walks off.',c:{junk:4,home:3,odd:2,tech:1,antique:1}},
+{w:1,k:'haunt',hint:'Nobody will stand near this one. Is the door humming?',c:{antique:4,odd:4,toy:2,art:1}},
+{w:1,k:'magic',hint:'Leased to The Astonishing Leopold. Trust nothing.',c:{odd:4,toy:2,music:2,antique:2}},
+{w:.8,k:'gnome',hint:'The manager is trying very hard not to laugh.',c:{odd:1}}];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],r5=n=>Math.max(1,n<30?Math.round(n):Math.round(n/5)*5);
+function wpick(o){let e=Object.entries(o),t=e.reduce((s,x)=>s+x[1],0)*Math.random();for(const [k,w] of e)if((t-=w)<0)return k;return e[0][0]}
+function pickItem(cats,big){for(let i=0;i<30;i++){const c=wpick(cats),l=Object.keys(ITEMS).filter(k=>k!='gnomes'&&ITEMS[k][1]==c&&!!ITEMS[k][3]==big);if(l.length)return pick(l)}return big?'chair':'plates'}
+function genUnit(day){
+  const pool=THEMES.map((t,i)=>[i,day<3&&t.k?0:t.w]),t=THEMES[wpick(Object.fromEntries(pool))],u={no:100+(Math.random()*400|0),hint:t.hint,k:t.k||'',items:[]};
+  if(t.k=='gnome'){const g=Math.random()<.35;u.items=[{id:'gnomes',c:g?'mint':'ok',v:g?r5(rnd(1100,1500)):r5(rnd(180,300)),h:'open',x:600,y:330,s:1.4,gold:g?Math.random()*16|0:-1}];return u}
+  const small=day<4?1:0,nb=3-small+(Math.random()*3|0),ns=2-small+(Math.random()*3|0),used={},mood=Math.random(),wear=mood<.38?.68:mood>.8?.08:.2,shine=mood>.8?.6:.92; // some units were neglected, some cherished
+  for(let i=0;i<nb+ns;i++){
+    const big=i<nb;let id;for(let k=0;k<8;k++){id=pickItem(t.c,big);if(!used[id])break}used[id]=1;
+    const cat=ITEMS[id][1],q=Math.random(),f=cat=='antique'||cat=='art'?(t.fake||.17):0;
+    const c=cat=='junk'?'ok':q<f?'fake':q<f+wear?'worn':q>shine?'mint':'ok';
+    const it={id,c,h:big?(Math.random()<.28?'sheet':'open'):'box',v:r5(ITEMS[id][2]*COND[c][0]*rnd(.82,1.2))};
+    if(t.k=='haunt'&&Math.random()<.4){it.ghost=1;it.v=r5(it.v*1.7)}
+    if(t.k=='magic'&&it.h=='open'&&Math.random()<.6)it.as=pickItem({odd:1,home:2,junk:1,music:2,art:1},true);
+    if(big){it.x=360+480/nb*(i+.5)+rnd(-6,6);it.y=286+rnd(-4,8);it.s=ITEMS[id][3]}
+    else{it.x=370+460/ns*(i-nb+.5)+rnd(-14,14);it.y=342;it.s=.62;it.tag=Math.random()<.75?{antique:"GRANDMA'S",art:'FRAGILE',music:'BAND',tech:'WIRES?',sport:'GAME DAY',toy:'KIDS',home:'KITCHEN',odd:'???',junk:'MISC'}[cat]:pick(['MISC','???','KEEP'])}
+    u.items.push(it)}
+  return u}
+const seenAs=i=>i.as||i.id;
+const trueVal=u=>u.items.reduce((s,i)=>s+i.v,0);
+const lookVal=u=>u.items.reduce((s,i)=>s+(i.h=='open'?ITEMS[seenAs(i)][2]:i.h=='sheet'?230:110),0);
+const RIV=[{n:'Dot',d:'Knows antiques and art cold. If she drops out early, ask why.'},{n:'Rex',d:'Raises big, folds fast. Mostly hot air.'},{n:'Mo',d:'Barely bids. When he does, there is something in there.'},{n:'Sunny',d:'New here. Follows the crowd and overpays.'}];
+let RG=[.45,.025,.95]; // rival budgets: start, growth per day, ceiling
+function limits(u,day){const T=trueVal(u),V=lookVal(u),g=Math.min(RG[2],RG[0]+day*RG[1]);
+  const dot=u.items.reduce((s,i)=>s+(['antique','art'].includes(ITEMS[i.id][1])?i.v*.72:ITEMS[seenAs(i)][2]*.2),0);
+  return [dot*rnd(.85,1.1)*g,V*rnd(.25,.7)*g,T>850?T*rnd(.55,.8)*g:0,V*rnd(.35,.8)*g]}
+const stepFor=b=>b<200?20:b<600?40:b<1500?80:150;
+const rentFor=n=>Math.round((180+150*n+30*n*n)/10)*10; // n = 0 for the first rent
+const setMult=n=>n>=5?1.3:n==4?1.15:n==3?1:0;
+const UPS=[['light','Bigger flashlight','A wider beam during the peek.',[220,520]],['time','Slow the manager','Three more seconds to look.',[180,420]],['van','Bigger van','Hold four more items overnight.',[200,450]],['eye',"Appraiser's eye",'Your notes record cracks, glints and stickers.',[480]],['fame','Business cards','One more collector visits each evening.',[380]]];
+const YARD=12000;
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),panel=$('panel'),m=n=>'$'+Math.round(n).toLocaleString('en-US');
+let S,A=null,timers=[],raf=0,mute=false,ac;
+const later=(f,t)=>timers.push(setTimeout(f,t)),clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const save=()=>store('goingonce.run',S);
+const best=()=>store('goingonce.best')||{day:0,book:{}};
+function beep(f,d=.1,t='triangle',g=.12,w=0){if(mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime+w;o.type=t;o.frequency.value=f;v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const gavel=()=>{beep(150,.14,'square',.2);beep(90,.2,'square',.2,.13)},coin=()=>{beep(880,.09);beep(1320,.16,'triangle',.12,.08)};
+
+const mark=c=>c=='worn'?L('M40 34L52 48L44 58L60 78','#10191c',3)+L('M52 48L66 44','#10191c',2.5):c=='fake'?R(55,64,22,15,'#fff',1)+L('M59 67V76M63 67V76M66 67V76M70 67V76M73 67V76','#111',1.5):c=='mint'?P('M72 16L75 26L85 29L75 32L72 42L69 32L59 29L69 26Z','#fff')+P('M26 50L28 56L34 58L28 60L26 66L24 60L18 58L24 56Z','#fff'):'';
+const art=(id,c)=>`<g class="art">${ITEMS[id][4]()}</g>`+(c?mark(c):'');
+const box=i=>R(6,30,88,70,'#c98d4e',2)+P('M6 30L16 16H84L94 30Z','#e0ab6c')+R(44,16,12,84,i.c=='mint'?'#fff':'#eed3a4')+(i.c=='worn'?P('M6 100V76Q24 62 34 80T58 100Z','#7d5024'):'')+R(14,50,72,24,'#fff3dc',2)+`<text x="50" y="68" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="13" fill="#1c2b2d">${i.tag||''}</text>`;
+const icon=(inner,cls='')=>`<svg viewBox="-6 -8 112 114" class="${cls}" aria-hidden="true">${inner}</svg>`;
+const sheetArt=id=>`<g class="sheet">${art(id)}</g>`+L('M40 40Q36 66 42 92M60 34Q66 62 58 90','#b3a9c2',3);
+const look=i=>i.h=='box'?box(i):i.h=='sheet'?sheetArt(i.id):art(seenAs(i),i.c);
+
+function drawStage(u){
+  let inside='';
+  if(u){
+    if(u.k=='gnome')for(let k=0;k<16;k++){const x=385+(k%8)*52+(k>7?22:0),y=k>7?345:285;inside+=`<g transform="translate(${x} ${y-72}) scale(.72)">${k==u.items[0].gold?gnome('#ffd84a','#ffe98f')+mark('mint'):gnome([rd,tl,gd][k%3],[bl,rd,tl][k%3])}</g>`}
+    else inside=u.items.map(i=>`<ellipse cx="${i.x}" cy="${i.y}" rx="${46*i.s}" ry="7" fill="#0005"/><g transform="translate(${i.x-50*i.s} ${i.y-100*i.s}) scale(${i.s})">${look(i)}</g>`).join('');
+    if(u.k=='haunt')inside+=[[410,120],[770,135]].map(([x,y])=>C(x,y,5,'#eaff8f')+C(x+17,y,5,'#eaff8f')).join('');
+  }
+  const doorArt=(x,w)=>R(x,70,w,280,'#e8501f')+Array.from({length:14},(_,k)=>R(x,70+k*20,w,3,'#b93a12')+R(x,75+k*20,w,3,'#ff7a45')).join('');
+  stage.innerHTML=`<svg viewBox="-400 0 2000 400" preserveAspectRatio="xMidYMax slice" aria-label="Storage unit">
+  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc845"/><stop offset="1" stop-color="#ff9d3f"/></linearGradient>
+  <clipPath id="cp"><rect x="360" y="70" width="480" height="280"/></clipPath>
+  <radialGradient id="lg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${lightR()}"><stop offset="0" stop-color="#ffdf8a" stop-opacity=".12"/><stop offset=".62" stop-color="#0a1618" stop-opacity=".05"/><stop offset="1" stop-color="#0a1618" stop-opacity=".955"/></radialGradient></defs>
+  <rect x="-400" width="2000" height="400" fill="url(#sk)"/><rect x="-400" y="34" width="2000" height="318" fill="#f7e2ba"/><rect x="-400" y="24" width="2000" height="14" fill="#1f8a85"/><rect x="-400" y="38" width="2000" height="10" fill="#dcb983"/>
+  ${[-190,890].map(x=>R(x-8,62,516,290,'#dcb983')+doorArt(x,500)).join('')}
+  <rect x="350" y="60" width="500" height="292" fill="#b98f58"/>
+  <g clip-path="url(#cp)"><rect x="360" y="70" width="480" height="280" fill="#50686a"/><path d="M360 350L405 258H795L840 350Z" fill="#7d8f8a"/><path d="M360 70L405 90V258L360 350ZM840 70L795 90V258L840 350Z" fill="#3c5355"/>${inside}
+  <g id="dark"><rect x="-1500" y="-1500" width="3000" height="3000" fill="url(#lg)"/></g>
+  <g id="door">${doorArt(360,480)}<rect x="560" y="322" width="80" height="12" rx="3" fill="#1c2b2d"/></g></g>
+  <rect x="540" y="40" width="120" height="26" rx="4" fill="#1c2b2d"/><text x="600" y="59" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="17" fill="#ffc845">${u?'Unit '+u.no:'Office'}</text>
+  <rect x="-400" y="350" width="2000" height="50" fill="#12383c"/><rect x="-400" y="350" width="2000" height="5" fill="#0b282b"/></svg><div id="crowd"></div>`;
+}
+const lightR=()=>S?[74,102,132][S.up.light]:240;
+const door=y=>$('door').style.transform=`translateY(${y}px)`;
+const lightAt=(x,y)=>$('dark').setAttribute('transform',`translate(${x} ${y})`);
+function head(){$('hDay').textContent=S.day;$('hCash').textContent=m(S.cash);const left=(3-S.day%3)%3;$('hRent').innerHTML=`Rent <b>${m(rentFor(S.rents))}</b> ${left?`in ${left} day${left>1?'s':''}`:'tonight'}`}
+function go(ph){S.ph=ph;clearT();cancelAnimationFrame(raf);stage.className='';stage.hidden=['unpack','shop','over'].includes(ph);if(ph!='title')save();head();({title,door:doorPh,peek,ready,auction,unpack,shop,over})[ph]();if(stage.hidden)scrollTo(0,0)}
+const fresh=()=>({ph:'door',day:1,cash:600,rents:0,inv:[],up:{light:0,time:0,van:0,eye:0,fame:0},unit:genUnit(1),notes:[],col:[],flip:null,flop:null,won:null});
+
+function title(){
+  const run=store('goingonce.run'),b=best();S=fresh();
+  drawStage({no:114,k:'',items:[['clock',415,1.5],['jukebox',520,1.3],['armor',625,1.45],['lamp',715,1.2],['rocking',790,.95]].map(a=>({id:a[0],x:a[1],s:a[2],y:300,h:'open',c:'ok'})).concat([{id:'robot',h:'box',tag:'KIDS',x:575,y:344,s:.6,c:'ok'}])});
+  lightAt(600,210);$('dark').querySelector('rect').setAttribute('opacity','.75');door(-262);
+  panel.innerHTML=`<div class="split"><div style="display:grid;gap:14px;align-content:start"><h2>Buy the unit. Hope for the best.</h2><p>You get ten seconds with a flashlight, then the bidding starts. Sell what you win before the rent is due. Survive long enough to buy the whole yard for ${m(YARD)}.</p><div class="row">${run&&run.ph!='over'?`<button class="hot" id="cont">Continue day ${run.day}</button><button class="alt" id="new">New run</button>`:'<button class="hot" id="new">Start a run</button>'}</div>${b.day?`<p class="soft">Best run: day ${b.day}</p>`:''}</div>
+  <div><h3>Watch the other bidders</h3><ul>${RIV.map(r=>`<li><b>${r.n}.</b> ${r.d}</li>`).join('')}</ul></div></div>`;
+  $('new').onclick=()=>{S=fresh();beep(440);go('door')};
+  if($('cont'))$('cont').onclick=()=>{resume(run)};
+}
+function resume(r){S=r;go(r.ph=='peek'||r.ph=='auction'?'ready':r.ph)}
+
+function doorPh(){
+  S.notes=[];drawStage(S.unit);door(0);
+  panel.innerHTML=`<div class="split"><div style="display:grid;gap:12px"><h2>Unit ${S.unit.no}</h2><p>${S.unit.hint}</p><div class="row"><button class="hot" id="open">Open the door</button></div></div>
+  <div class="soft"><p>Drag or move the light, or use the arrow keys. Anything you light up for a moment goes in your notes.</p><p style="margin-top:8px">Cracks mean damage. White glints mean pristine. A barcode sticker on an antique means a fake.</p></div></div>`;
+  $('open').onclick=()=>go('peek');
+}
+function noteText(i){const n=ITEMS[seenAs(i)],eye=S.up.eye&&i.c!='ok'&&i.h!='sheet'?` <b class="${i.c=='mint'?'good':'bad'}">${i.h=='box'?(i.c=='worn'?'Water stained':i.c=='mint'?'Neatly packed':''):COND[i.c][1]}</b>`:'';
+  return i.h=='box'?`Box marked ${i.tag}${eye}`:i.h=='sheet'?'Something under a sheet':`${n[0]}, usually ${m(n[2])}${eye}`}
+const notes=()=>`<div><h3>Your notes</h3><ul id="nl">${S.notes.map(k=>`<li>${noteText(S.unit.items[k])}</li>`).join('')||'<li class="soft">Nothing yet</li>'}</ul>${S.ph!='peek'&&S.unit.items.length>S.notes.length?`<p class="soft" style="margin-top:8px">You missed ${S.unit.items.length-S.notes.length} thing${S.unit.items.length-S.notes.length>1?'s':''} in the dark.</p>`:''}</div>`;
+function peek(){
+  drawStage(S.unit);stage.className='peek';let x=600,y=210,t0=0,last=0,el=0,lt=[],keys={},tick=99;const tot=10+3*S.up.time,seen=S.unit.items.map(()=>0);
+  lightAt(x,y);door(0);requestAnimationFrame(()=>requestAnimationFrame(()=>door(-290)));beep(110,.5,'sawtooth',.06);
+  stage.insertAdjacentHTML('beforeend',`<div id="clock" class="big">${tot}</div>`);panel.innerHTML=notes();
+  const svg=stage.querySelector('svg'),mv=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());x=p.x;y=p.y};
+  stage.onpointermove=stage.onpointerdown=mv;
+  const kd=e=>{if(e.key.startsWith('Arrow')){keys[e.key]=e.type=='keydown';e.preventDefault()}};addEventListener('keydown',kd);addEventListener('keyup',kd);
+  const end=()=>{removeEventListener('keydown',kd);removeEventListener('keyup',kd);stage.onpointermove=stage.onpointerdown=null};
+  const f=t=>{if(S.ph!='peek')return end();if(!t0)t0=last=t;const dt=Math.min(.1,(t-last)/1000);el+=$('admin').open?0:dt;last=t; // capped, so a hidden tab pauses the peek
+    x+=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*380*dt;y+=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*300*dt;x=Math.max(360,Math.min(840,x));y=Math.max(80,Math.min(345,y));lightAt(x,y);
+    if(el>.5)S.unit.items.forEach((i,k)=>{if(Math.hypot(i.x-x,i.y-50*i.s-y)<lightR()*.9){seen[k]+=dt;if(seen[k]>.35&&!S.notes.includes(k)){S.notes.push(k);panel.innerHTML=notes();beep(660,.05)}}});
+    const s=Math.ceil(tot-el);if(s!=tick){tick=s;$('clock').textContent=Math.max(0,s);if(s<=3)beep(500,.06,'square',.06)}
+    if(el>=tot){end();go('ready');return}raf=requestAnimationFrame(f)};
+  raf=requestAnimationFrame(f);
+}
+const FACE=[
+P('M14 120Q16 84 50 82Q84 84 86 120Z','#7b2f63')+C(50,20,13,'#d9dfe0')+C(50,50,28,'#d9dfe0')+C(50,56,23,'#f2c3a0')+P('M27 48Q50 24 73 48Q60 40 50 41Q38 40 27 48Z','#c3cccd')+L('M32 56H46M54 56H68M46 56H54',dk,0)+`<g fill="none" stroke="${dk}" stroke-width="2.5"><circle cx="40" cy="56" r="7"/><circle cx="60" cy="56" r="7"/><path d="M47 56H53"/></g>`+C(40,56,2,dk)+C(60,56,2,dk)+L('M43 69Q50 72 57 68',rd,3)+[36,43,50,57,64].map((x,i)=>C(x,85+[0,4,6,4,0][i],4,'#fff')).join(''),
+P('M8 120Q10 84 50 82Q90 84 92 120Z','#2b6fa8')+P('M40 82L50 100L60 82Z',cr)+C(50,54,25,'#d98f62')+P('M4 38Q50 54 96 38Q86 50 50 48Q14 50 4 38Z',wd2)+P('M26 42Q28 8 42 14Q50 20 58 14Q72 8 74 42Q50 50 26 42Z',wd)+R(27,34,46,6,gd)+C(41,54,2.5,dk)+C(59,54,2.5,dk)+P('M30 68Q38 58 50 64Q62 58 70 68Q58 72 50 68Q42 72 30 68Z','#5b2a16'),
+P('M10 120Q12 82 50 80Q88 82 90 120Z','#31484d')+P('M20 62Q18 18 50 18Q82 18 80 62Q78 88 50 88Q22 88 20 62Z','#41606a')+C(50,56,22,'#8c5a3c')+R(28,46,20,13,'#0c1417',4)+R(52,46,20,13,'#0c1417',4)+R(46,49,8,3,'#0c1417')+L('M43 71H57','#4c2c1b',3),
+P('M12 120Q14 84 50 82Q86 84 88 120Z',gd)+[[28,38],[38,24],[54,20],[68,28],[75,44],[25,54],[76,58]].map(a=>C(a[0],a[1],14,'#c4471d')).join('')+C(50,54,24,'#f6c7a2')+P('M26 44Q50 28 74 44L78 50Q50 40 22 50Z',tl)+C(41,56,3,dk)+C(59,56,3,dk)+P('M40 66Q50 78 60 66Z','#fff')+C(34,64,4,'#ef9a80')+C(66,64,4,'#ef9a80')];
+const rival=(k,say='')=>`<div class="riv" id="r${k}"><span class="say">${say}</span><svg viewBox="0 0 110 120" role="img" aria-label="${RIV[k].n}"><g class="pad">${R(92,50,5,50,wd)+C(94,40,16,'#fff')}<text x="94" y="46" text-anchor="middle" font-size="16" font-weight="800" font-family="Figtree,sans-serif" fill="#1c2b2d">${[7,22,3,41][k]}</text></g>${FACE[k]}</svg></div>`;
+function ready(){
+  drawStage(S.unit);door(0);$('crowd').innerHTML=RIV.map((r,k)=>rival(k,r.n)).join('');
+  panel.innerHTML=`<div class="split"><div style="display:grid;gap:12px;align-content:start"><h2>What's it worth to you?</h2><p>Quick sales pay about 70% of an item's value. Collectors and matching sets pay more.</p><div class="row"><button class="hot" id="start">Start the bidding</button></div></div>${notes()}</div>`;
+  $('start').onclick=()=>go('auction');
+}
+function auction(){
+  drawStage(S.unit);door(0);$('crowd').innerHTML=RIV.map((r,k)=>rival(k)).join('');
+  A={bid:0,lead:-1,lim:limits(S.unit,S.day),out:[0,0,0,0],n:0,fast:0,open:Math.max(20,Math.round(lookVal(S.unit)*.08/20)*20)};
+  panel.innerHTML=`<div class="split"><div style="display:grid;gap:10px;align-content:start"><div class="chant" id="chant" aria-live="polite"></div><div class="bid big" id="bid"></div><p id="who" class="soft"></p><div class="row"><button class="hot" id="b1"></button><button id="b2"></button><button class="alt" id="b3">Let it go</button></div></div>${notes()}</div>`;
+  $('b1').onclick=()=>mine(next());$('b2').onclick=()=>mine(jump());$('b3').onclick=()=>{A.fast=1;$('b3').disabled=true;round()};
+  chant(`Who'll give me ${m(A.open)}?`);round();
+}
+const next=()=>A.bid?A.bid+stepFor(A.bid):A.open,jump=()=>next()+2*stepFor(next());
+const chant=t=>$('chant').textContent=t;
+const say=(k,t)=>$('r'+k).querySelector('.say').textContent=t;
+function ui(){$('bid').textContent=A.bid?m(A.bid):'No bids';$('who').textContent=A.lead==9?'You have the high bid':A.lead<0?'Opening the lot':RIV[A.lead].n+' has the high bid';
+  const b=$('b1'),j=$('b2');b.textContent=`Bid ${m(next())}`;j.textContent=`Jump to ${m(jump())}`;b.disabled=A.fast||A.lead==9||next()>S.cash;j.disabled=A.fast||A.lead==9||jump()>S.cash;$('b3').disabled=A.fast||A.lead==9;
+  RIV.forEach((_,k)=>{$('r'+k).classList.toggle('lead',A.lead==k);$('r'+k).classList.toggle('out',!!A.out[k])})}
+function mine(v){if(A.lead==9||v>S.cash)return;if(v>next())A.lim=A.lim.map((l,k)=>Math.random()<[.1,.55,.1,.35][k]?l*.8:l);beep(520,.08);A.bid=v;A.lead=9;A.n++;chant(`${m(v)} from you!`);RIV.forEach((_,k)=>A.out[k]||say(k,''));round()}
+function round(){
+  clearT();const sp=A.fast?.25:1,nb=next();ui();
+  RIV.forEach((r,k)=>{if(!A.out[k]&&k!=A.lead&&A.lim[k]<nb&&A.n>0)later(()=>{A.out[k]=1;say(k,pick([['Not at that price.','No, dear.'],['Too rich!','I was kidding.'],['...','Nope.'],['Aw, okay.','Eek, out!']][k]));ui()},rnd(300,1300)*sp)});
+  const can=RIV.map((_,k)=>k).filter(k=>k!=A.lead&&!A.out[k]&&A.lim[k]>=nb&&!(k==3&&!A.n));
+  if(can.length){const k=pick(can);later(()=>{let v=nb;if(k==1&&A.lim[1]>jump()&&Math.random()<.45)v=jump();A.bid=v;A.lead=k;A.n++;RIV.forEach((_,q)=>A.out[q]||say(q,''));say(k,m(v)+pick(['!','.']));chant(`${m(v)} to ${RIV[k].n}!`);beep(300+k*40,.07);round()},(700+2300*Math.min(1,nb/A.lim[k])**2+rnd(0,500))*sp)}
+  later(()=>{chant('Going once...');beep(220,.1)},1700*sp);later(()=>{chant('Going twice...');beep(220,.1)},2900*sp);later(sold,4100*sp);
+}
+function sold(){clearT();gavel();const u=S.unit,T=trueVal(u);
+  if(A.lead==9){S.cash-=A.bid;S.paid=A.bid;S.open=[];chant('Sold to you!');save();head();['b1','b2','b3'].forEach(i=>$(i).disabled=true);S.won=true}
+  else{S.won=false;S.paid=A.bid;S.by=A.lead<0?'':RIV[A.lead].n;S.open=u.items.map((_,k)=>k);chant(A.lead<0?'No bids. Moving on.':`Sold to ${S.by}!`);['b1','b2','b3'].forEach(i=>$(i).disabled=true)}
+  S.ph='unpack';save();later(()=>go('unpack'),1300)}
+function unpack(){
+  const u=S.unit,all=S.open.length==u.items.length,sum=S.open.reduce((s,k)=>s+u.items[k].v,0),d=sum-S.paid;
+  const miss=u.items.filter((i,k)=>i.h=='open'&&i.c!='ok'&&TELL[i.c]&&!i.as&&u.k!='gnome')[0];
+  panel.innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>${S.won?`Unit ${u.no} is yours`:S.by?`${S.by} got it for ${m(S.paid)}`:'Nobody wanted it'}</h2><p>${S.won?`You paid ${m(S.paid)}. Found so far: <b>${m(sum)}</b>`:`Inside was ${m(sum)} worth of stuff.`} ${all&&(S.won||S.by)?`<b class="${d>=0?'good':'bad'}">${d>=0?'Up':'Down'} ${m(Math.abs(d))}</b>`:''}</p>${all&&miss?`<p class="soft">In plain sight: ${TELL[miss.c]} on the ${ITEMS[miss.id][0].toLowerCase()}.</p>`:''}</div>
+  <div class="row">${all?`<button class="hot" id="nx">${S.won?'Load the van':'Head back to the shop'}</button>`:'<button class="alt" id="oa">Open everything</button>'}</div></div>
+  <div class="grid">${u.items.map((i,k)=>S.open.includes(k)?`<div class="item">${icon(art(i.id,i.c))}<b>${ITEMS[i.id][0]}</b><span>${i.as?'It was never a '+ITEMS[i.as][0].toLowerCase()+'! ':''}${i.ghost?'Haunted. ':''}${i.id=='gnomes'&&i.c=='mint'?'One is solid gold!':COND[i.c][1]}</span><span class="val ${i.v>=300?'good':i.v<40?'bad':''}">${m(i.v)}</span></div>`:`<button class="item" data-k="${k}">${icon(look(i))}<b>${i.h=='box'?'Open box':i.h=='sheet'?'Pull the sheet':'Look closer'}</b></button>`).join('')}</div>`;
+  panel.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=u.items[b.dataset.k];S.open.push(+b.dataset.k);i.v>=300?coin():i.v<40?beep(130,.2,'sawtooth',.08):beep(600,.08);save();unpack();(panel.querySelector('[data-k]')||$('nx')).focus()});
+  if($('oa'))$('oa').onclick=()=>{S.open=u.items.map((_,k)=>k);coin();save();unpack()};
+  if($('nx'))$('nx').onclick=()=>{
+    const b=best();b.book=b.book||{};
+    if(S.won){u.items.forEach(i=>S.inv.push({id:i.id,c:i.c,v:i.v,g:i.ghost}));if(!S.flip||d>S.flip)S.flip=d;if(S.flop===null||d<S.flop)S.flop=d}
+    u.items.forEach(i=>b.book[i.id]=Math.max(b.book[i.id]||0,i.v));store('goingonce.best',b);
+    let n=2+S.up.fame-(S.inv.some(i=>i.g)?1:0);const cats=Object.keys(CAT).filter(c=>c!='junk').sort(()=>Math.random()-.5);
+    // Someone you already have stock for is more likely to turn up
+    const have=[...new Set(S.inv.map(i=>ITEMS[i.id][1]))].filter(c=>c!='junk');if(have.length&&Math.random()<.5){const h=pick(have);cats.splice(cats.indexOf(h),1);cats.unshift(h)}
+    S.col=cats.slice(0,n).map(c=>({c,x:+rnd(1.05,1.45).toFixed(2),n:pick(['Ines','Barnaby','Mr. Okafor','Lulu','Professor Finch','Gus','Tamsin','Old Pete'])}));S.done=0;go('shop')};
+}
+const cap=()=>8+4*S.up.van;
+const price=i=>{const c=S.col.find(c=>c.c==ITEMS[i.id][1]);return c?[r5(i.v*c.x),c.n]:[r5(i.v*.7),'']};
+function shop(){
+  head();const due=S.day%3==0,rent=rentFor(S.rents),short=due&&S.cash<rent,over=S.inv.length>cap();
+  const by={};S.inv.forEach(i=>(by[ITEMS[i.id][1]]=by[ITEMS[i.id][1]]||[]).push(i));
+  const sets=Object.entries(by).filter(([c,l])=>l.length>2&&c!='junk').map(([c,l])=>{const x=Math.max(setMult(l.length),(S.col.find(k=>k.c==c)||{x:0}).x+(l.length>3?.25:.12));return{c,n:l.length,p:r5(l.reduce((s,i)=>s+i.v,0)*x)}});
+  const quick=S.inv.reduce((s,i)=>s+price(i)[0],0);
+  panel.innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>Evening, day ${S.day}</h2><p>${due?`The landlord wants <b>${m(rent)}</b> tonight.${short?` <b class="bad">You're ${m(rent-S.cash)} short.</b>`:''}`:`Van: ${S.inv.length} of ${cap()} spaces used.`}${over?` <b class="bad">Too full. Sell or dump ${S.inv.length-cap()}.</b>`:''}</p></div>
+  <button class="hot" id="nd" ${over||short&&S.inv.length?'disabled':''}>${short&&!S.inv.length?'Face the landlord':due?`Pay ${m(rent)} and sleep`:'Next day'}</button></div>
+  <div class="split"><div><h3>Collectors tonight</h3><ul>${S.col.map(c=>`<li><b>${c.n}</b> wants ${CAT[c.c].toLowerCase()} and pays ${Math.round(c.x*100)}%</li>`).join('')||'<li>Nobody. Something in your van is scaring them off.</li>'}</ul>${S.inv.some(i=>i.g)&&S.col.length?'<p class="soft" style="margin-top:8px">Your haunted item scared one collector away.</p>':''}
+  <h3 style="margin-top:18px">Matching sets</h3>${sets.map(s=>`<div class="up"><b>${CAT[s.c]}, set of ${s.n}</b><p>Sold together</p><button data-set="${s.c}">${m(s.p)}</button></div>`).join('')||'<p class="soft">Hold three or more from one category to sell them as a set. Bigger sets pay more.</p>'}</div>
+  <div><h3>Upgrades</h3>${UPS.map(([k,n,d,c])=>`<div class="up"><b>${n}</b><p>${d}</p><button data-up="${k}" ${S.up[k]>=c.length||S.cash<c[S.up[k]]?'disabled':''}>${S.up[k]>=c.length?'Owned':m(c[S.up[k]])}</button></div>`).join('')}<div class="up"><b>The storage yard</b><p>Buy it all and win the run.</p><button id="yard" ${S.cash<YARD?'disabled':''}>${m(YARD)}</button></div></div></div>
+  <div class="row" style="justify-content:space-between"><h3>In your van</h3>${S.inv.length>1?`<button class="alt" id="all">Sell everything for ${m(quick)}</button>`:''}</div>
+  ${S.inv.length?`<div class="grid">${S.inv.map((i,k)=>{const [p,n]=price(i);return`<div class="item">${icon(art(i.id,i.c))}<b>${ITEMS[i.id][0]}</b><span>${CAT[ITEMS[i.id][1]]}, worth ${m(i.v)}${i.g?', haunted':''}</span><button data-s="${k}">${n?`${n}: ${m(p)}`:`Sell ${m(p)}`}</button></div>`}).join('')}</div>`:'<p class="soft">Empty. Win a unit to fill it.</p>'}`;
+  const sell=(l,p)=>{S.cash+=p;S.inv=S.inv.filter(i=>!l.includes(i));coin();save();shop()};
+  panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=S.inv[b.dataset.s];sell([i],price(i)[0])});
+  panel.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>sell(by[b.dataset.set],sets.find(s=>s.c==b.dataset.set).p));
+  panel.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,c=UPS.find(u=>u[0]==k)[3][S.up[k]];S.cash-=c;S.up[k]++;beep(700,.15);save();shop()});
+  if($('all'))$('all').onclick=()=>sell([...S.inv],quick);
+  $('yard').onclick=()=>{S.cash-=YARD;S.win=true;go('over')};
+  $('nd').onclick=()=>{if(due){if(S.cash<rent){S.win=false;return go('over')}S.cash-=rent;S.rents++}S.day++;S.unit=genUnit(S.day);gavel();go('door')};
+}
+function over(){
+  const b=best(),rec=S.day>b.day;if(rec){b.day=S.day;store('goingonce.best',b)}
+  panel.innerHTML=`<h2>${S.win?'The whole yard is yours':'Evicted on day '+S.day}</h2><p>${S.win?`You bought every orange door in the place on day ${S.day}. Somebody else can hold the flashlight now.`:`Rent was ${m(rentFor(S.rents))} and you had ${m(S.cash)}. Your own unit goes up for auction in the morning.`}</p>
+  <div class="split"><div><p class="soft">Days in business</p><div class="bid big">${S.day}</div>${rec?'<b class="good">New best</b>':''}</div><div><p class="soft">Best unit</p><div class="bid big">${S.flip===null?'None':(S.flip<0?'-':'+')+m(Math.abs(S.flip))}</div></div><div><p class="soft">Worst unit</p><div class="bid big">${S.flop===null?'None':(S.flop<0?'-':'+')+m(Math.abs(S.flop))}</div></div></div><div class="row"><button class="hot" id="ag">Play again</button></div>`;
+  $('ag').onclick=()=>{S=fresh();go('door')};
+}
+$('bookBtn').onclick=()=>{const b=best().book||{},ks=Object.keys(ITEMS);$('book').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>Price book</h2><button id="cl">Close</button></div><p class="soft" style="margin-bottom:14px">${ks.filter(k=>b[k]).length} of ${ks.length} found. Prices are for good condition.</p><div class="grid">${ks.map(k=>`<div class="item ${b[k]?'':'unk'}">${icon(art(k))}<b>${b[k]?ITEMS[k][0]:'Not found yet'}</b>${b[k]?`<span>${CAT[ITEMS[k][1]]}, usually ${m(ITEMS[k][2])}</span><span>Your best: ${m(b[k])}</span>`:''}</div>`).join('')}</div>`;$('cl').onclick=()=>$('book').close();$('book').showModal()};
+$('muteBtn').onclick=()=>{mute=!mute;$('muteBtn').textContent=mute?'Sound off':'Sound on';$('muteBtn').setAttribute('aria-pressed',mute)};
+// Admin panel. Only a SHA-256 hash of the password is stored here. This keeps casual players out, not anyone who edits the page's code.
+const ADMIN='b7e1308f4c30853a53d4a3f5e05d3103197d844232a37c9464cd3a6ecdf89ad4';let isAdmin=false;
+// SHA-256 in plain script, since crypto.subtle is missing when the file is opened locally
+function sha(s){
+  const fr=x=>(x-Math.floor(x))*2**32|0,rot=(x,n)=>x>>>n|x<<32-n,K=[],H=[];
+  for(let n=2;K.length<64;n++){let p=true;for(let i=2;i*i<=n;i++)if(n%i==0){p=false;break}if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}}
+  const b=[...new TextEncoder().encode(s)],bits=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);b.push(0,0,0,0,bits>>>24&255,bits>>>16&255,bits>>>8&255,bits&255);
+  for(let o=0;o<b.length;o+=64){
+    const w=[];for(let i=0;i<64;i++)w[i]=i<16?b[o+i*4]<<24|b[o+i*4+1]<<16|b[o+i*4+2]<<8|b[o+i*4+3]:(rot(w[i-2],17)^rot(w[i-2],19)^w[i-2]>>>10)+w[i-7]+(rot(w[i-15],7)^rot(w[i-15],18)^w[i-15]>>>3)+w[i-16]|0;
+    let v=[...H];for(let i=0;i<64;i++){const [a,b1,c,d,e,f,g,h]=v,x=h+(rot(e,6)^rot(e,11)^rot(e,25))+(e&f^~e&g)+K[i]+w[i]|0,y=(rot(a,2)^rot(a,13)^rot(a,22))+(a&b1^a&c^b1&c)|0;v=[x+y|0,a,b1,c,d+x|0,e,f,g]}
+    v.forEach((x,i)=>H[i]=H[i]+x|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const playing=()=>S.ph!='title'&&S.ph!='over';
+function adminView(msg='',ok=false){
+  const d=$('admin'),note=`<p id="adMsg" role="status" class="${ok?'good':'bad'}">${msg}</p>`;
+  if(!isAdmin)d.innerHTML=`<form><h2>Admin</h2><div><label for="adPass">Password</label><input id="adPass" type="password" autocomplete="off" required></div>${note}<div class="row"><button>Unlock</button><button type="button" class="alt" id="adX">Close</button></div></form>`;
+  else d.innerHTML=`<form><h2>Admin panel</h2>${playing()?`<div><label for="adCash">Money</label><input id="adCash" type="number" inputmode="numeric" min="0" max="999999999" step="1" value="${Math.round(S.cash)}" required></div>`:'<p>Start or continue a run first, then come back to set your money.</p>'}${note}<div class="row">${playing()?'<button>Set money</button>':''}<button type="button" class="alt" id="adX">Close</button></div></form>`;
+  $('adX').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();
+    if(!isAdmin){const h=sha($('adPass').value);
+      if(h===ADMIN){isAdmin=true;beep(880,.12);adminView()}else{beep(130,.2,'sawtooth',.08);adminView('Wrong password.')}}
+    else{const v=Number($('adCash').value);if(!playing()||!Number.isInteger(v)||v<0||v>999999999)return adminView('Enter a whole number from 0 to 999,999,999.');
+      S.cash=v;save();head();if(S.ph=='shop')shop();if(S.ph=='auction')ui();coin();adminView(`Money set to ${m(v)}.`,true)}
+    (d.querySelector('input')||$('adX')).focus()};
+}
+$('adminBtn').onclick=()=>{if(S.ph=='auction')clearT();adminView();$('admin').showModal();$('admin').querySelector('input')?.focus()};
+$('admin').onclose=()=>{if(S.ph=='auction')round()}; // bidding waits while the panel is open
+const hot=window.claude?.hot,start=d=>{if(d&&d.S&&d.S.ph!='title')resume(d.S);else{S=fresh();go('title')}};
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>

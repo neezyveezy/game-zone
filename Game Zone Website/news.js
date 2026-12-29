@@ -16,6 +16,30 @@
    ===================================================================== */
 (window.GZ_NEWS = window.GZ_NEWS || []).push(
 
+  { game: "lighthouse-9.html", date: "2026-12-29",
+    title: "New game: Lighthouse 9 🔦",
+    text: "A lighthouse in deep space, and something that only moves when you look away. Eight chapters and six endings for 1 to 4 players. Contains jumpscares." },
+
+  { game: "pocket-planet.html", date: "2026-12-29",
+    title: "New game: Pocket Planet 🌍",
+    text: "Your own little block world. Watch nations grow from huts to cities, help them out, or send a meteor. You decide." },
+
+  { game: "mainstage.html", date: "2026-12-29",
+    title: "New game: Mainstage 🎆",
+    text: "Run the lights, lasers, flames and fireworks of a giant festival with your own music. Has flashing lights." },
+
+  { game: "headliner.html", date: "2026-12-29",
+    title: "New game: Headliner 🎧",
+    text: "A 3D DJ booth you can really touch. Load your own MP3s, blend, scratch and work your way up to the main stage." },
+
+  { game: "going-once.html", date: "2026-12-29",
+    title: "New game: Going Once 🔨",
+    text: "Ten seconds with a flashlight, then the bidding starts. Buy storage units, dodge the fakes and make rent." },
+
+  { game: "room-9-bart.html", date: "2026-12-29",
+    title: "New game: Room 9: Bart (17+)",
+    text: "A dark physics sandbox with a test dummy named Bart. Extreme gore, so only for players aged 17 and up. Read its own section on the legal page first." },
+
   { game: "dead-miles.html", date: "2026-12-28",
     title: "New game: Dead Miles 🚗",
     text: "Two brothers, one goose and a desert road full of zombies. Pick a car, truck, buggy or steam train and keep driving, alone or in co-op." },
