@@ -184,6 +184,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}.check{display:
     <button class="btn quiet" id="kreset" style="text-align:center">Reset controls</button>
   </div>
   <div class="opts" data-op="game" hidden>
+    <label>Brightness<input type="range" min=".6" max="1.6" step=".05" data-set="bright"></label>
     <label>Scare level: <span id="scaretxt"></span><input type="range" min="0" max="1" step=".05" data-set="scare"></label>
     <label class="check"><input type="checkbox" data-set="tut"> Show the step-by-step tutorial</label>
     <label class="check"><input type="checkbox" data-set="captions"> Sound captions</label>
@@ -228,7 +229,7 @@ const U = {
 };
 
 // Saved on this computer only.
-const DEFSET = { master: .8, music: .5, amb: .35, sfx: .75, voice: 1.2, scare: .85, sens: 1, micGain: 1, captions: true, low: false, ctog: false, mtog: false, tut: true };
+const DEFSET = { master: .8, music: .5, amb: .35, sfx: .75, voice: 1.2, scare: .85, sens: 1, micGain: 1, captions: true, low: false, ctog: false, mtog: false, bright: 1, tut: true };
 const Save = Object.assign({ name: '', outfit: 'classic', earned: 0, pages: [], ending: false, daily: {}, set: {}, keys: {}, v: 0 }, (() => { try { return JSON.parse(localStorage.getItem('silentnight') || '{}'); } catch (e) { return {}; } })());
 if (Save.v < 5) { const o = Save.set || {}; Save.set = { sens: o.sens || 1, micGain: o.micGain || 1, captions: o.captions !== false, low: !!o.low }; Save.v = 5; } // the sound mix was redone, so old volume settings no longer fit
 Save.set = Object.assign({}, DEFSET, Save.set);
@@ -253,6 +254,10 @@ if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.ge
 // To use a real recording instead: put a file in /sounds and add it to OVERRIDES,
 // e.g. OVERRIDES = { scream_krampus: 'sounds/krampus.mp3' } (needs a web server, not file://).
 const OVERRIDES = {};
+// Recorded sounds live in the sounds folder as sounds-1.js, sounds-2.js... (made with sound-packer.html). Anything missing is synthesised below.
+const PACK = {}; let packLeft = 1; function SOUNDPACK(o, n, of) { Object.assign(PACK, o); packLeft = of - n; }
+async function loadPacks() { for (let i = 1; i < 30 && packLeft > 0; i++) { const ok = await new Promise(r => { const s = document.createElement('script'); s.src = 'sounds/sounds-' + i + '.js'; s.onload = () => r(true); s.onerror = () => r(false); document.head.append(s); }); if (!ok) break; } return Object.keys(PACK).length; }
+const unpack = s => { const b = atob(s), n = b.length >> 1, a = new Float32Array(n); for (let i = 0; i < n; i++) { let v = b.charCodeAt(i * 2) | b.charCodeAt(i * 2 + 1) << 8; if (v > 32767) v -= 65536; a[i] = v / 32768; } return a; };
 
 const SFX = (() => {
   const SR = 32000;
@@ -463,9 +468,9 @@ const SFX = (() => {
     voiceBus = ctx.createGain(); const vl = ctx.createDynamicsCompressor(); vl.threshold.value = -4; vl.ratio.value = 20; vl.knee.value = 2; vl.attack.value = .002; vl.release.value = .1; voiceOut = ctx.createGain(); voiceBus.connect(vl); vl.connect(voiceOut); voiceOut.connect(ctx.destination);
     reverb = ctx.createConvolver(); revSend = ctx.createGain(); revSend.gain.value = .35; revSend.connect(reverb); reverb.connect(duck); ambRev = ctx.createGain(); ambRev.connect(revSend); sfxRev = ctx.createGain(); sfxRev.connect(revSend);
     setRoom(2.2, 3000); applySettings();
-    const names = Object.keys(recipes); let last = performance.now();
+    await loadPacks(); const names = [...new Set([...Object.keys(recipes), ...Object.keys(PACK)])]; let last = performance.now();
     for (let i = 0; i < names.length; i++) {
-      const n = names[i], ch = [level(n, norm(recipes[n](), .95))];
+      const n = names[i], ch = [level(n, PACK[n] ? unpack(PACK[n]) : norm(recipes[n](), .95))]; delete PACK[n];
       if (STEREO.test(n)) { const l = ch[0], r = new Float32Array(l.length), d = Math.floor(.011 * SR); for (let k = 0; k < l.length; k++) r[k] = k < d ? l[k] * .8 : l[k] * .55 + l[k - d] * .5; ch.push(r); }
       const b = ctx.createBuffer(ch.length, ch[0].length, SR); ch.forEach((c, k) => b.copyToChannel(c, k)); B[n] = b;
       if (OVERRIDES[n]) try { B[n] = await ctx.decodeAudioData(await (await fetch(OVERRIDES[n])).arrayBuffer()); } catch (e) { console.warn('Override failed for', n, e); }
@@ -491,7 +496,7 @@ const SFX = (() => {
   // Sounds behind walls are muffled, so you can tell "next room" from "right here".
   let occluder = () => false;
   function play(name, o = {}) {
-    const b = o.buffer || B[name]; if (!b || !ctx) return null;
+    if (name === 'whisper' && B.whisper2 && Math.random() < .5) name = 'whisper2'; const b = o.buffer || B[name]; if (!b || !ctx) return null;
     if (o.pos && !o.loop && U.dist(o.pos[0], o.pos[2], ear.x, ear.z) > (o.max || 55)) return null;
     const s = ctx.createBufferSource(); s.buffer = b; s.loop = !!o.loop; s.playbackRate.value = (o.rate || 1) * (o.vary ? 1 + (Math.random() * 2 - 1) * o.vary : 1);
     const g = ctx.createGain(); g.gain.value = o.vol === undefined ? 1 : o.vol; let tail = s, pan = null, lp = null;
@@ -544,7 +549,7 @@ const SFX = (() => {
     hbT -= dt; if (tension > .25 && hbT < 0) { hbT = U.lerp(1.15, .42, tension); play('heart', { vol: .2 + tension * .55 }); }
     for (const h of amb) if (h && h.e) h.occl(occluder([h.e.x, h.e.y, h.e.z]));
   }
-  const step = (surf, pos, vol, rate = 1) => play('step_' + surf + Math.floor(Math.random() * 3), { pos, vol, rate, vary: .1, ref: 1.6, wet: .5 });
+  const stepN = {}; const step = (surf, pos, vol, rate = 1) => play('step_' + surf + Math.floor(Math.random() * (stepN[surf] || (stepN[surf] = Object.keys(B).filter(k => k.startsWith('step_' + surf)).length || 3))), { pos, vol, rate, vary: .1, ref: 1.6, wet: .5 });
   return {
     load, play, step, listener, silence, ambience, stopAmbience, update, applySettings, panner, setPos, talking,
     get ctx() { return ctx; }, get voiceBus() { return voiceBus; }, get revSend() { return revSend; }, get side() { return side; }, get ambBus() { return ambBus; }, get voiceOut() { return voiceOut; }, get limiter() { return limiter; }, B,
@@ -1045,7 +1050,7 @@ function furnish(W, R) {
     const K = kitOf(r), look = LOOK[K.look || STARTLOOK[W.key]], pts = q => q <= 2 ? [q / 2] : q === 3 ? [.92, 2.08] : q <= 5 ? [q * .3, q * .7] : [q * .2, q * .5, q * .8], cells = []; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) cells.push([(x + .5) * CELL, (y + .5) * CELL]); r.free = R.shuffle(cells.slice()); const rot = R() < .5 ? 0 : PI / 2, set = ['atrium', 'line', 'throne', 'start', 'plaza', 'fair', 'store', 'range'].includes(r.type);
     if (!set) for (const py of pts(r.h)) for (const px of pts(r.w)) { const x = (r.x + px) * CELL, z = (r.y + py) * CELL; if (r.w < 2 || r.h < 2) continue; B.push(x, 0, z, rot); if (K.rug && R() < .55) b('rug', 0, .012, 0, 2.7, .015, 3.7, 0xffffff, 0, 0, 0, .001); if (K.c.length && R() < .8 && !(K.f.includes('hbed') && Math.min(r.w, r.h) < 3)) C[next(r, 'c')](); B.pop(); }
     // lights
-    if (r.type === 'start' || R() < .9) { const P = r.w * r.h > 24 ? [[-.25, -.25], [.25, .25], ...(r.w * r.h > 40 ? [[.25, -.25], [-.25, .25]] : [])] : [[0, 0]]; for (const [a, d] of P) { B.push(r.cx + a * r.w * CELL + (r.type === 'start' ? 3 : 0), 0, r.cz + d * r.h * CELL, 0); if (r.sky) L.post(K.col); else L[K.lamp](K.col); B.pop(); } }
+    if (r.type === 'start' || W.key === 'shop' || R() < (r.sky ? .8 : .58)) { const P = r.w * r.h > 24 ? [[-.25, -.25], [.25, .25], ...(r.w * r.h > 40 ? [[.25, -.25], [-.25, .25]] : [])] : [[0, 0]]; for (const [a, d] of P) { B.push(r.cx + a * r.w * CELL + (r.type === 'start' ? 3 : 0), 0, r.cz + d * r.h * CELL, 0); if (r.sky) L.post(K.col); else L[K.lamp](K.col); B.pop(); } }
     // mess: papers, planks, a hole in the ceiling with wreckage below
     const spot = () => r.free[Math.floor(R() * r.free.length)]; if (!r.sky) for (let i = 0; i < 4 + r.w; i++) { const [x, z] = spot(), X = x + R.range(-1.3, 1.3), Z = z + R.range(-1.3, 1.3), q = R(); if (q < .55) b('page', X, .008 + i * .0008, Z, .2, .003, .28, R.pick([0xffffff, 0xc8b898]), R() * 6, 0, 0, .0005); else if (q < .8) b('wood', X, .025, Z, R.range(.2, .6), .025, .07, 0x7a5a40, R() * 6); else B.ball('white', X, .035, Z, .035, R.pick([0xa82020, 0xc89a30, 0x2a6a44]), 1, 8); }
     if (!r.sky && r.type !== 'start' && R() < .4) { const [x, z] = spot(); B.push(x, 0, z, R() * 6); B.lathe('white', 0, H - .012, 0, Array.from({ length: 2 }, (_, i) => [i ? .001 : .8, i * .001]).reverse(), 0x030202, 9); b('white', 0, H - .006, 0, 1.2, .006, 1, 0x030202, 0, 0, 0, .001); for (let i = 0; i < 7; i++) { const a = i * .9; b('wood', Math.cos(a) * .68, H - .14 - R() * .16, Math.sin(a) * .58, .13, R.range(.3, .6), .03, 0x5a4030, -a, R.range(-.5, .5), R.range(-.5, .5)); } for (let i = 0; i < 6; i++) b(i % 2 ? 'wood' : 'plaster', R.range(-.6, .6), .05, R.range(-.6, .6), R.range(.2, .7), .05, R.range(.08, .3), 0x8a7058, R() * 6, R.range(-.15, .15), R.range(-.1, .1)); B.pop(); }
@@ -1846,7 +1851,7 @@ Object.assign(Host, {
 'use strict';
 // PeerJS rooms. The room code is the host's peer id. Game data goes through the host; voice goes directly between players.
 const Net = {
-  PRE: 'silentnight-v7-', peer: null, isHost: true, me: 'p0', code: '', conns: new Map(), hostConn: null, vols: {}, on: () => { }, seq: 1, calls: new Map(), online: false,
+  PRE: 'silentnight-v8-', peer: null, isHost: true, me: 'p0', code: '', conns: new Map(), hostConn: null, vols: {}, on: () => { }, seq: 1, calls: new Map(), online: false,
 
   solo() { this.close(); this.isHost = true; this.me = 'p0'; this.online = false; Host.reset(); Host.addPlayer('p0', Save.name, Save.outfit, null); Host.lobby(); },
   close() { this.calls.forEach(c => this.dropCall(c)); this.calls.clear(); this.conns.forEach(c => { try { c.close(); } catch (e) { } }); this.conns.clear(); if (this.peer) { const p = this.peer; this.peer = null; try { p.destroy(); } catch (e) { } } this.hostConn = null; this.online = false; this.code = ''; },
@@ -1932,11 +1937,11 @@ const Mic = {
 const Post = {
   init(r) {
     this.r = r; this.rt = new THREE.WebGLRenderTarget(480, 270, { type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true });
-    this.u = { t: { value: this.rt.texture }, time: { value: 0 }, res: { value: new THREE.Vector2(480, 270) }, noise: { value: .05 }, ab: { value: .0012 }, fade: { value: 0 }, tint: { value: new THREE.Color(1, 1, 1) }, hurt: { value: 0 }, flash: { value: 0 }, tear: { value: 0 } };
+    this.u = { t: { value: this.rt.texture }, time: { value: 0 }, res: { value: new THREE.Vector2(480, 270) }, noise: { value: .05 }, ab: { value: .0012 }, fade: { value: 0 }, tint: { value: new THREE.Color(1, 1, 1) }, hurt: { value: 0 }, flash: { value: 0 }, tear: { value: 0 }, bri: { value: 1 }, vig: { value: 0 } };
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: this.u, depthTest: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 v;uniform sampler2D t;uniform float time,noise,ab,fade,hurt,flash,tear;uniform vec2 res;uniform vec3 tint;
+      fragmentShader: `varying vec2 v;uniform sampler2D t;uniform float time,noise,ab,fade,hurt,flash,tear,bri,vig;uniform vec2 res;uniform vec3 tint;
       float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       float bayer(vec2 p){vec2 a=mod(floor(p),4.);int i=int(a.x)+int(a.y)*4;float m[16];m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;for(int k=0;k<16;k++)if(k==i)return m[k]/16.-.47;return 0.;}
       void main(){vec2 u=v;vec2 c=v-.5;u=.5+c*(1.+dot(c,c)*.06);
@@ -1944,11 +1949,11 @@ const Post = {
       float band=smoothstep(.0,.03,abs(fract(u.y-time*.07)-.5)-.47);u.x+=band*.004;
       vec2 d=c*ab*(1.+tear*30.);vec3 col=vec3(textureLod(t,u+d,0.).r,textureLod(t,u,0.).g,textureLod(t,u-d,0.).b);
       vec3 bl=vec3(0.);for(int i=2;i<7;i++){float l=float(i);vec2 o=vec2(.6)*exp2(l)/res*.5;bl+=max(textureLod(t,u+o,l).rgb+textureLod(t,u-o,l).rgb+textureLod(t,u+vec2(o.x,-o.y),l).rgb+textureLod(t,u+vec2(-o.x,o.y),l).rgb-vec3(1.5),0.)*.25;}
-      col+=min(bl*.3,vec3(1.2));float lu=dot(col,vec3(.3,.55,.15));col=mix(vec3(lu),col,1.14)*mix(vec3(.92,.86,1.18),vec3(1.1,1.,.86),smoothstep(.0,.4,lu));col=max(col,0.)+vec3(.0045,.0022,.0095);
-      col=1.-exp(-col*1.55);col=pow(col,vec3(1./2.1));col*=tint;
+      col+=min(bl*.3,vec3(1.2));float lu=dot(col,vec3(.3,.55,.15));col=mix(vec3(lu),col,1.14)*mix(vec3(.92,.86,1.18),vec3(1.1,1.,.86),smoothstep(.0,.4,lu));col=max(col,0.)+vec3(.0018,.0009,.0042);
+      col=1.-exp(-col*1.42*bri);col=pow(col,vec3(1./(1.86+.24*min(bri,2.)-.2)));col*=tint;
       vec2 px=floor(u*res);float n=h(px+floor(time*24.)*7.13);col+=(n-.5)*(noise+band*.12);
       col=floor(col*44.+bayer(px)+.5)/44.;
-      col*=1.-dot(c,c)*1.25;col=mix(col,vec3(.45,0.,0.),hurt*smoothstep(.15,.7,length(c)));col+=flash;
+      col*=max(0.,1.-dot(c,c)*(1.5+vig*2.2));col=mix(col,vec3(.45,0.,0.),hurt*smoothstep(.15,.7,length(c)));col+=flash;
       col*=.94+.06*sin(v.y*res.y*6.2832);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)col*=0.;gl_FragColor=vec4(col*(1.-fade),1.);}`
     })));
   },
@@ -1971,6 +1976,7 @@ const Scare = {
     if (this.on) return; document.body.classList.add('scare'); const k = this.models[type] ? type : null, S = Save.set.scare; SFX.silence(type === 'krampus' ? 3.4 : 2.9); this.on = { k, type, t: 0, hit: type === 'krampus' ? .75 : type === 'mrsclaus' ? .6 : .32 + Math.random() * .25, S, fired: false };
     if (k) SFX.play(type === 'krampus' ? 'breath' : 'gasp', { bus: 'scare', vol: .35 * S, rate: 1.2 });
   },
+  glimpse(type) { if (this.on || !this.models[type]) return; document.body.classList.add('scare'); this.on = { k: type, type, t: 0, hit: 0, S: Save.set.scare, fired: true, brief: true }; Post.u.fade.value = 0; },
   pose(k, t) {
     const m = this.models[k], S = this.on ? this.on.S : 1; m.anim(.016, t * 1.2, k === 'longsanta' ? 3 : 2, 0, true); m.scare(t); m.g.visible = true;
     m.g.updateMatrixWorld(true); const f = new THREE.Vector3(); m.face.getWorldPosition(f); const R = { caroler: .46, longsanta: .47, rudolph: .64, jacko: .48, nutcracker: .72, mrsclaus: .44, krampus: .68, impostor: .56 }[k];
@@ -1984,9 +1990,9 @@ const Scare = {
     const o = this.on; if (!o) return false; o.t += dt; const u = Post.u, t = o.t - o.hit;
     if (t < 0) { u.fade.value = U.clamp(o.t * 14) * (o.type === 'krampus' || o.type === 'mrsclaus' ? .93 : .85); return false; }
     if (!o.fired) { o.fired = true; const n = SFX.B['scream_' + o.type] ? 'scream_' + o.type : 'scream_other'; SFX.play(n, { bus: 'scare' }); u.flash.value = .55 * o.S;  }
-    u.flash.value = U.damp(u.flash.value, 0, 16, dt); const len = o.type === 'krampus' ? 2 : o.k ? 1.55 : .5; u.tear.value = o.k ? (t < .1 || t > len - .3 ? 1 : .12) * o.S : .5; u.noise.value = .16;
+    u.flash.value = U.damp(u.flash.value, 0, 16, dt); const len = o.brief ? .42 : o.type === 'krampus' ? 2 : o.k ? 1.55 : .5; u.tear.value = o.k ? (t < .1 || t > len - .3 ? 1 : .12) * o.S : .5; u.noise.value = .16;
     if (t < len && o.k) { u.fade.value = 0; this.pose(o.k, t); return true; }
-    if (o.k) { this.models[o.k].g.visible = false; } u.fade.value = 1; if (t > len + .7) { this.on = null; document.body.classList.remove('scare'); u.fade.value = 0; u.tear.value = 0; u.noise.value = .05; G.becomeGhost(o.type); } return false;
+    if (o.k) { this.models[o.k].g.visible = false; } if (o.brief) { this.on = null; document.body.classList.remove('scare'); u.tear.value = .6 * o.S; u.noise.value = .05; u.flash.value = 0; return false; } u.fade.value = 1; if (t > len + .7) { this.on = null; document.body.classList.remove('scare'); u.fade.value = 0; u.tear.value = 0; u.noise.value = .05; G.becomeGhost(o.type); } return false;
   }
 };
 
@@ -2036,7 +2042,7 @@ const G = {
     this.melves.forEach((e, i) => { e.m.anim(dt, t + i, { spd: 0, pitch: Math.sin(t * .7 + i) * .2, mouth: i === 0 ? Mic.level : 0 }); if (e.v) { if (e.v[3] > 0) e.v[3] -= dt; else { e.v[1] -= dt * 9; const p = e.m.g.position; p.x += e.v[0] * dt; p.y += e.v[1] * dt; p.z += e.v[2] * dt; e.m.g.rotation.x += dt * 5; e.m.g.rotation.z += dt * 3; } } });
     const p = this.msnow.geometry.attributes.position, A = p.array; for (let i = 0; i < A.length; i += 3) { A[i + 1] -= dt * (.7 + (i % 9) * .06); A[i] += dt * (.5 + Math.sin(t + i) * .3); if (A[i + 1] < 0) A[i + 1] += 9; if (A[i] > 11) A[i] -= 22; } p.needsUpdate = true;
     const q = t % 34; this.stalker.g.visible = q > 24 && q < 31; if (this.stalker.g.visible) this.stalker.anim(dt, t, 3, 0); // behind you, down the road
-    Post.u.tint.value.setRGB(1, 1, 1);
+    Post.u.tint.value.setRGB(1, 1, 1); Post.u.bri.value = 1.2 * Save.set.bright; Post.u.vig.value = 0;
   },
   // ---------- input ----------
   input() {
@@ -2075,12 +2081,12 @@ const G = {
     this.leaveNight(); this.info = m; const W = World.generate(m.level, m.seed, m.o); World.build(W, this.scene); this.scene.fog = new THREE.FogExp2(W.T.fog[0], W.T.fog[1]); this.scene.background = new THREE.Color(W.T.fog[0]); this.amb.color.setHex(W.T.amb); this.amb.groundColor.setHex(W.T.gnd); this.ambI = W.T.ambI; this.roster = new Map(m.players.map(p => [p.id, p])); this.gear = this.roster.get(Net.me).gear; this.up = this.roster.get(Net.me).up || {}; this.mod = k => m.mods.includes(k);
     this.items = m.items.map(a => this.mkItem(...a)); this.cartInit(); if (m.shop) this.shopInit(W);
     for (const [id, x, z] of m.spawn) { const p = this.roster.get(id), e = { id, x, y: 0, z, tx: x, ty: 0, tz: z, yaw: 0, pitch: 0, tyaw: 0, tp: 0, fl: 0, mouth: 0, hp: 100, dead: false, hold: -1, hide: -1, max: 100, spd: 0, sd: 0, name: p.name, idx: p.idx }; this.ents.set(id, e); if (id === Net.me) this.me = e; else this.mkElf(e); }
-    Object.assign(this, { yaw: 0, pitch: 0, vx: 0, vz: 0, vy: 0, stam: 1, bat: 1, light: true, power: m.weather === 'blackout' ? 0 : 1, traitor: m.traitor, tool: 0, egg: 0, radio: !!this.gear.walkie, kram: false, tension: 0, tm: 0, swing: 0, boost: 0, cr: false, mt: false, flop: 0, grip: false, gd: 0, hideAt: 0, mu: 0, leave: 0, banked: 0, naughty: 0, aim: null, chase: 0, over: false }); this.playing = true; Post.u.fade.value = 1; this.fadeIn = 1; SFX.ambience(W.T, W); SFX.play('takeoff', { vol: .4 }); if (m.weather === 'blizzard' || m.weather === 'whiteout') { this.gustSnd = SFX.play('wind', { loop: true, vol: .5, rate: 1.25, bus: 'amb' }); }
+    Object.assign(this, { yaw: 0, pitch: 0, vx: 0, vz: 0, vy: 0, stam: 1, bat: 1, light: true, power: m.weather === 'blackout' ? 0 : 1, traitor: m.traitor, tool: 0, egg: 0, radio: !!this.gear.walkie, kram: false, tension: 0, tm: 0, swing: 0, boost: 0, cr: false, mt: false, flop: 0, grip: false, gd: 0, hideAt: 0, mu: 0, frT: undefined, eyes: 1, leave: 0, banked: 0, naughty: 0, aim: null, chase: 0, over: false }); this.playing = true; Post.u.fade.value = 1; this.fadeIn = 1; SFX.ambience(W.T, W); SFX.play('takeoff', { vol: .4 }); if (m.weather === 'blizzard' || m.weather === 'whiteout') { this.gustSnd = SFX.play('wind', { loop: true, vol: .5, rate: 1.25, bus: 'amb' }); }
     UI.show('hud'); UI.hot(); UI.intro(m, W.T); this.lock();
   },
   tag(n) { const c = document.createElement('canvas'); c.width = 128; c.height = 24; const g = c.getContext('2d'); g.font = 'bold 18px Courier New'; g.textAlign = 'center'; g.fillStyle = '#e9dcc0'; g.fillText(n, 64, 17, 124); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: .75, depthWrite: false })); s.scale.set(.9, .17, 1); s.position.y = 1.95; return s; },
   dropEnt(id) { const e = this.ents.get(id); if (!e) return; if (e.m) this.scene.remove(e.m.g); if (e.gh) this.scene.remove(e.gh.g); this.ents.delete(id); },
-  leaveNight() { if (!this.playing && !World.cur) return; this.playing = false; [...this.ents.keys()].forEach(id => this.dropEnt(id)); this.mons.forEach(m => { this.scene.remove(m.m.g); if (m.snd) m.snd.stop(); }); this.mons.clear(); this.items.forEach(i => { this.scene.remove(i.v.g); if (i.snd) i.snd.stop(); }); this.items = []; this.bodies.forEach(b => this.scene.remove(b.m.g)); this.bodies = []; World.dispose(this.scene); this.shopExit(); if (this.cart) this.scene.remove(this.cart.g); this.cart = null; if (this.beamM) { this.beamM.forEach(b => this.scene.remove(b)); this.beamM.clear(); } if (this.vMap) this.vMap.visible = false; if (this.gustSnd) this.gustSnd.stop(); this.gustSnd = null; Scare.on = null; document.body.classList.remove('scare'); for (const k in Scare.models) Scare.models[k].g.visible = false; Object.assign(Post.u.tear, { value: 0 }); Post.u.fade.value = 0; Post.u.hurt.value = 0; Post.u.noise.value = .05; Post.u.flash.value = 0; SFX.ambience(null); if (document.pointerLockElement) document.exitPointerLock(); },
+  leaveNight() { if (!this.playing && !World.cur) return; this.playing = false; [...this.ents.keys()].forEach(id => this.dropEnt(id)); this.mons.forEach(m => { this.scene.remove(m.m.g); if (m.snd) m.snd.stop(); }); this.mons.clear(); this.items.forEach(i => { this.scene.remove(i.v.g); if (i.snd) i.snd.stop(); }); this.items = []; this.bodies.forEach(b => this.scene.remove(b.m.g)); this.bodies = []; World.dispose(this.scene); this.shopExit(); this.frightReset(); if (this.cart) this.scene.remove(this.cart.g); this.cart = null; if (this.beamM) { this.beamM.forEach(b => this.scene.remove(b)); this.beamM.clear(); } if (this.vMap) this.vMap.visible = false; if (this.gustSnd) this.gustSnd.stop(); this.gustSnd = null; Scare.on = null; document.body.classList.remove('scare'); for (const k in Scare.models) Scare.models[k].g.visible = false; Object.assign(Post.u.tear, { value: 0 }); Post.u.fade.value = 0; Post.u.hurt.value = 0; Post.u.noise.value = .05; Post.u.flash.value = 0; SFX.ambience(null); if (document.pointerLockElement) document.exitPointerLock(); },
   snap(s) {
     if (!this.playing || !World.cur || s.w !== World.cur.key) return; this.tm = Math.abs(s.tm - this.tm) > .3 ? s.tm : this.tm; this.banked = s.q; World.score(World.cur, s.q, this.info.quota); this.naughty = s.n; this.leave = s.lv;
     for (const a of s.p) { const e = this.ents.get(a[0]); if (!e) continue; e.hp = a[8]; e.hold = a[10]; e.max = a[12]; e.form = !!(a[6] & F.FORM); if (e === this.me) continue; e.tx = a[1]; e.ty = a[2]; e.tz = a[3]; e.tyaw = a[4]; e.tp = a[5]; e.fl = a[6]; e.tm = a[7]; e.hide = a[11]; if (a[9] && !e.dead) e.dead = true; }
@@ -2104,7 +2110,7 @@ const G = {
       case 'heal': S('gulp', { vol: .6 }); if (m.id === Net.me) UI.toast('Patched up'); return; case 'incart': S('thud', { vol: .5 }); return;
       case 'head': this.items[m.i] = this.mkItem(m.i, 'head', m.seed, m.outfit); this.items[m.i].owner = m.id; if (m.id !== Net.me) UI.feed('Bring their head to the sleigh'); return;
       case 'revive': { const e = this.ents.get(m.id); if (!e) return; e.dead = false; e.hide = -1; SFX.play('cash', { vol: .5 }); S('bell', { vol: .8 }); UI.feed((this.roster.get(m.id) || {}).name + ' is back'); if (e === this.me) { e.x = m.x; e.z = m.z; e.y = 0; this.stam = 1; this.vx = this.vz = this.vy = 0; Scare.on = null; document.body.classList.remove('scare'); Post.u.fade.value = 0; UI.big('BACK TO WORK', 'Your friends put you back together.'); UI.hot(); } else { if (e.gh) { this.scene.remove(e.gh.g); e.gh = null; } e.x = e.tx = m.x; e.z = e.tz = m.z; if (!e.m) this.mkElf(e); } return; }
-      case 'maul': { const e = this.ents.get(m.id); if (!e) return; if (e === this.me) { SFX.play('scream_' + m.by, { bus: 'scare', vol: .55, dur: .8 }); SFX.play('bite', { vol: 1 }); Post.u.hurt.value = 1; Post.u.flash.value = .3 * Save.set.scare; Post.u.tear.value = Save.set.scare; this.shake = 1; this.boost = 3.5; setTimeout(() => { if (!Scare.on) Post.u.flash.value = 0; }, 130); UI.big('RUN', m.last ? 'It let go. Another hit will kill you. Hide until you heal.' : 'It let go. Hide until you heal.'); } else { SFX.play('elfscream', { pos: P, vol: .9, ref: 4 }); UI.feed((this.roster.get(m.id) || {}).name + ' was hurt'); } return; }
+      case 'maul': { const e = this.ents.get(m.id); if (!e) return; if (e === this.me) { SFX.play('scream_' + m.by, { bus: 'scare', vol: .7, dur: .9 }); Scare.glimpse(m.by); SFX.play('bite', { vol: 1 }); Post.u.hurt.value = 1; Post.u.flash.value = .3 * Save.set.scare; Post.u.tear.value = Save.set.scare; this.shake = 1; this.boost = 3.5; setTimeout(() => { if (!Scare.on) Post.u.flash.value = 0; }, 130); UI.big('RUN', m.last ? 'It let go. Another hit will kill you. Hide until you heal.' : 'It let go. Hide until you heal.'); } else { SFX.play('elfscream', { pos: P, vol: .9, ref: 4 }); UI.feed((this.roster.get(m.id) || {}).name + ' was hurt'); } return; }
       case 'bite': SFX.play('bite', { vol: 1 }); Post.u.hurt.value = 1; this.shake = .35; return; case 'chew': S('bite', { vol: .8, vary: .2 }); return;
       case 'gasp': S('gasp', { vol: 1, ref: 3 }); cap('[the humming stops]', 26); return; case 'mimic': { const L = this.clips[m.pid], e = this.roster.get(m.pid); if (L && L.length) { S(null, { buffer: L[Math.floor(Math.random() * L.length)], rate: .86, vol: 1.3, ref: 3, wet: 1.4 }); if (this.near(m.x, m.z) < 25) UI.cap(`[${e ? e.name : 'someone'}'s voice... but wrong]`); } else { S('whisper', { vol: 1 }); } return; }
       case 'vent': SFX.play('vent', { pos: [m.x, 4.3, m.z], vol: .8, vary: .2, ref: 2.5 }); if (this.near(m.x, m.z) < 7) UI.cap('[something moves above you]'); return; case 'reach': SFX.play('bones', { pos: [m.x, 3.3, m.z], vol: 1, ref: 3 }); SFX.play('scrape', { pos: [m.x, 3.3, m.z], vol: .8, ref: 3 }); if (this.near(m.x, m.z) < 4) { SFX.play('riser', { vol: .6 }); UI.cap('[bones unfold overhead] MOVE'); } return; case 'unfold': S('bones', { vol: 1, ref: 4 }); S('growl', { vol: .8, rate: .8 }); cap('[something very tall climbs down]', 30); return;
@@ -2158,7 +2164,7 @@ const G = {
       this.eye = U.damp(this.eye || 1.55, this.flop > .15 ? .4 : crouch ? .9 : 1.55, 12, dt); this.dip = U.damp(this.dip || 0, 0, 9, dt); this.bob = (this.bob || 0) + v * dt * 1.85; const ba = Math.min(1, v / 4) * .045; this.shake = Math.max(0, this.shake - dt * 1.3); const sh = this.shake * Save.set.scare * .05, r = () => (Math.random() - .5) * 2 * sh;
       c.position.set(me.x + r(), me.y + this.eye - this.dip + Math.sin(this.bob * 2) * ba + r() + Math.sin(this.t * 1.7) * .008, me.z + r()); c.rotation.set(this.pitch + r(), this.yaw + r(), -ax * .012 + (this.flop > 0 ? Math.sin(this.flop / .95 * Math.PI) * .5 : 0) + Math.sin(this.bob) * ba * .25 + r() + (this.egg > 0 ? Math.sin(this.t * 2) * .04 : 0));
       // flashlight lags behind your view a little, and fails when things are close
-      if (World.inSleigh(W, me.x, me.z)) this.bat = Math.min(1, this.bat + dt * .12); else if (this.light) this.bat = Math.max(0, this.bat - dt / (this.gear.battery ? 1200 : 400)); const near = this.closest || 99, fl = near < 7 && Math.random() < .12 * (1 - near / 8) ? .15 : 1, low = this.bat < .12 ? (Math.sin(this.t * 23) > 0 ? .5 : .15) : 1; this.torch.intensity = this.light && this.bat > 0 ? 12.5 * fl * low * (this.info.weather === 'whiteout' ? .7 : 1) : 0;
+      if (World.inSleigh(W, me.x, me.z)) this.bat = Math.min(1, this.bat + dt * .12); else if (this.light) this.bat = Math.max(0, this.bat - dt / (this.gear.battery ? 1200 : 400)); const near = this.closest || 99, fl = near < 7 && Math.random() < .12 * (1 - near / 8) ? .15 : 1, low = this.bat < .12 ? (Math.sin(this.t * 23) > 0 ? .5 : .15) : 1; this.torch.intensity = this.light && this.bat > 0 ? 15 * fl * low * (this.info.weather === 'whiteout' ? .7 : 1) : 0;
       this.torch.position.copy(c.position).add(new THREE.Vector3(-.2, -.12, -.72).applyEuler(c.rotation)); const tg = new THREE.Vector3(0, -.02, -6).applyEuler(c.rotation).add(c.position); this.torch.target.position.lerp(tg, 1 - Math.exp(-16 * dt)); if (this.torch.target.position.distanceTo(tg) > 8) this.torch.target.position.copy(tg);
       this.hand.visible = !Scare.on; this.swing = Math.max(0, (this.swing || 0) - dt * 2.6); this.hand.position.set(Math.sin(this.bob) * .012, -Math.abs(Math.cos(this.bob)) * .014, 0); this.vTorch.visible = !held && this.mu < .3; this.vBat.visible = this.tool === 1 && this.gear.bat > 0 && !held && this.mu < .3; this.vBat.rotation.x = -.35 - Math.sin(this.swing * Math.PI) * 1.5; if (me.form) this.hand.visible = false;
       for (const cr of W.crushers) if (Math.abs(me.x - cr.x) < .75 && Math.abs(me.z - cr.z) < .8 && World.crushY(cr, this.tm) < 1.2 && !this.crushed) { this.crushed = true; Net.toHost({ t: 'hurt', k: 'crusher' }); setTimeout(() => { this.crushed = false; }, 4000); }
@@ -2176,7 +2182,7 @@ const G = {
     } for (; ti < 3; ti++) this.torches[ti].intensity = 0;
     for (const i of this.items) { const q = 1 - Math.exp(-(i.n ? 20 : 15) * dt); i.x += (i.tx - i.x) * q; i.y += (i.ty - i.y) * q; i.z += (i.tz - i.z) * q; i.v.g.position.set(i.x, i.y, i.z); i.v.g.rotation.y = i.ry; i.gl.visible = !i.n && !me.dead && U.dist(i.x, i.z, me.x, me.z) < 11 && !World.inSleigh(W, i.x, i.z); if (i.v.spin && i.n) i.v.spin.rotation.y = this.t * 3; const mu = LOOT[i.type].music; if (mu) { if (i.n && !i.snd && !(i.type === 'jack' && i.popd)) i.snd = SFX.play(mu, { loop: true, pos: [i.x, i.y, i.z], vol: .7, ref: 1.6 }); if (i.snd) { i.snd.move(i.x, i.y, i.z); if (!i.n) { i.snd.stop(); i.snd = null; } } } }
     if (this.glim) this.glim.opacity = .2 + .14 * Math.sin(this.t * 3); this.bodies.forEach(b => b.f(dt)); this.cartTick(dt); this.beams(me, c); if (this.stands) this.shopTick(dt, W, me); this.monsters(dt, W, me, c); this.lights(dt, W, c); const gust = this.info.weather === 'blizzard' ? .5 + .5 * Math.sin(this.tm * .35) : 0; World.animate(W, dt, this.t, this.tm, gust); if (this.gustSnd) this.gustSnd.vol(this.info.weather === 'blizzard' ? .3 + gust * 1.1 : .6);
-    this.scene.fog.density = W.T.fog[1] * (this.info.weather === 'whiteout' ? 2.7 : 1 + gust * 1.3); if (this.info.weather === 'whiteout') { this.scene.fog.color.setHex(0x3a424c); this.scene.background.setHex(0x3a424c); } if (!me.dead) pu.tint.value.setRGB(1, 1, 1); if (!Scare.on) pu.noise.value = .05 + this.tension * .05;
+    this.scene.fog.density = W.T.fog[1] * (this.info.weather === 'whiteout' ? 2.7 : 1 + gust * 1.3); if (this.info.weather === 'whiteout') { this.scene.fog.color.setHex(0x3a424c); this.scene.background.setHex(0x3a424c); } if (!me.dead) pu.tint.value.setRGB(1, 1, 1); if (!Scare.on) pu.noise.value = .05 + this.tension * .06; pu.bri.value = Save.set.bright * (this.info.shop ? 1.15 : 1); pu.vig.value = U.damp(pu.vig.value, me.dead ? 0 : this.tension + (this.stam < .15 ? .3 : 0), 2.5, dt); if (!this.info.shop) this.fright(dt, W, me, c);
     SFX.listener(c.position.x, c.position.y, c.position.z, this.yaw, this.pitch); SFX.update(dt, me.dead ? 0 : this.tension, !me.dead && this.chase > 0); UI.hud(this, W);
   },
   monsters(dt, W, me, c) {
@@ -2203,10 +2209,12 @@ const G = {
       if (los && d < 13 && hunt && !me.dead) { const an = Math.abs(U.angDiff(this.yaw + Math.PI, Math.atan2(e.x - c.position.x, e.z - c.position.z))); if (an < .7 && this.t - (e.seenAt || -60) > 30) { SFX.play('stinger', { vol: U.clamp(1.1 - d / 15, .35, .9) }); this.shake = Math.max(this.shake, .3); } if (an < .7) e.seenAt = this.t; }
     }
     this.closest = close; this.tension = U.damp(this.tension, ten, ten > this.tension ? 3 : .7, dt); if (close < 7 && !me.dead && !Scare.on && Math.random() < dt * 2.2 * (1 - close / 8)) Post.u.tear.value = Math.max(Post.u.tear.value, .22 * Save.set.scare); // the tape doesn't like them either
-  },  lights(dt, W, c) {
-    const pw = this.pw = U.damp(this.pw === undefined ? 1 : this.pw, this.power, 2.5, dt); this.amb.intensity = this.ambI * (.55 + .45 * pw) * (this.me.dead ? 2.2 : 1); let fl = pw < .98 && pw > .03 ? (Math.random() < .5 ? .2 : 1) : 1; World.lampMat.color.setScalar(Math.max(.04, pw * fl) * 1.5); W.halo.visible = pw * fl > .15; for (const k in haloMats) haloMats[k].opacity = .34 * pw * fl; this.lT = (this.lT || 0) - dt;
+  },
+  // your eyes adjust to the dark when the flashlight is off
+  lights(dt, W, c) {
+    const pw = this.pw = U.damp(this.pw === undefined ? 1 : this.pw, this.power, 2.5, dt); const lit = this.light && this.bat > 0 && !(this.me.hide >= 0), shop = !!this.info.shop; this.eyes = U.damp(this.eyes || 1, lit ? 1 : 2.1, lit ? 5 : .7, dt); this.amb.intensity = this.ambI * (.55 + .45 * pw) * (this.me.dead ? 2.2 : shop ? 1 : .35 * this.eyes) * (this.black > 0 ? .6 : 1); let fl = this.black > 0 ? (this.black < .5 && Math.random() < .5 ? .6 : 0) : pw < .98 && pw > .03 ? (Math.random() < .5 ? .2 : 1) : 1; World.lampMat.color.setScalar(Math.max(.04, pw * fl) * 1.5); W.halo.visible = pw * fl > .15; for (const k in haloMats) haloMats[k].opacity = .34 * pw * fl; this.lT = (this.lT || 0) - dt;
     if (this.lT < 0) { this.lT = .2; const L = W.lamps.map(l => ({ l, d: U.dist(l.x, l.z, c.position.x, c.position.z) })); for (const e of this.mons.values()) if (e.m.lantern) L.push({ e, d: U.dist(e.x, e.z, c.position.x, c.position.z) - 4 }); L.sort((a, b) => a.d - b.d); this.sel = L.slice(0, 8); }
-    this.pts.forEach((p, i) => { const s = this.sel[i]; if (!s) { p.intensity = 0; return; } if (s.e) { p.position.set(s.e.x + Math.sin(s.e.yaw) * .7, 1.1, s.e.z + Math.cos(s.e.yaw) * .7); p.color.setHex(s.e.m.lantern); p.intensity = 3 + Math.sin(this.t * 11); return; } const l = s.l, t = this.t + l.seed; let f = .94 + .06 * Math.sin(t * 9); if (l.bad && Math.sin(t * 1.3) > .55) f = Math.sin(t * 47) > 0 ? 1 : .1; if (this.tension > .35) for (const e of this.mons.values()) if (e.type !== 'longsanta' && U.dist(e.x, e.z, l.x, l.z) < 7 && Math.random() < .4) f *= .15; p.position.set(l.x, l.y, l.z); p.color.copy(l.col); p.intensity = (l.moon ? 7 : 12 * f * pw * fl) * l.I; });
+    this.pts.forEach((p, i) => { const s = this.sel[i]; if (!s) { p.intensity = 0; return; } if (s.e) { p.position.set(s.e.x + Math.sin(s.e.yaw) * .7, 1.1, s.e.z + Math.cos(s.e.yaw) * .7); p.color.setHex(s.e.m.lantern); p.intensity = 3 + Math.sin(this.t * 11); return; } const l = s.l, t = this.t + l.seed; let f = .94 + .06 * Math.sin(t * 9); if (l.bad && Math.sin(t * 1.3) > .55) f = Math.sin(t * 47) > 0 ? 1 : .1; if (this.tension > .35) for (const e of this.mons.values()) if (e.type !== 'longsanta' && U.dist(e.x, e.z, l.x, l.z) < 9) f *= Math.random() < .55 ? 0 : .5; p.position.set(l.x, l.y, l.z); p.color.copy(l.col); p.intensity = (l.moon ? 6 : (shop ? 12 : 8) * f * pw * fl) * l.I; });
   },
   findAim(W, me, c) {
     this.aim = null; if (me.hold >= 0 || me.form) return; let best = .86; const dir = new THREE.Vector3(0, 0, -1).applyEuler(c.rotation), v = new THREE.Vector3(), tryIt = (x, y, z, max, a, wide = 0) => { v.set(x, y, z).sub(c.position); const d = v.length(); if (d > max) return; const s = v.divideScalar(d).dot(dir) + wide + (d < 1 ? .1 : 0); if (s > best && World.los(W, me.x, me.z, x - (x - me.x) * .1, z - (z - me.z) * .1)) { best = s; this.aim = a; } };
@@ -2360,6 +2368,36 @@ Object.assign(G, {
 </script>
 <script>
 'use strict';
+// The house messes with you when nothing is hunting you. All of this is in your own head: friends don't see or hear it.
+Object.assign(G, {
+  frightReset() { this.frT = 38 + Math.random() * 25; this.black = 0; this.steps2 = null; this.still = 0; this.lastFr = ''; if (this.ghost2) { this.scene.remove(this.ghost2.m.g); this.ghost2 = null; } },
+  fright(dt, W, me, c) {
+    this.black = Math.max(0, (this.black || 0) - dt); if (this.frT === undefined) this.frightReset(); const S = Save.set.scare;
+    // someone walking behind you. It stops the moment you turn around
+    const s = this.steps2; if (s) { s.t -= dt; const behind = Math.abs(U.angDiff(s.yaw, this.yaw)) < 1; if (!behind || s.n <= 0) this.steps2 = null; else if (s.t < 0) { s.t = .5 - s.n * .02; s.n--; const d = 2.2 + s.n * .75, x = me.x + Math.sin(this.yaw) * d, z = me.z + Math.cos(this.yaw) * d; SFX.step(World.surface(W, x, z), [x, .1, z], .85, .82); } }
+    const g = this.ghost2; if (g) { g.t -= dt; const d = U.dist(me.x, me.z, g.x, g.z); g.m.anim(dt, this.t, g.st, 0, 0, .3); if (g.t < 0 || d < 7) { this.scene.remove(g.m.g); this.ghost2 = null; this.black = 1.1; SFX.play('stinger', { vol: .5 * (.4 + .6 * S) }); } }
+    // hiding: it is right outside
+    if (me.hide >= 0 && this.closest < 3.6 && !((this.hdT = (this.hdT || 0) - dt) > 0)) { this.hdT = 2.4 + Math.random() * 2; const h = W.hides[me.hide]; SFX.play(Math.random() < .5 ? 'sniff' : 'wetbreath', { pos: [h.ox, 1.4, h.oz], vol: 1, ref: 2 }); SFX.play('rattle', { vol: .3, rate: .7 }); this.shake = Math.max(this.shake, .5); UI.cap('[it is right outside. Do not talk.]', 2.6); }
+    this.still = Math.hypot(this.vx, this.vz) < .3 ? this.still + dt : 0; if (me.dead || me.hide >= 0 || Scare.on || this.tension > .2 || World.inStart(W, me.x, me.z)) return; this.frT -= dt; if (this.frT > 0) return;
+    this.frT = U.lerp(75, 34, S) * (.7 + Math.random() * .7); const P = ['steps', 'steps', 'dark', 'knock', 'ear', 'doll']; if (S > .25) P.push('ghost', 'ghost', 'ghost'); const cl = Object.values(this.clips).flat(); if (cl.length) P.push('voice', 'voice'); let k = P[Math.floor(Math.random() * P.length)]; if (k === this.lastFr) k = 'steps'; this.lastFr = k; this.frightDo(k, W, me, c, cl);
+  },
+  frightDo(k, W, me, c, cl) {
+    const a = Math.random() * TAU, at = (r, h = 1.4) => [me.x + Math.cos(a) * r, h, me.z + Math.sin(a) * r];
+    if (k === 'steps') this.steps2 = { n: 6, t: .2, yaw: this.yaw };
+    if (k === 'dark') { this.black = 6 + Math.random() * 5; SFX.play('bang', { vol: .5 }); SFX.play('static', { vol: .3 }); UI.cap('[the lights die]'); }
+    if (k === 'knock') { const D = W.doors.filter(d => U.dist(d.x, d.z, me.x, me.z) < 14).sort((p, q) => U.dist(p.x, p.z, me.x, me.z) - U.dist(q.x, q.z, me.x, me.z))[0], p = D ? [D.x, 1.3, D.z] : at(6); for (let i = 0; i < 3; i++) SFX.play('doorshut', { pos: p, vol: .9, rate: 1.7, delay: i * .55, ref: 4 }); UI.cap('[three knocks]'); }
+    if (k === 'ear') { SFX.play('wetbreath', { pos: [me.x + Math.sin(this.yaw) * .5, 1.55, me.z + Math.cos(this.yaw) * .5], vol: .8, ref: 1 }); UI.cap('[breathing, right behind you]'); }
+    if (k === 'doll') { SFX.play('jacklaugh', { pos: at(9), vol: .5, rate: 1.35, wet: 1.8 }); UI.cap('[a toy laughs somewhere]'); }
+    if (k === 'voice') SFX.play(null, { buffer: cl[Math.floor(Math.random() * cl.length)], pos: at(11), rate: .8, vol: 1.1, ref: 3, wet: 2 });
+    if (k === 'ghost') { // a shape at the end of the hall, gone when the lights come back
+      const T = [...this.mons.values()].map(m => m.type)[0] || 'longsanta'; for (let q = 0; q < 24; q++) { const y = this.yaw + (Math.random() - .5) * 1, d = 20 - q * .4, x = me.x - Math.sin(y) * d, z = me.z - Math.cos(y) * d; if (!World.free(W, x, z, .5) || !World.sight(W, me.x, me.z, x, z, 1)) continue; const m = (this.phm || (this.phm = {}))[T] || (this.phm[T] = Models.monster(T)); m.g.position.set(x, 0, z); m.g.rotation.set(0, Math.atan2(me.x - x, me.z - z), 0); m.g.scale.setScalar(Math.min(1, (W.T.h - .15) / 3.1)); this.scene.add(m.g); this.ghost2 = { m, x, z, t: 1.5, st: T === 'longsanta' ? 4 : 1 }; SFX.play('whisper', { pos: [x, 1.6, z], vol: .9, ref: 5 }); return; } this.steps2 = { n: 6, t: .2, yaw: this.yaw };
+    }
+  }
+});
+
+</script>
+<script>
+'use strict';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
@@ -2507,7 +2545,7 @@ const UI = {
   const fail = t => { $('loadt').textContent = t; };
   if (typeof THREE === 'undefined') return fail('Could not load the 3D engine. This game needs an internet connection to start. Reconnect and reload the page.');
   try {
-    Net.on = m => G.on(m); await SFX.load(p => { $('loadb').style.width = Math.round(p * 100) + '%'; }); Mic.init(); G.init(); Scare.warm(); UI.init(); $('loadt').textContent = 'Best with headphones, in the dark, with friends.'; $('loadbar').hidden = true; $('enter').hidden = false;
+    Net.on = m => G.on(m); await SFX.load(p => { $('loadb').style.width = Math.round(p * 100) + '%'; }); Mic.init(); G.init(); Scare.warm(); UI.init(); if (Save.set.bright > 1.6) Save.set.bright = 1; $('loadt').textContent = 'Best with headphones, in the dark, with friends.'; $('loadbar').hidden = true; $('enter').hidden = false;
   } catch (e) { console.error(e); fail('Something broke while loading: ' + e.message); }
 })();
 
